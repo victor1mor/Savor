@@ -1,0 +1,32 @@
+[package]
+name = "savor-net"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Infraestrutura de rede, HTTP, proxy, TLS, cookies e rate limit do Savor"
+
+[lints]
+workspace = true
+
+[dependencies]
+savor-domain = { workspace = true }
+savor-api-types = { workspace = true }
+async-trait = { workspace = true }
+serde = { workspace = true }
+tracing = { workspace = true }
+url = { workspace = true }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+futures-util = "0.3"
+tokio = { version = "1.43", features = ["time", "sync"] }
+
+
+
+[features]
+default = []
+socks5 = []
+
+[dev-dependencies]
+savor-testkit = { workspace = true }
+tokio = { version = "1.43", features = ["full"] }

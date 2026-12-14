@@ -1,0 +1,13 @@
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-TARGETDURATION:6
+#EXT-X-PLAYLIST-TYPE:VOD
+#EXT-X-MAP:URI="../../../../../range/prot/cmFuZ2U9MC04MDI/avf/932f85f9-feea-4a0a-916e-dad515844747.mp4?pathsig=fixture&r=dXMtZWFzdDE%3D&range=0-802"
+#EXTINF:6.041667,
+../../../../../range/prot/cmFuZ2U9MTAxNS0yMTkxMjY0/avf/932f85f9-feea-4a0a-916e-dad515844747.mp4?pathsig=fixture&r=dXMtZWFzdDE%3D&range=1015-2191264
+#EXTINF:6.083333,
+../../../../../range/prot/cmFuZ2U9MjE5MTI2NS00MTQ0ODE3/avf/932f85f9-feea-4a0a-916e-dad515844747.mp4?pathsig=fixture&r=dXMtZWFzdDE%3D&range=2191265-4144817
+#EXTINF:6.041667,
+../../../../../range/prot/cmFuZ2U9NDE0NDgxOC02MTU1MjQx/avf/932f85f9-feea-4a0a-916e-dad515844747.mp4?pathsig=fixture&r=dXMtZWFzdDE%3D&range=4144818-6155241
+#EXT-X-ENDLIST

@@ -1,0 +1,96 @@
+{
+  "header": {
+    "playlistHeaderRenderer": {
+      "playlistId": "PLrEnWoR732-BtG1kJpG1x9t_l5y7XbS0Z",
+      "title": {
+        "simpleText": "Rick Astley - Greatest Hits"
+      },
+      "numVideosText": {
+        "runs": [
+          {
+            "text": "2"
+          },
+          {
+            "text": " videos"
+          }
+        ]
+      },
+      "ownerText": {
+        "runs": [
+          {
+            "text": "Rick Astley"
+          }
+        ]
+      }
+    }
+  },
+  "contents": {
+    "twoColumnBrowseResultsRenderer": {
+      "tabs": [
+        {
+          "tabRenderer": {
+            "content": {
+              "sectionListRenderer": {
+                "contents": [
+                  {
+                    "itemSectionRenderer": {
+                      "contents": [
+                        {
+                          "playlistVideoListRenderer": {
+                            "contents": [
+                              {
+                                "playlistVideoRenderer": {
+                                  "videoId": "dQw4w9WgXcQ",
+                                  "title": {
+                                    "runs": [
+                                      {
+                                        "text": "Never Gonna Give You Up"
+                                      }
+                                    ]
+                                  },
+                                  "index": {
+                                    "simpleText": "1"
+                                  },
+                                  "lengthSeconds": "213"
+                                }
+                              },
+                              {
+                                "playlistVideoRenderer": {
+                                  "videoId": "yPYZpwSpKmA",
+                                  "title": {
+                                    "runs": [
+                                      {
+                                        "text": "Together Forever"
+                                      }
+                                    ]
+                                  },
+                                  "index": {
+                                    "simpleText": "2"
+                                  },
+                                  "lengthSeconds": "205"
+                                }
+                              },
+                              {
+                                "continuationItemRenderer": {
+                                  "continuationEndpoint": {
+                                    "continuationCommand": {
+                                      "token": "4qmFsgIrEhpWTFBMckVuV29SNzMyLUJ0RzFrSnBHMTE5dF9sNXk3WGJTMForMQ%3D%3D"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "playabilityStatus": {
+    "status": "OK",
+    "playableInEmbed": true
+  },
+  "videoDetails": {
+    "videoId": "short123456",
+    "title": "Epic Vertical Short",
+    "lengthSeconds": "42",
+    "channelId": "UCshorts123456789012345",
+    "author": "Shorts Star",
+    "isPrivate": false,
+    "thumbnail": {
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/short123456/hqdefault.jpg",
+          "width": 480,
+          "height": 854
+        }
+      ]
+    }
+  },
+  "streamingData": {
+    "formats": [],
+    "adaptiveFormats": [
+      {
+        "itag": 137,
+        "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=short123456&itag=137",
+        "mimeType": "video/mp4; codecs=\"avc1.640028\"",
+        "bitrate": 3500000,
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "qualityLabel": "1080p",
+        "contentLength": "18400210"
+      },
+      {
+        "itag": 140,
+        "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=short123456&itag=140",
+        "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"",
+        "bitrate": 128000,
+        "contentLength": "672000"
+      }
+    ]
+  }
+}

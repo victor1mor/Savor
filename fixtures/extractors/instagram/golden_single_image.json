@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "platform_id": "instagram",
+    "extractor_id": "instagram",
+    "content_id": "mf0PAYtPrg"
+  },
+  "canonical_url": "https://www.instagram.com/p/mf0PAYtPrg/",
+  "kind": "image",
+  "title": "\"Back on ISS, life is good.\" - Swanny\n\n#nasa #iss #exp39 #cupola #international #space #station #soyuz #earth",
+  "creator": {
+    "name": "iss",
+    "id": "17841400401684895",
+    "url": "https://www.instagram.com/iss/"
+  },
+  "collection": null,
+  "formats": [
+    {
+      "format_id": "image-640x640",
+      "ext": "jpg",
+      "media_kind": "image",
+      "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/618230168_18549463000013390_7141990324438805164_n.jpg",
+      "resolution": {
+        "width": 640,
+        "height": 640
+      },
+      "bitrate": null,
+      "frame_rate": null,
+      "byte_count": null,
+      "vcodec": null,
+      "acodec": null,
+      "protocol": "direct",
+      "quality_label": "640x640",
+      "quality_score": 640,
+      "http_headers": null,
+      "extra": null
+    }
+  ],
+  "thumbnails": [
+    {
+      "url": "https://scontent.cdninstagram.com/v/t51.82787-15/618230168_18549463000013390_7141990324438805164_n.jpg",
+      "resolution": {
+        "width": 640,
+        "height": 640
+      },
+      "id": "display_url"
+    }
+  ],
+  "subtitles": [],
+  "chapters": [],
+  "children": [],
+  "availability": "available",
+  "drm": {
+    "drm_type": "none",
+    "is_protected": false,
+    "details": null
+  },
+  "extra_metadata": null
+}

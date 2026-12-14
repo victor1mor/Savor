@@ -1,0 +1,237 @@
+{
+  "create_download_request": {
+    "concurrency": 2,
+    "format": "best",
+    "urls": [
+      "https://example.com/a.mp4"
+    ]
+  },
+  "create_download_response": {
+    "downloads": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "url": "https://example.com/a.mp4"
+      }
+    ],
+    "request_id": "00000000-0000-4000-8000-000000000003"
+  },
+  "download_detail": {
+    "created_at": "2026-12-02T12:00:00Z",
+    "error_message": "HTTP_404",
+    "id": "00000000-0000-4000-8000-000000000001",
+    "plan_id": "00000000-0000-4000-8000-000000000002",
+    "priority": 0,
+    "request_id": "00000000-0000-4000-8000-000000000003",
+    "retry_count": 2,
+    "status": "failed",
+    "updated_at": "2026-12-02T12:00:01Z",
+    "url": "https://example.com/a.mp4"
+  },
+  "download_list": {
+    "downloads": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "url": "https://example.com/a.mp4"
+      }
+    ],
+    "limit": 50,
+    "offset": 0,
+    "total": 1
+  },
+  "error": {
+    "error": {
+      "code": "INVALID_URL",
+      "context": "urls[0]",
+      "message": "URL inválida"
+    }
+  },
+  "event_stream_hello": {
+    "api_version": "1",
+    "last_seq": 7
+  },
+  "eventos_sse": {
+    "artifact_verified": {
+      "event_id": "00000000-0000-4000-8000-0000000000e1",
+      "job_id": "00000000-0000-4000-8000-000000000001",
+      "payload": {
+        "artifact_id": "00000000-0000-4000-8000-000000000004",
+        "blake3_digest": "blake3:abc",
+        "job_id": "00000000-0000-4000-8000-000000000001",
+        "type": "artifact_verified"
+      },
+      "schema_version": 1,
+      "sequence_number": 6,
+      "timestamp": "2026-12-02T12:00:00Z",
+      "type": "artifact_verified"
+    },
+    "job_blocked": {
+      "event_id": "00000000-0000-4000-8000-0000000000e1",
+      "job_id": "00000000-0000-4000-8000-000000000001",
+      "payload": {
+        "job_id": "00000000-0000-4000-8000-000000000001",
+        "reason": "DRM",
+        "type": "job_blocked"
+      },
+      "schema_version": 1,
+      "sequence_number": 11,
+      "timestamp": "2026-12-02T12:00:00Z",
+      "type": "job_blocked"
+    },
+    "job_completed": {
+      "event_id": "00000000-0000-4000-8000-0000000000e1",
+      "job_id": "00000000-0000-4000-8000-000000000001",
+      "payload": {
+        "artifact_ids": [
+          "00000000-0000-4000-8000-000000000004"
+        ],
+        "job_id": "00000000-0000-4000-8000-000000000001",
+        "type": "job_completed"
+      },
+      "schema_version": 1,
+      "sequence_number": 9,
+      "timestamp": "2026-12-02T12:00:00Z",
+      "type": "job_completed"
+    },
+    "job_failed": {
+      "event_id": "00000000-0000-4000-8000-0000000000e1",
+      "job_id": "00000000-0000-4000-8000-000000000001",
+      "payload": {
+        "error_code": "HTTP_404",
+        "job_id": "00000000-0000-4000-8000-000000000001",
+        "message": "não encontrado",
+        "type": "job_failed"
+      },
+      "schema_version": 1,
+      "sequence_number": 10,
+      "timestamp": "2026-12-02T12:00:00Z",
+      "type": "job_failed"
+    },
+    "job_state_changed": {
+      "event_id": "00000000-0000-4000-8000-0000000000e1",
+      "job_id": "00000000-0000-4000-8000-000000000001",
+      "payload": {
+        "job_id": "00000000-0000-4000-8000-000000000001",
+        "new_state": "downloading",
+        "previous_state": "queued",
+        "type": "job_state_changed"
+      },
+      "schema_version": 1,
+      "sequence_number": 4,
+      "timestamp": "2026-12-02T12:00:00Z",
+      "type": "job_state_changed"
+    },
+    "plan_created": {
+      "event_id": "00000000-0000-4000-8000-0000000000e1",
+      "job_id": "00000000-0000-4000-8000-000000000001",
+      "payload": {
+        "plan_id": "00000000-0000-4000-8000-000000000002",
+        "request_id": "00000000-0000-4000-8000-000000000003",
+        "type": "plan_created"
+      },
+      "schema_version": 1,
+      "sequence_number": 3,
+      "timestamp": "2026-12-02T12:00:00Z",
+      "type": "plan_created"
+    },
+    "post_process_finished": {
+      "event_id": "00000000-0000-4000-8000-0000000000e1",
+      "job_id": "00000000-0000-4000-8000-000000000001",
+      "payload": {
+        "job_id": "00000000-0000-4000-8000-000000000001",
+        "operation": "merge",
+        "type": "post_process_finished"
+      },
+      "schema_version": 1,
+      "sequence_number": 8,
+      "timestamp": "2026-12-02T12:00:00Z",
+      "type": "post_process_finished"
+    },
+    "post_process_started": {
+      "event_id": "00000000-0000-4000-8000-0000000000e1",
+      "job_id": "00000000-0000-4000-8000-000000000001",
+      "payload": {
+        "job_id": "00000000-0000-4000-8000-000000000001",
+        "operation": "merge",
+        "type": "post_process_started"
+      },
+      "schema_version": 1,
+      "sequence_number": 7,
+      "timestamp": "2026-12-02T12:00:00Z",
+      "type": "post_process_started"
+    },
+    "request_accepted": {
+      "event_id": "00000000-0000-4000-8000-0000000000e1",
+      "job_id": "00000000-0000-4000-8000-000000000001",
+      "payload": {
+        "canonical_url": "https://example.com/a.mp4",
+        "request_id": "00000000-0000-4000-8000-000000000003",
+        "type": "request_accepted"
+      },
+      "schema_version": 1,
+      "sequence_number": 1,
+      "timestamp": "2026-12-02T12:00:00Z",
+      "type": "request_accepted"
+    },
+    "resource_resolved": {
+      "event_id": "00000000-0000-4000-8000-0000000000e1",
+      "job_id": "00000000-0000-4000-8000-000000000001",
+      "payload": {
+        "content_id": "a",
+        "platform": "direct_url",
+        "request_id": "00000000-0000-4000-8000-000000000003",
+        "title": "A",
+        "type": "resource_resolved"
+      },
+      "schema_version": 1,
+      "sequence_number": 2,
+      "timestamp": "2026-12-02T12:00:00Z",
+      "type": "resource_resolved"
+    },
+    "transfer_progressed": {
+      "event_id": "00000000-0000-4000-8000-0000000000e1",
+      "job_id": "00000000-0000-4000-8000-000000000001",
+      "payload": {
+        "attempt": 1,
+        "bytes_downloaded": 1024,
+        "eta_seconds": 6,
+        "fragment_index": 1,
+        "job_id": "00000000-0000-4000-8000-000000000001",
+        "speed_bps": 512,
+        "total_bytes": 4096,
+        "total_fragments": 4,
+        "type": "transfer_progressed"
+      },
+      "schema_version": 1,
+      "sequence_number": 5,
+      "timestamp": "2026-12-02T12:00:00Z",
+      "type": "transfer_progressed"
+    }
+  },
+  "extractor": {
+    "id": "direct_url",
+    "name": "Direct URL",
+    "platform": "direct_url"
+  },
+  "health": {
+    "api_version": "1",
+    "database": "ok",
+    "status": "ok",
+    "version": "1.0.0"
+  },
+  "job_action": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "ok": true,
+    "status": "paused"
+  },
+  "last_event_cursor": {
+    "last_seq": 7
+  },
+  "version": {
+    "api_version": "1",
+    "name": "savor",
+    "revision": "",
+    "version": "1.0.0"
+  }
+}

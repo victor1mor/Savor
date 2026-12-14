@@ -1,0 +1,99 @@
+{
+  "og_title": "Post com dois videos &#xb7; Meta | Facebook",
+  "blocks": [
+    {
+      "require": [
+        [
+          "ScheduledServerJS",
+          "handle",
+          null,
+          [
+            {
+              "__bbox": {
+                "require": [
+                  [
+                    "RelayPrefetchedStreamCache",
+                    "next",
+                    [],
+                    [
+                      "adp_CometSinglePostRootQuery",
+                      {
+                        "__bbox": {
+                          "result": {
+                            "data": {
+                              "node": {
+                                "__typename": "Story",
+                                "post_id": "777888999000111",
+                                "comet_sections": {
+                                  "content": {
+                                    "story": {
+                                      "actors": [
+                                        {
+                                          "id": "100011122233344",
+                                          "name": "Meta Open Source",
+                                          "url": "https://www.facebook.com/metaopensource"
+                                        }
+                                      ],
+                                      "message": {
+                                        "text": "Two engineering clips &amp; benchmarks"
+                                      },
+                                      "attachments": [
+                                        {
+                                          "styles": {
+                                            "attachment": {
+                                              "all_subattachments": {
+                                                "nodes": [
+                                                  {
+                                                    "media": {
+                                                      "__typename": "Video",
+                                                      "id": "111222333444551",
+                                                      "title": {
+                                                        "text": "Clip One &#039;Alpha&#039;"
+                                                      },
+                                                      "playable_duration_in_ms": 12500,
+                                                      "videoDeliveryLegacyFields": {
+                                                        "id": "111222333444551",
+                                                        "browser_native_sd_url": "https://video.xx.fbcdn.net/clip1_sd.mp4",
+                                                        "browser_native_hd_url": "https://video.xx.fbcdn.net/clip1_hd.mp4"
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "media": {
+                                                      "__typename": "Video",
+                                                      "id": "111222333444552",
+                                                      "title": {
+                                                        "text": "Clip Two &#x2014; Beta"
+                                                      },
+                                                      "playable_duration_in_ms": 18200,
+                                                      "videoDeliveryLegacyFields": {
+                                                        "id": "111222333444552",
+                                                        "browser_native_sd_url": "https://video.xx.fbcdn.net/clip2_sd.mp4"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            }
+          ]
+        ]
+      ]
+    }
+  ]
+}

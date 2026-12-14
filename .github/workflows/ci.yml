@@ -1,0 +1,250 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: '0'
+
+jobs:
+  check-policy:
+    name: Policy & Dependency Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run rust policy check
+        run: bash ./scripts/check-rust-policy.sh
+
+      - name: Run crate dependency check
+        run: bash ./scripts/check-crate-dependencies.sh
+
+  fmt:
+    name: Rustfmt Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
+        with:
+          toolchain: 1.99.1
+          components: rustfmt
+
+      - name: Check code formatting
+        run: cargo fmt --all --check
+
+  clippy:
+    name: Clippy Lint Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
+        with:
+          toolchain: 1.99.1
+          components: clippy
+
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+  test:
+    name: Test Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
+        with:
+          toolchain: 1.99.1
+
+      - name: Run tests
+        run: cargo test --workspace --all-targets --all-features
+
+  docs:
+    name: Documentation Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
+        with:
+          toolchain: 1.99.1
+
+      - name: Build documentation
+        run: cargo doc --workspace --no-deps
+
+  e2e-linux-x86_64:
+    name: E2E Validation (Linux x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
+        with:
+          toolchain: 1.99.1
+          targets: x86_64-unknown-linux-gnu
+
+      - name: Build all workspace targets and binaries
+        run: cargo build --workspace --all-targets --all-features
+
+      - name: Run E2E Test Suite
+        run: cargo test --workspace --all-targets --all-features --test e2e_linux_x86_64
+
+      - name: Smoke test CLI binary
+        run: |
+          ./target/debug/savor-cli --version
+          ./target/debug/savor-cli --help
+          ./target/debug/savor-cli doctor --json
+          ./target/debug/savor-cli completion bash > /dev/null
+
+  e2e-linux-aarch64:
+    name: Cross-Validation (Linux aarch64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
+        with:
+          toolchain: 1.99.1
+          targets: aarch64-unknown-linux-gnu
+
+      - name: Install aarch64 gcc cross toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu
+
+      - name: Cross-check workspace for aarch64
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+        run: cargo check --workspace --all-targets --all-features --target aarch64-unknown-linux-gnu
+
+      - name: Run E2E Test Suite
+        run: cargo test --workspace --all-targets --all-features --test e2e_linux_aarch64
+
+  e2e-windows-x86_64:
+    name: E2E Validation (Windows x86_64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
+        with:
+          toolchain: 1.99.1
+          targets: x86_64-pc-windows-msvc
+
+      - name: Build and test Windows targets
+        run: |
+          cargo build --workspace --all-targets --all-features
+          cargo test --workspace --all-targets --all-features --test e2e_windows_x86_64
+
+      - name: Smoke test Windows CLI binary
+        run: |
+          .\target\debug\savor-cli.exe --version
+          .\target\debug\savor-cli.exe --help
+          .\target\debug\savor-cli.exe doctor --json
+          .\target\debug\savor-cli.exe completion powershell
+
+  e2e-windows-arm64:
+    name: Cross-Validation (Windows ARM64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
+        with:
+          toolchain: 1.99.1
+          targets: aarch64-pc-windows-msvc
+
+      - name: Check Windows ARM64 target compilation
+        run: cargo check --workspace --all-targets --all-features --target aarch64-pc-windows-msvc
+
+      - name: Run Windows ARM64 Test Suite
+        run: cargo test --workspace --all-targets --all-features --test e2e_windows_arm64
+
+  e2e-macos-x86_64:
+    name: E2E Validation (macOS x86_64)
+    runs-on: macos-13
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
+        with:
+          toolchain: 1.99.1
+          targets: x86_64-apple-darwin
+
+      - name: Build and test macOS x86_64
+        run: |
+          cargo build --workspace --all-targets --all-features
+          cargo test --workspace --all-targets --all-features --test e2e_macos_x86_64
+
+      - name: Smoke test macOS CLI binary
+        run: |
+          ./target/debug/savor-cli --version
+          ./target/debug/savor-cli --help
+          ./target/debug/savor-cli doctor --json
+
+  e2e-macos-aarch64:
+    name: E2E Validation (macOS Apple Silicon)
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
+        with:
+          toolchain: 1.99.1
+          targets: aarch64-apple-darwin
+
+      - name: Build and test macOS Apple Silicon
+        run: |
+          cargo build --workspace --all-targets --all-features
+          cargo test --workspace --all-targets --all-features --test e2e_macos_aarch64
+
+      - name: Smoke test macOS Apple Silicon CLI binary
+        run: |
+          ./target/debug/savor-cli --version
+          ./target/debug/savor-cli --help
+          ./target/debug/savor-cli doctor --json
+          ./target/debug/savor-cli completion zsh
+
+  release-artifacts:
+    name: Release Artifacts & SBOM Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
+        with:
+          toolchain: 1.99.1
+
+      - name: Run release artifacts integration test
+        run: cargo test --workspace --all-targets --all-features --test release_artifacts_test
+
+      - name: Test packaging script
+        run: |
+          cargo build --locked --release --target x86_64-unknown-linux-gnu -p savor-cli -p savor-daemon
+          bash ./scripts/package-release.sh 0.1.0-test x86_64-unknown-linux-gnu

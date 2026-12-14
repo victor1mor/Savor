@@ -1,0 +1,82 @@
+# Savor
+
+O Savor é um baixador de mídia em Rust.
+Ele salva vídeos, imagens e áudios públicos a partir de um link.
+Também aceita links diretos HTTP e HTTPS e transmissões HLS e DASH sem DRM.
+
+## Instalação
+
+Com o código do Savor no computador, instale o Rust pelo [rustup](https://rustup.rs/).
+O projeto usa Rust 1.99.1 e precisa de um compilador C.
+Para combinar áudio e vídeo separados, instale o [FFmpeg](https://ffmpeg.org/download.html)
+e deixe `ffmpeg` e `ffprobe` disponíveis no `PATH`.
+
+Na raiz do projeto, execute este comando.
+
+```sh
+cargo install --locked --path crates/savor-cli
+```
+
+Confira a instalação com `savor-cli --version`.
+Se usar um pacote de binários, extraia o arquivo correspondente ao seu sistema
+e coloque a pasta do executável no `PATH`. O serviço `savor-daemon` é opcional.
+
+## Primeiro download
+
+Este exemplo baixa um emoji público do Discord para a pasta `midia`.
+
+```sh
+savor-cli download "https://cdn.discordapp.com/emojis/1000632669622767686.png" -o midia
+```
+
+Troque o link por outro que você tenha autorização para baixar.
+Use `savor-cli download --help` para ver as opções de formato e de saída.
+
+Ao concluir, o Savor remove os temporários do download.
+A pasta `.savor-staging` desaparece quando fica vazia.
+Se o download falhar, guarde os arquivos parciais para uma possível retomada.
+
+## Sites da versão 0.1.0
+
+O Savor aceita mídia pública nos 22 sites abaixo.
+A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
+
+| Tipo de conteúdo | Sites com download verificado |
+| --- | --- |
+| Vídeos e transmissões | YouTube, TikTok, Twitch, Vimeo e Kwai |
+| Publicações e galerias | Instagram, Facebook, Pinterest, Tumblr e Reddit |
+| Fotos e GIFs | Flickr, Imgur e Giphy |
+| Áudio | SoundCloud e episódios públicos do Apple Podcasts |
+| Vídeos do Spotlight e stories ativas de perfis públicos | Snapchat |
+| Vídeos, fotos, galerias e GIFs de publicações públicas | X (Twitter) |
+| Trailers da loja | Steam |
+| Mensagens e mídia pública | Telegram em canais públicos e Discord por link de mídia |
+| Arquivos de mídia compartilhados por link público | Google Drive e Dropbox |
+
+**Reddit** exigiu uma sessão legítima da própria conta no ambiente testado.
+Links para pastas, perfis inteiros ou canais completos ficam fora desta lista.
+
+As stories do Snapchat expiram em 24 horas.
+O Savor recusa episódios exclusivos de assinantes do Apple Podcasts com código 4.
+
+Consulte [os detalhes por site](docs/extractors/HEALTH.md) ou execute
+`savor-cli extractor health --json`.
+O [roteiro de plataformas](docs/especificacao/30_ROADMAP_100_SITES.md) também inclui planos futuros.
+
+## Limites e uso responsável
+
+O Savor não contorna login, assinaturas ou DRM.
+Conteúdo privado, pago ou protegido fica fora do suporte.
+Spotify e Deezer aparecem nos testes de recusa por DRM e não oferecem download.
+
+Baixe apenas conteúdo próprio ou autorizado.
+Respeite os direitos dos autores e os termos de cada serviço.
+Não compartilhe dados de acesso em relatórios de erro.
+
+## Documentação
+
+- [Histórico de mudanças](CHANGELOG.md)
+- [Guia de operação](docs/especificacao/37_RUNBOOK_OPERACIONAL.md)
+- [Especificações técnicas](docs/especificacao/)
+- [Contribuições](CONTRIBUTING.md) e [segurança](SECURITY.md)
+- Licenças [MIT](LICENSE-MIT) e [Apache 2.0](LICENSE-APACHE), à sua escolha.

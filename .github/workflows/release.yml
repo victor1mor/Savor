@@ -1,0 +1,109 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Candidate version (e.g. 0.1.0)'
+        required: true
+        default: '0.1.0'
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: '0'
+
+permissions:
+  contents: read
+
+jobs:
+  build-release:
+    name: Build & package ${{ matrix.target }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            archive: tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: zip
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            archive: tar.gz
+    runs-on: ${{ matrix.os }}
+    env:
+      RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
+        with:
+          toolchain: 1.99.1
+          targets: ${{ matrix.target }}
+
+      - name: Match candidate version to the CLI
+        shell: bash
+        run: |
+          package=$(cargo pkgid --locked -p savor-cli)
+          [[ "${package##*[@#]}" == "${RELEASE_VERSION#v}" ]]
+
+      - name: Validate candidate
+        run: cargo test --locked --workspace --all-targets --all-features
+
+      - name: Build native binaries
+        run: cargo build --locked --release --target ${{ matrix.target }} -p savor-cli -p savor-daemon
+
+      - name: Package Linux or macOS
+        if: runner.os != 'Windows'
+        run: bash ./scripts/package-release.sh "$RELEASE_VERSION" ${{ matrix.target }}
+
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        run: ./scripts/package-release.ps1 -Version $env:RELEASE_VERSION -Target ${{ matrix.target }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.target }}
+          path: dist/${{ matrix.target }}/*.${{ matrix.archive }}
+          if-no-files-found: error
+          compression-level: 0
+
+  collect:
+    needs: build-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+
+      - name: Hash all three packages
+        working-directory: dist
+        run: |
+          sha256sum *.tar.gz *.zip > SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" -eq 3
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: checksums
+          path: dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish Release Draft
+        uses: softprops/action-gh-release@v3
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        with:
+          draft: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/SHA256SUMS.txt

@@ -1,0 +1,58 @@
+{
+  "__typename": "Tweet",
+  "id_str": "1790637656616943991",
+  "text": "One of the most intense moments in history https://t.co/Zgzhvix8ES",
+  "created_at": "2024-05-15T06:57:40.000Z",
+  "favorite_count": 132183,
+  "lang": "en",
+  "possibly_sensitive": false,
+  "user": {
+    "id_str": "855481986290524160",
+    "name": "Historic Vids",
+    "screen_name": "historyinmemes"
+  },
+  "mediaDetails": [
+    {
+      "type": "video",
+      "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/1790637589910654976/img/jyhLQQZkq-lJJ9fN.jpg",
+      "expanded_url": "https://x.com/historyinmemes/status/1790637656616943991/video/1",
+      "display_url": "pic.x.com/Zgzhvix8ES",
+      "url": "https://t.co/Zgzhvix8ES",
+      "original_info": {
+        "width": 886,
+        "height": 876
+      },
+      "video_info": {
+        "aspect_ratio": [
+          443,
+          438
+        ],
+        "duration_millis": 15488,
+        "variants": [
+          {
+            "content_type": "application/x-mpegURL",
+            "url": "https://video.twimg.com/amplify_video/1790637589910654976/pl/osiKl6ALz2B8l9Cw.m3u8?tag=14&v=cfc"
+          },
+          {
+            "bitrate": 288000,
+            "content_type": "video/mp4",
+            "url": "https://video.twimg.com/amplify_video/1790637589910654976/vid/avc1/272x270/du7PkQofwIDrjAEz.mp4?tag=14"
+          },
+          {
+            "bitrate": 832000,
+            "content_type": "video/mp4",
+            "url": "https://video.twimg.com/amplify_video/1790637589910654976/vid/avc1/364x360/MhZUmBoG84GGC0fb.mp4?tag=14"
+          },
+          {
+            "bitrate": 2176000,
+            "content_type": "video/mp4",
+            "url": "https://video.twimg.com/amplify_video/1790637589910654976/vid/avc1/728x720/kF5AeH6MK-1qDlBg.mp4?tag=14"
+          }
+        ]
+      },
+      "ext_media_availability": {
+        "status": "Available"
+      }
+    }
+  ]
+}

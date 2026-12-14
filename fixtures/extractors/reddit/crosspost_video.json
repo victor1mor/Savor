@@ -1,0 +1,106 @@
+[
+ {
+  "kind": "Listing",
+  "data": {
+   "after": null,
+   "dist": 1,
+   "children": [
+    {
+     "kind": "t3",
+     "data": {
+      "id": "zjjw82",
+      "name": "t3_zjjw82",
+      "title": "Cringe",
+      "author": "Otaku-senpai69420",
+      "author_fullname": "t2_ipbqfwyp",
+      "subreddit": "dumbfuckers_club",
+      "subreddit_name_prefixed": "r/dumbfuckers_club",
+      "permalink": "/r/dumbfuckers_club/comments/zjjw82/cringe/",
+      "url": "https://v.redd.it/a1oneun6pa5a1",
+      "domain": "v.redd.it",
+      "post_hint": "link",
+      "is_self": false,
+      "is_video": false,
+      "over_18": false,
+      "created_utc": 1670812309.0,
+      "secure_media": null,
+      "media": null,
+      "crosspost_parent": "t3_ziyepo",
+      "preview": {
+       "images": [
+        {
+         "source": {
+          "url": "https://external-preview.redd.it/ohgFkFkQ0qCffCDAMC7RsD5JXkRLE00suv-I43QRqCs.png?auto=webp&s=b2ebcd82dbc89d17181ed306ea72b36790cfc5dc",
+          "width": 360,
+          "height": 360
+         }
+        }
+       ],
+       "enabled": false
+      },
+      "crosspost_parent_list": [
+       {
+        "id": "ziyepo",
+        "name": "t3_ziyepo",
+        "title": "Cringe",
+        "author": "FireFunBun",
+        "author_fullname": "t2_jv433tlx",
+        "subreddit": "shitposting",
+        "subreddit_name_prefixed": "r/shitposting",
+        "permalink": "/r/shitposting/comments/ziyepo/cringe/",
+        "url": "https://v.redd.it/a1oneun6pa5a1",
+        "domain": "v.redd.it",
+        "post_hint": "hosted:video",
+        "is_self": false,
+        "is_video": true,
+        "over_18": false,
+        "created_utc": 1670775952.0,
+        "secure_media": {
+         "reddit_video": {
+          "bitrate_kbps": 800,
+          "fallback_url": "https://v.redd.it/a1oneun6pa5a1/DASH_360.mp4?source=fallback",
+          "height": 360,
+          "width": 360,
+          "scrubber_media_url": "https://v.redd.it/a1oneun6pa5a1/DASH_96.mp4",
+          "dash_url": "https://v.redd.it/a1oneun6pa5a1/DASHPlaylist.mpd?a=1798581197%2CZmZjOTUwYTFhMTYwNjNiMjcyMzAzYjc4NmM0Njc2OTAxMmQwYzZiNjllZGIyNzk4N2VhNzhlNGViNTNmYjhjMA%3D%3D&v=1&f=sd",
+          "duration": 16,
+          "hls_url": "https://v.redd.it/a1oneun6pa5a1/HLSPlaylist.m3u8?a=1798581197%2CM2IxMjZiOGY2NjI2MTkzNDVhYjc4OTJjNmViYzkwOGQwOWFjODVkNzUwYmY3YTk3ZjlhZGQ2ZDk1YjliM2IwNw%3D%3D&v=1&f=sd",
+          "is_gif": false,
+          "transcoding_status": "completed"
+         }
+        },
+        "media": {
+         "reddit_video": {
+          "bitrate_kbps": 800,
+          "fallback_url": "https://v.redd.it/a1oneun6pa5a1/DASH_360.mp4?source=fallback",
+          "height": 360,
+          "width": 360,
+          "scrubber_media_url": "https://v.redd.it/a1oneun6pa5a1/DASH_96.mp4",
+          "dash_url": "https://v.redd.it/a1oneun6pa5a1/DASHPlaylist.mpd?a=1798581197%2CZmZjOTUwYTFhMTYwNjNiMjcyMzAzYjc4NmM0Njc2OTAxMmQwYzZiNjllZGIyNzk4N2VhNzhlNGViNTNmYjhjMA%3D%3D&v=1&f=sd",
+          "duration": 16,
+          "hls_url": "https://v.redd.it/a1oneun6pa5a1/HLSPlaylist.m3u8?a=1798581197%2CM2IxMjZiOGY2NjI2MTkzNDVhYjc4OTJjNmViYzkwOGQwOWFjODVkNzUwYmY3YTk3ZjlhZGQ2ZDk1YjliM2IwNw%3D%3D&v=1&f=sd",
+          "is_gif": false,
+          "transcoding_status": "completed"
+         }
+        },
+        "preview": {
+         "images": [
+          {
+           "source": {
+            "url": "https://external-preview.redd.it/ohgFkFkQ0qCffCDAMC7RsD5JXkRLE00suv-I43QRqCs.png?format=pjpg&auto=webp&s=e46ff8595eb07b39fe06a1115d0c4390713adf73",
+            "width": 360,
+            "height": 360
+           }
+          }
+         ],
+         "enabled": false
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "before": null
+  }
+ }
+]

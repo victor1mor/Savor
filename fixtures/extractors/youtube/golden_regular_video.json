@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "platform_id": "youtube",
+    "extractor_id": "youtube",
+    "content_id": "dQw4w9WgXcQ"
+  },
+  "canonical_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "kind": "video",
+  "title": "Rick Astley - Never Gonna Give You Up (Official Music Video)",
+  "creator": {
+    "name": "Rick Astley",
+    "id": "UCuAXFkgsw1L7xaCfnd5JJOw",
+    "url": "https://www.youtube.com/channel/UCuAXFkgsw1L7xaCfnd5JJOw"
+  },
+  "collection": null,
+  "formats": [
+    {
+      "format_id": "hls-manifest",
+      "ext": "m3u8",
+      "media_kind": "video",
+      "url": "https://manifest.googlevideo.com/api/manifest/hls_variant/expire/1723737600/id/dQw4w9WgXcQ/master.m3u8",
+      "resolution": null,
+      "bitrate": null,
+      "frame_rate": null,
+      "byte_count": null,
+      "vcodec": null,
+      "acodec": null,
+      "protocol": "hls",
+      "quality_label": "hls-auto",
+      "quality_score": 500,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "dash-manifest",
+      "ext": "mpd",
+      "media_kind": "video",
+      "url": "https://manifest.googlevideo.com/api/manifest/dash/expire/1723737600/id/dQw4w9WgXcQ/manifest.mpd",
+      "resolution": null,
+      "bitrate": null,
+      "frame_rate": null,
+      "byte_count": null,
+      "vcodec": null,
+      "acodec": null,
+      "protocol": "dash",
+      "quality_label": "dash-auto",
+      "quality_score": 500,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "18",
+      "ext": "mp4",
+      "media_kind": "video",
+      "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=18",
+      "resolution": {
+        "width": 640,
+        "height": 360
+      },
+      "bitrate": 627196,
+      "frame_rate": 25.0,
+      "byte_count": 16723485,
+      "vcodec": "avc1.42001E",
+      "acodec": "mp4a.40.2",
+      "protocol": "direct",
+      "quality_label": "360p",
+      "quality_score": 360,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "22",
+      "ext": "mp4",
+      "media_kind": "video",
+      "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=22",
+      "resolution": {
+        "width": 1280,
+        "height": 720
+      },
+      "bitrate": 1854210,
+      "frame_rate": 25.0,
+      "byte_count": 49405021,
+      "vcodec": "avc1.64001F",
+      "acodec": "mp4a.40.2",
+      "protocol": "direct",
+      "quality_label": "720p",
+      "quality_score": 720,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "137",
+      "ext": "mp4",
+      "media_kind": "video",
+      "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=137",
+      "resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "bitrate": 4150230,
+      "frame_rate": 25.0,
+      "byte_count": 110540210,
+      "vcodec": "avc1.640028",
+      "acodec": null,
+      "protocol": "direct",
+      "quality_label": "1080p",
+      "quality_score": 1080,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "248",
+      "ext": "webm",
+      "media_kind": "video",
+      "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=248",
+      "resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "bitrate": 2850120,
+      "frame_rate": 25.0,
+      "byte_count": 75840210,
+      "vcodec": "vp9",
+      "acodec": null,
+      "protocol": "direct",
+      "quality_label": "1080p",
+      "quality_score": 1080,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "399",
+      "ext": "mp4",
+      "media_kind": "video",
+      "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=399",
+      "resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "bitrate": 2150120,
+      "frame_rate": 25.0,
+      "byte_count": 57240210,
+      "vcodec": "av01.0.08M.08",
+      "acodec": null,
+      "protocol": "direct",
+      "quality_label": "1080p",
+      "quality_score": 1080,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "140",
+      "ext": "m4a",
+      "media_kind": "audio",
+      "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=140",
+      "resolution": null,
+      "bitrate": 129540,
+      "frame_rate": null,
+      "byte_count": 3445021,
+      "vcodec": null,
+      "acodec": "mp4a.40.2",
+      "protocol": "direct",
+      "quality_label": null,
+      "quality_score": 129,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "251",
+      "ext": "webm",
+      "media_kind": "audio",
+      "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=251",
+      "resolution": null,
+      "bitrate": 154210,
+      "frame_rate": null,
+      "byte_count": 4105021,
+      "vcodec": null,
+      "acodec": "opus",
+      "protocol": "direct",
+      "quality_label": null,
+      "quality_score": 154,
+      "http_headers": null,
+      "extra": null
+    }
+  ],
+  "thumbnails": [
+    {
+      "url": "https://i.ytimg.com/vi/dQw4w9WgXcQ/default.jpg",
+      "resolution": {
+        "width": 120,
+        "height": 90
+      },
+      "id": null
+    },
+    {
+      "url": "https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg",
+      "resolution": {
+        "width": 320,
+        "height": 180
+      },
+      "id": null
+    },
+    {
+      "url": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "resolution": {
+        "width": 480,
+        "height": 360
+      },
+      "id": null
+    },
+    {
+      "url": "https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg",
+      "resolution": {
+        "width": 1280,
+        "height": 720
+      },
+      "id": null
+    }
+  ],
+  "subtitles": [
+    {
+      "url": "https://www.youtube.com/api/timedtext?v=dQw4w9WgXcQ&lang=en",
+      "language": "en",
+      "ext": "vtt",
+      "is_auto_generated": false
+    },
+    {
+      "url": "https://www.youtube.com/api/timedtext?v=dQw4w9WgXcQ&lang=pt&kind=asr",
+      "language": "pt",
+      "ext": "vtt",
+      "is_auto_generated": true
+    }
+  ],
+  "chapters": [],
+  "children": [],
+  "availability": "available",
+  "drm": {
+    "drm_type": "none",
+    "is_protected": false,
+    "details": null
+  },
+  "extra_metadata": {
+    "duration_seconds": 213,
+    "view_count": "1500000000",
+    "upload_date": "2009-10-25T06:57:33-07:00",
+    "category": "Music"
+  }
+}

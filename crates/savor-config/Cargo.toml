@@ -1,0 +1,24 @@
+[package]
+name = "savor-config"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Carregamento, merge e validação de configurações do Savor"
+
+[lints]
+workspace = true
+
+[dependencies]
+savor-domain = { workspace = true }
+savor-api-types = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+savor-testkit = { workspace = true }
+tempfile = { workspace = true }
+
+

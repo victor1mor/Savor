@@ -1,0 +1,46 @@
+{
+  "og_title": "Age Gated Video | Facebook",
+  "blocks": [
+    {
+      "require": [
+        [
+          "ScheduledServerJS",
+          "handle",
+          null,
+          [
+            {
+              "__bbox": {
+                "require": [
+                  [
+                    "RelayPrefetchedStreamCache",
+                    "next",
+                    [],
+                    [
+                      "adp_CometVideoRootQuery",
+                      {
+                        "__bbox": {
+                          "result": {
+                            "data": {
+                              "video": {
+                                "__typename": "Video",
+                                "id": "999000444555666",
+                                "is_age_gated": true,
+                                "title": {
+                                  "text": "Restricted Video"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            }
+          ]
+        ]
+      ]
+    }
+  ]
+}

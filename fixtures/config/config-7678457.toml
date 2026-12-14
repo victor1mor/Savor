@@ -1,0 +1,36 @@
+config_version = 1
+
+[download]
+concurrency = 4
+fragment_concurrency = 4
+retries = 8
+rate_limit = "0"
+
+[paths]
+base = "~/Downloads/Savor"
+template = "{platform}/{creator}/{date}-{title}-{id}.{ext}"
+
+[network]
+timeout_seconds = 30
+proxy = ""
+ssrf_allow_private_ips = false
+ssrf_allowed_cidrs = []
+ssrf_blocked_cidrs = []
+ssrf_allowed_hosts = []
+ssrf_blocked_hosts = []
+
+[media]
+backend = "ffmpeg"
+
+[storage]
+url = "sqlite://~/.local/share/savor/savor.db"
+
+[daemon]
+enabled = false
+bind = "127.0.0.1"
+port = 7290
+token = ""
+token_file = ""
+max_body_bytes = 16777216
+rate_limit_per_minute = 0
+output_roots = []

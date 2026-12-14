@@ -1,0 +1,25 @@
+[package]
+name = "savor-auth"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Gerenciamento de autenticação anônima e parser Netscape cookie"
+
+[lints]
+workspace = true
+
+[dependencies]
+savor-domain = { workspace = true }
+savor-api-types = { workspace = true }
+savor-net = { workspace = true }
+url = { workspace = true }
+async-trait = { workspace = true }
+
+[dev-dependencies]
+savor-testkit = { workspace = true }
+tokio = { version = "1.43", features = ["full"] }
+
+
+

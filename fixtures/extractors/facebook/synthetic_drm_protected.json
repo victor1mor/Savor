@@ -1,0 +1,49 @@
+{
+  "og_title": "Synthetic DRM Protected Video | Facebook",
+  "blocks": [
+    {
+      "require": [
+        [
+          "ScheduledServerJS",
+          "handle",
+          null,
+          [
+            {
+              "__bbox": {
+                "require": [
+                  [
+                    "RelayPrefetchedStreamCache",
+                    "next",
+                    [],
+                    [
+                      "adp_CometVideoRootQuery",
+                      {
+                        "__bbox": {
+                          "result": {
+                            "data": {
+                              "video": {
+                                "__typename": "Video",
+                                "id": "999000111222333",
+                                "title": {
+                                  "text": "Protected Broadcast"
+                                },
+                                "videoDeliveryLegacyFields": {
+                                  "id": "999000111222333",
+                                  "dash_manifest_xml_string": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"static\" mediaPresentationDuration=\"PT30S\"><Period><AdaptationSet mimeType=\"video/mp4\" contentType=\"video\"><ContentProtection schemeIdUri=\"urn:uuid:edef8ba7-79a6-4ace-a3c8-27dcd51d21ed\" value=\"Widevine\"/><Representation id=\"v1\" width=\"1920\" height=\"1080\" bandwidth=\"2000000\" codecs=\"avc1.640028\"><BaseURL>https://video.xx.fbcdn.net/drm_video.mp4</BaseURL></Representation></AdaptationSet></Period></MPD>"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            }
+          ]
+        ]
+      ]
+    }
+  ]
+}

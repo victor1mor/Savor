@@ -1,0 +1,45 @@
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" mediaPresentationDuration="PT2M17.024S" minBufferTime="PT4.00S" profiles="urn:mpeg:dash:profile:isoff-on-demand:2011" type="static" xsi:schemaLocation="urn:mpeg:dash:schema:mpd:2011 http://standards.iso.org/ittf/PubliclyAvailableStandards/MPEG-DASH_schema_files/DASH-MPD.xsd">
+  <Period duration="PT2M17.024S">
+    <AdaptationSet contentType="audio" group="1" mimeType="audio/mp4" segmentAlignment="true" startWithSAP="1" subsegmentAlignment="true" subsegmentStartsWithSAP="1">
+      <Representation audioSamplingRate="48000" bandwidth="131795" codecs="mp4a.40.2" id="audio_0_131795">
+        <AudioChannelConfiguration schemeIdUri="urn:mpeg:dash:23003:3:audio_channel_configuration:2011" value="2" />
+        <BaseURL>DASH_audio.mp4</BaseURL>
+        <SegmentBase indexRange="663-1114" indexRangeExact="true" timescale="48000">
+          <Initialization range="0-662" />
+        </SegmentBase>
+      </Representation>
+    </AdaptationSet>
+    <AdaptationSet contentType="video" group="2" maxFrameRate="30" maxHeight="1080" maxWidth="1920" mimeType="video/mp4" par="16:9" sar="1:1" segmentAlignment="true" startWithSAP="1" subsegmentAlignment="true" subsegmentStartsWithSAP="1">
+      <Representation bandwidth="250604" codecs="avc1.4D401E" frameRate="30" height="220" id="video_250604" scanType="progressive" width="392">
+        <BaseURL>DASH_220.mp4</BaseURL>
+        <SegmentBase indexRange="767-1218" indexRangeExact="true" timescale="3000">
+          <Initialization range="0-766" />
+        </SegmentBase>
+      </Representation>
+      <Representation bandwidth="591849" codecs="avc1.4D401E" frameRate="30" height="240" id="video_591849" scanType="progressive" width="426">
+        <BaseURL>DASH_240.mp4</BaseURL>
+        <SegmentBase indexRange="767-1218" indexRangeExact="true" timescale="3000">
+          <Initialization range="0-766" />
+        </SegmentBase>
+      </Representation>
+      <Representation bandwidth="788273" codecs="avc1.4D401E" frameRate="30" height="360" id="video_788273" scanType="progressive" width="640">
+        <BaseURL>DASH_360.mp4</BaseURL>
+        <SegmentBase indexRange="763-1214" indexRangeExact="true" timescale="3000">
+          <Initialization range="0-762" />
+        </SegmentBase>
+      </Representation>
+      <Representation bandwidth="1178887" codecs="avc1.4D401F" frameRate="30" height="480" id="video_1178887" scanType="progressive" width="854">
+        <BaseURL>DASH_480.mp4</BaseURL>
+        <SegmentBase indexRange="767-1218" indexRangeExact="true" timescale="3000">
+          <Initialization range="0-766" />
+        </SegmentBase>
+      </Representation>
+      <Representation bandwidth="2347986" codecs="avc1.4D401F" frameRate="30" height="720" id="video_2347986" scanType="progressive" width="1280">
+        <BaseURL>DASH_720.mp4</BaseURL>
+        <SegmentBase indexRange="763-1214" indexRangeExact="true" timescale="3000">
+          <Initialization range="0-762" />
+        </SegmentBase>
+      </Representation>
+      </AdaptationSet>
+  </Period>
+</MPD>

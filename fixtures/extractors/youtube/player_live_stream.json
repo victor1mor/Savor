@@ -1,0 +1,37 @@
+{
+  "playabilityStatus": {
+    "status": "OK",
+    "playableInEmbed": true,
+    "liveStreamability": {
+      "liveStreamabilityRenderer": {
+        "videoId": "live1234567",
+        "pollDelayMs": "3000"
+      }
+    }
+  },
+  "videoDetails": {
+    "videoId": "live1234567",
+    "title": "NASA Live: Official Stream",
+    "lengthSeconds": "0",
+    "channelId": "UCnasa12345678901234567",
+    "author": "NASA",
+    "isLiveContent": true,
+    "isLive": true,
+    "isPrivate": false,
+    "thumbnail": {
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/live1234567/maxresdefault_live.jpg",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    }
+  },
+  "streamingData": {
+    "hlsManifestUrl": "https://manifest.googlevideo.com/api/manifest/hls_live/expire/1723737600/id/live1234567/playlist.m3u8",
+    "dashManifestUrl": "https://manifest.googlevideo.com/api/manifest/dash_live/expire/1723737600/id/live1234567/manifest.mpd",
+    "formats": [],
+    "adaptiveFormats": []
+  }
+}

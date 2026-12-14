@@ -1,0 +1,49 @@
+[
+ {
+  "kind": "Listing",
+  "data": {
+   "after": null,
+   "dist": 1,
+   "children": [
+    {
+     "kind": "t3",
+     "data": {
+      "id": "6t75wq",
+      "name": "t3_6t75wq",
+      "title": "Southern man tries to speak without an accent",
+      "author": "MrFreshyFreeze",
+      "author_fullname": "t2_pfuym",
+      "subreddit": "videos",
+      "subreddit_name_prefixed": "r/videos",
+      "permalink": "/r/videos/comments/6t75wq/southern_man_tries_to_speak_without_an_accent/",
+      "url": "https://youtu.be/4arBraMyp0Q",
+      "domain": "youtu.be",
+      "is_self": false,
+      "is_video": false,
+      "over_18": false,
+      "created_utc": 1502522625.0,
+      "secure_media": {
+       "type": "youtube.com",
+       "oembed": {
+        "provider_url": "https://www.youtube.com/",
+        "provider_name": "YouTube",
+        "title": "My husband tries to speak without a southern accent!",
+        "type": "video"
+       }
+      },
+      "media": {
+       "type": "youtube.com",
+       "oembed": {
+        "provider_url": "https://www.youtube.com/",
+        "provider_name": "YouTube",
+        "title": "My husband tries to speak without a southern accent!",
+        "type": "video"
+       }
+      }
+     }
+    }
+   ],
+   "before": null
+  }
+ }
+]

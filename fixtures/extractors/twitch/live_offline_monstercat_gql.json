@@ -1,0 +1,14 @@
+{
+  "data": {
+    "user": {
+      "id": "27446517",
+      "login": "monstercat",
+      "displayName": "Monstercat",
+      "stream": null
+    },
+    "streamPlaybackAccessToken": {
+      "value": "{\"authorization\":{\"forbidden\":false,\"reason\":\"\"},\"channel\":\"monstercat\"}",
+      "signature": "assinatura-removida-da-fixture"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "__DEFAULT_SCOPE__": {
+    "webapp.video-detail": {
+      "statusCode": 10216,
+      "statusMsg": "This post is private"
+    }
+  }
+}

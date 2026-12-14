@@ -1,0 +1,725 @@
+{
+  "data": {
+    "xig_polaris_media": {
+      "__typename": "XIGPolarisVideoMedia",
+      "code": "DgLBIFYxY4O",
+      "comments_connection": {
+        "edges": [
+          {
+            "cursor": null,
+            "node": {
+              "__typename": "XIGComment",
+              "child_comment_count": null,
+              "comment_like_count": 0,
+              "created_at": 1795701737,
+              "giphy_media_info": null,
+              "has_translation": null,
+              "id": "18084491777539507",
+              "is_covered": false,
+              "parent_comment_id": null,
+              "pk": "18084491777539507",
+              "restricted_status": null,
+              "text": "هذا الي يكرهك بالركي",
+              "user": {
+                "id": "4760622543",
+                "is_unpublished": false,
+                "is_verified": false,
+                "pk": "4760622543",
+                "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.82787-19/660666507_18395790802158544_5137524288509442960_n.jpg",
+                "username": "ali.najih313"
+              }
+            }
+          },
+          {
+            "cursor": null,
+            "node": {
+              "__typename": "XIGComment",
+              "child_comment_count": null,
+              "comment_like_count": 0,
+              "created_at": 1795701639,
+              "giphy_media_info": null,
+              "has_translation": null,
+              "id": "17917084644286748",
+              "is_covered": false,
+              "parent_comment_id": null,
+              "pk": "17917084644286748",
+              "restricted_status": null,
+              "text": "Nice video 🔥",
+              "user": {
+                "id": "38618918004",
+                "is_unpublished": false,
+                "is_verified": false,
+                "pk": "38618918004",
+                "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.82787-19/888259505_18099142937286005_8629477169010057325_n.jpg",
+                "username": "thakraha_official"
+              }
+            }
+          },
+          {
+            "cursor": null,
+            "node": {
+              "__typename": "XIGComment",
+              "child_comment_count": null,
+              "comment_like_count": 0,
+              "created_at": 1795701484,
+              "giphy_media_info": null,
+              "has_translation": null,
+              "id": "18106034534386306",
+              "is_covered": false,
+              "parent_comment_id": null,
+              "pk": "18106034534386306",
+              "restricted_status": null,
+              "text": "💞💞💞💞💞💞💞💞💞💞💞💞",
+              "user": {
+                "id": "22240701450",
+                "is_unpublished": false,
+                "is_verified": false,
+                "pk": "22240701450",
+                "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.82787-19/893765709_18142235026741451_3342597644839994268_n.jpg",
+                "username": "fahadcaptures1992"
+              }
+            }
+          },
+          {
+            "cursor": null,
+            "node": {
+              "__typename": "XIGComment",
+              "child_comment_count": null,
+              "comment_like_count": 0,
+              "created_at": 1795701454,
+              "giphy_media_info": null,
+              "has_translation": null,
+              "id": "18134697928840162",
+              "is_covered": false,
+              "parent_comment_id": null,
+              "pk": "18134697928840162",
+              "restricted_status": null,
+              "text": "🔥",
+              "user": {
+                "id": "16616290393",
+                "is_unpublished": false,
+                "is_verified": false,
+                "pk": "16616290393",
+                "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.82787-19/830487389_18138929707554394_3294825125193014068_n.jpg",
+                "username": "ssconstruction170"
+              }
+            }
+          },
+          {
+            "cursor": null,
+            "node": {
+              "__typename": "XIGComment",
+              "child_comment_count": null,
+              "comment_like_count": 0,
+              "created_at": 1795701451,
+              "giphy_media_info": null,
+              "has_translation": null,
+              "id": "18213289468370279",
+              "is_covered": false,
+              "parent_comment_id": null,
+              "pk": "18213289468370279",
+              "restricted_status": null,
+              "text": "❤️",
+              "user": {
+                "id": "77431096587",
+                "is_unpublished": false,
+                "is_verified": false,
+                "pk": "77431096587",
+                "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.82787-19/558019655_17846062506576588_1011177600584983325_n.jpg",
+                "username": "yukzeaa"
+              }
+            }
+          },
+          {
+            "cursor": null,
+            "node": {
+              "__typename": "XIGComment",
+              "child_comment_count": null,
+              "comment_like_count": 0,
+              "created_at": 1795701395,
+              "giphy_media_info": null,
+              "has_translation": null,
+              "id": "18502404835111955",
+              "is_covered": false,
+              "parent_comment_id": null,
+              "pk": "18502404835111955",
+              "restricted_status": null,
+              "text": "Kkkkkk lindo❤️❤️❤️❤️❤️❤️",
+              "user": {
+                "id": "45782997564",
+                "is_unpublished": false,
+                "is_verified": false,
+                "pk": "45782997564",
+                "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.2885-19/151729294_233840771790580_2760787780138396290_n.jpg",
+                "username": "mariadealmeida_hauck"
+              }
+            }
+          },
+          {
+            "cursor": null,
+            "node": {
+              "__typename": "XIGComment",
+              "child_comment_count": null,
+              "comment_like_count": 0,
+              "created_at": 1795701276,
+              "giphy_media_info": null,
+              "has_translation": null,
+              "id": "18155738344526529",
+              "is_covered": false,
+              "parent_comment_id": null,
+              "pk": "18155738344526529",
+              "restricted_status": null,
+              "text": "I want some 😮",
+              "user": {
+                "id": "22657311230",
+                "is_unpublished": false,
+                "is_verified": false,
+                "pk": "22657311230",
+                "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.82787-19/825270127_18119621263759231_8986991544646853590_n.jpg",
+                "username": "missthank_you"
+              }
+            }
+          },
+          {
+            "cursor": null,
+            "node": {
+              "__typename": "XIGComment",
+              "child_comment_count": null,
+              "comment_like_count": 0,
+              "created_at": 1795701117,
+              "giphy_media_info": null,
+              "has_translation": null,
+              "id": "18024431573933034",
+              "is_covered": false,
+              "parent_comment_id": null,
+              "pk": "18024431573933034",
+              "restricted_status": null,
+              "text": "And eyes😍🥹",
+              "user": {
+                "id": "66355710600",
+                "is_unpublished": false,
+                "is_verified": false,
+                "pk": "66355710600",
+                "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.2885-19/466422451_8767961039964091_7198850826724683391_n.jpg",
+                "username": "delbar_stone"
+              }
+            }
+          },
+          {
+            "cursor": null,
+            "node": {
+              "__typename": "XIGComment",
+              "child_comment_count": null,
+              "comment_like_count": 0,
+              "created_at": 1795701101,
+              "giphy_media_info": null,
+              "has_translation": null,
+              "id": "18098232743173234",
+              "is_covered": false,
+              "parent_comment_id": null,
+              "pk": "18098232743173234",
+              "restricted_status": null,
+              "text": "Que melancia é essa ? De ração ?? E de mentira ne IA",
+              "user": {
+                "id": "1298872246",
+                "is_unpublished": false,
+                "is_verified": false,
+                "pk": "1298872246",
+                "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.2885-19/363495863_682787400336794_3105903247007323224_n.jpg",
+                "username": "021peterson"
+              }
+            }
+          },
+          {
+            "cursor": null,
+            "node": {
+              "__typename": "XIGComment",
+              "child_comment_count": null,
+              "comment_like_count": 0,
+              "created_at": 1795701089,
+              "giphy_media_info": null,
+              "has_translation": null,
+              "id": "17902102119678349",
+              "is_covered": false,
+              "parent_comment_id": null,
+              "pk": "17902102119678349",
+              "restricted_status": null,
+              "text": "😂😂😂",
+              "user": {
+                "id": "66355710600",
+                "is_unpublished": false,
+                "is_verified": false,
+                "pk": "66355710600",
+                "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.2885-19/466422451_8767961039964091_7198850826724683391_n.jpg",
+                "username": "delbar_stone"
+              }
+            }
+          }
+        ],
+        "page_info": {
+          "end_cursor": "{\"is_server_cursor_inverse\":true,\"server_cursor\":\"AQHT90mzI9v468wRlCGdQYuMp_Dz7jlfZNCqwJolFmv-FngL_uhTO2gU4AuY4NLWYLZjabcLh6wpDeG3LnXEWhXjEA\"}",
+          "has_next_page": true
+        }
+      },
+      "gating_ruling": null,
+      "id": "POLARIS_4038326444454415886",
+      "if_not_gated_logged_out": {
+        "__isXIGPolarisMedia": "XIGPolarisVideoMedia",
+        "__module_component_PolarisLoggedOutDesktopWWWMediaItem_media_videoPlayerModule": {
+          "__dr": "PolarisLoggedOutDesktopWWWPostMediaVideoPlayer.react"
+        },
+        "__module_component_PolarisLoggedOutMobileMediaItem_media_videoData": {
+          "__dr": "PolarisLoggedOutMobilePostMediaVideoPlayer.react"
+        },
+        "__module_operation_PolarisLoggedOutDesktopWWWMediaItem_media_videoPlayerModule": {
+          "__dr": "PolarisLoggedOutDesktopWWWPostMediaVideoPlayer_media$normalization.graphql"
+        },
+        "__module_operation_PolarisLoggedOutMobileMediaItem_media_videoData": {
+          "__dr": "PolarisLoggedOutMobilePostMediaVideoPlayer_media$normalization.graphql"
+        },
+        "__typename": "XIGPolarisVideoMedia",
+        "accessibility_caption": "Video by Instagram on November 25, 2026. May be an image of watermelon, cantaloupe, melon and text.",
+        "caption": {
+          "created_at": 1795626057,
+          "has_translation": null,
+          "pk": "17970903126207936",
+          "text": "the teefies are teefying 🐶\n\n#InTheMoment\n\nVideo by @nolatheiggy"
+        },
+        "caption_is_edited": false,
+        "clips_metadata": {
+          "music_info": null,
+          "original_sound_info": {
+            "audio_asset_id": "29204099802589017",
+            "audio_filter_infos": [],
+            "consumption_info": {
+              "is_trending_in_clips": false,
+              "should_mute_audio_reason": ""
+            },
+            "ig_artist": {
+              "id": "25025320",
+              "username": "instagram"
+            },
+            "is_explicit": false,
+            "original_audio_title": "Original audio",
+            "should_mute_audio": false
+          }
+        },
+        "coauthor_producers": [],
+        "code": "DgLBIFYxY4O",
+        "comment_count": 4308,
+        "commenting_disabled_for_viewer": null,
+        "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+        "has_audio": true,
+        "id": "POLARIS_4038326444454415886",
+        "if_is_crawler": null,
+        "image_versions2": {
+          "additional_candidates": {
+            "first_frame": {
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.71878-15/928438534_1150858117808204_4669084744329773631_n.jpg"
+            }
+          },
+          "candidates": [
+            {
+              "height": 1280,
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+              "width": 720
+            },
+            {
+              "height": 1138,
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+              "width": 640
+            },
+            {
+              "height": 853,
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+              "width": 480
+            },
+            {
+              "height": 569,
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+              "width": 320
+            },
+            {
+              "height": 427,
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+              "width": 240
+            },
+            {
+              "height": 720,
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+              "width": 720
+            },
+            {
+              "height": 720,
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+              "width": 720
+            },
+            {
+              "height": 640,
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+              "width": 640
+            },
+            {
+              "height": 480,
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+              "width": 480
+            },
+            {
+              "height": 320,
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+              "width": 320
+            },
+            {
+              "height": 240,
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+              "width": 240
+            },
+            {
+              "height": 150,
+              "url": "https://instagram.ffor50-1.fna.fbcdn.net/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+              "width": 150
+            }
+          ]
+        },
+        "is_dash_eligible": 1,
+        "like_and_view_counts_disabled": false,
+        "like_count": 293912,
+        "location": null,
+        "media_type": 2,
+        "number_of_qualities": 2,
+        "original_height": 1280,
+        "original_width": 720,
+        "pk": "4038326444454415886",
+        "product_type": "clips",
+        "related_topic_pills": [
+          {
+            "topic_id": "italian-greyhound-eating-watermelon",
+            "topic_name": "italian greyhound eating watermelon"
+          },
+          {
+            "topic_id": "funny-dog-videos",
+            "topic_name": "funny dog videos"
+          },
+          {
+            "topic_id": "cute-pet-moments",
+            "topic_name": "cute pet moments"
+          },
+          {
+            "topic_id": "dog-eating-fruit",
+            "topic_name": "dog eating fruit"
+          },
+          {
+            "topic_id": "satisfying-crunch-sounds",
+            "topic_name": "satisfying crunch sounds"
+          }
+        ],
+        "taken_at": 1795626118,
+        "user": {
+          "__typename": "User",
+          "full_name": "Instagram",
+          "id": "17841400039600391",
+          "is_private": false,
+          "is_unpublished": false,
+          "is_verified": true,
+          "pk": "25025320",
+          "polaris_ordered_timeline_connection": {
+            "edges": [
+              {
+                "node": {
+                  "__isXIGPolarisMedia": "XIGPolarisVideoMedia",
+                  "__typename": "XIGPolarisVideoMedia",
+                  "accessibility_caption": "Video by Instagram on November 25, 2026. May be an image of watermelon, cantaloupe, melon and text.",
+                  "caption": {
+                    "text": "the teefies are teefying 🐶\n\n#InTheMoment\n\nVideo by @nolatheiggy"
+                  },
+                  "code": "DgLBIFYxY4O",
+                  "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/930076496_2132640850722750_6538818283683962526_n.jpg",
+                  "id": "POLARIS_4038326444454415886",
+                  "media_type": 2,
+                  "pk": "4038326444454415886",
+                  "product_type": "clips",
+                  "user": {
+                    "id": "17841400039600391",
+                    "pk": "25025320",
+                    "username": "instagram"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "__isXIGPolarisMedia": "XIGPolarisVideoMedia",
+                  "__typename": "XIGPolarisVideoMedia",
+                  "accessibility_caption": "Video by Instagram on November 25, 2026. May be an image of acupuncture, clothes iron, mattress, beanbag chair and text.",
+                  "caption": {
+                    "text": "Aconchegante como um abraço. 😴\n\nVídeo por @iducontra"
+                  },
+                  "code": "DgK6PvdOiZr",
+                  "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/902954885_1123782673866656_632686490342027978_n.jpg",
+                  "id": "POLARIS_4038296184337081963",
+                  "media_type": 2,
+                  "pk": "4038296184337081963",
+                  "product_type": "clips",
+                  "user": {
+                    "id": "17841400039600391",
+                    "pk": "25025320",
+                    "username": "instagram"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "__isXIGPolarisMedia": "XIGPolarisCarouselMedia",
+                  "__typename": "XIGPolarisCarouselMedia",
+                  "accessibility_caption": "Photo by Instagram on November 24, 2026. May be an image of text.",
+                  "caption": {
+                    "text": "Small surface, big ideas 💅⁣\n⁣\nPainting and sculpture came first for Rings winner @byjuanalvear. Now, nails are the canvas.⁣\n⁣\n“I love finding beauty in the mundane, elevating the ordinary and giving things that might otherwise go unnoticed a moment in the spotlight.”⁣\n⁣\nPhotos and videos by @byjuanalvear"
+                  },
+                  "carousel_media_count": 8,
+                  "code": "DgIxT9JG6no",
+                  "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/930414126_18818113111001321_4547545317893475880_n.jpg",
+                  "id": "POLARIS_4037693941537810920",
+                  "media_type": 8,
+                  "pk": "4037693941537810920",
+                  "product_type": "carousel_container",
+                  "user": {
+                    "id": "17841400039600391",
+                    "pk": "25025320",
+                    "username": "instagram"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "__isXIGPolarisMedia": "XIGPolarisVideoMedia",
+                  "__typename": "XIGPolarisVideoMedia",
+                  "accessibility_caption": "Video by Instagram on November 23, 2026. May be art of text.",
+                  "caption": {
+                    "text": "the peel at the end >>> 🌸⁣\n⁣\n#InTheMoment⁣\n⁣\nVideo and music by @paul_riedmueller"
+                  },
+                  "code": "DgF28H6PcXh",
+                  "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/903005757_1153538590422109_1397028078736474940_n.jpg",
+                  "id": "POLARIS_4036874267181041121",
+                  "media_type": 2,
+                  "pk": "4036874267181041121",
+                  "product_type": "clips",
+                  "user": {
+                    "id": "17841400039600391",
+                    "pk": "25025320",
+                    "username": "instagram"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "__isXIGPolarisMedia": "XIGPolarisCarouselMedia",
+                  "__typename": "XIGPolarisCarouselMedia",
+                  "accessibility_caption": "Photo by Instagram on November 20, 2026. May be an image of text.",
+                  "caption": {
+                    "text": "we’ve hit the Las Vegas Grand Prix jackpot. @visacashapprb driver @arvid.lindblad takes us through a practice day, from pre-paddock moments to what’s on his playlist in the car 🏁\n\nwatch the #LasVegasGP free on @appletv, the US home of @f1\n\nriding into Las Vegas 🛹\n\nlocked in 🎾\n\n@lando and @liamlawson30, your move\n\ngarage shenanigans 🤪\n\nVegas playlist: loaded\n\nsee you on the Strip 👋"
+                  },
+                  "carousel_media_count": 7,
+                  "code": "Df-eXldGxRb",
+                  "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/910629315_18816837493001321_5613063578197879477_n.jpg",
+                  "id": "POLARIS_4034795878330602587",
+                  "media_type": 8,
+                  "pk": "4034795878330602587",
+                  "product_type": "carousel_container",
+                  "user": {
+                    "id": "17841400039600391",
+                    "pk": "25025320",
+                    "username": "instagram"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "__isXIGPolarisMedia": "XIGPolarisCarouselMedia",
+                  "__typename": "XIGPolarisCarouselMedia",
+                  "accessibility_caption": "Photo by Instagram on November 20, 2026. May be an image of text.",
+                  "caption": {
+                    "text": "step into @dovecameron’s moodboard, inspired by her new album “Final Girl” ➡️\n\n@dovecameron’s current mood? “Great, fantastic, ecstatic.”\n\na woman with a vision (and a paintbrush)\n\nred is her color, clearly ❤️\n\n“The album is definitely red… It’s anger, it’s love, it’s lust, it’s skin.”\n\nsetting the scene\n\nbehind the “Final Girl” cover ➡️\n\ncaught between takes 🎬\n\ncurrent obsession: ’70s and ’80s artists\n\neven the cake is red 🍰\n\nan album to find yourself in ❤️"
+                  },
+                  "carousel_media_count": 11,
+                  "code": "Df-N5-km8V4",
+                  "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/902825793_18816799210001321_1873699599929636382_n.jpg",
+                  "id": "POLARIS_4034723474971542904",
+                  "media_type": 8,
+                  "pk": "4034723474971542904",
+                  "product_type": "carousel_container",
+                  "user": {
+                    "id": "17841400039600391",
+                    "pk": "25025320",
+                    "username": "instagram"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "__isXIGPolarisMedia": "XIGPolarisCarouselMedia",
+                  "__typename": "XIGPolarisCarouselMedia",
+                  "accessibility_caption": "Photo by Instagram on November 19, 2026. May be an image of text.",
+                  "caption": {
+                    "text": "Nature, but make it surreal 🌷✨⁣\n⁣\n@gengeller works across ceramics, painting and sketchbook pages, and every piece starts with a loose sketch.⁣\n⁣\nHer take: “I strongly believe that everyone can and should be an artist. Creating new objects and images that never existed before with just your hands is pretty much magic.”"
+                  },
+                  "carousel_media_count": 10,
+                  "code": "Df75lxnmIrF",
+                  "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/910547668_18816543949001321_2037220401083844583_n.jpg",
+                  "id": "POLARIS_4034071175789841093",
+                  "media_type": 8,
+                  "pk": "4034071175789841093",
+                  "product_type": "carousel_container",
+                  "user": {
+                    "id": "17841400039600391",
+                    "pk": "25025320",
+                    "username": "instagram"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "__isXIGPolarisMedia": "XIGPolarisVideoMedia",
+                  "__typename": "XIGPolarisVideoMedia",
+                  "accessibility_caption": "Video by Instagram on November 19, 2026. May be an image of one or more people, makeup, eyeliner, pallette, cosmetics and text.",
+                  "caption": {
+                    "text": "🔮 💄 🦄\n\nVídeo por @jojorassan \n\nMúsica por @official_enya"
+                  },
+                  "code": "Df7dmoSBB3s",
+                  "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/910744589_1113617988047395_1983420491480737833_n.jpg",
+                  "id": "POLARIS_4033948089181281772",
+                  "media_type": 2,
+                  "pk": "4033948089181281772",
+                  "product_type": "clips",
+                  "user": {
+                    "id": "17841400039600391",
+                    "pk": "25025320",
+                    "username": "instagram"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "__isXIGPolarisMedia": "XIGPolarisImageMedia",
+                  "__typename": "XIGPolarisImageMedia",
+                  "accessibility_caption": "Photo by Instagram on November 18, 2026. May be pop art of one or more people, makeup, turtleneck and text.",
+                  "caption": {
+                    "text": "somewhere between cloud 9 and the @cma stage ☁️\n\n@megmoroney performs at the 60th annual #CMAawards tonight, where she’s nominated for Song of the Year and Female Vocalist of the Year.\n\na closer look at country’s biggest night with megan, coming soon 👀"
+                  },
+                  "code": "Df5WFYiJXmA",
+                  "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/903005679_18816277264001321_5705965247936288370_n.jpg",
+                  "id": "POLARIS_4033352068250302848",
+                  "media_type": 1,
+                  "pk": "4033352068250302848",
+                  "product_type": "feed",
+                  "user": {
+                    "id": "17841400039600391",
+                    "pk": "25025320",
+                    "username": "instagram"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "__isXIGPolarisMedia": "XIGPolarisVideoMedia",
+                  "__typename": "XIGPolarisVideoMedia",
+                  "accessibility_caption": "Video by Instagram on November 17, 2026. May be an image of headdress and text.",
+                  "caption": {
+                    "text": "food, but make it fashion ✨🍍⁣\n⁣\n#InTheMoment⁣\n⁣\nVideo by @sedjroxx⁣\n⁣\nMusic by @michaelprinceviolin"
+                  },
+                  "code": "Df2aGgPtPZQ",
+                  "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/910384646_1154538673588034_2834912206712094424_n.jpg",
+                  "id": "POLARIS_4032525312506263120",
+                  "media_type": 2,
+                  "pk": "4032525312506263120",
+                  "product_type": "clips",
+                  "user": {
+                    "id": "17841400039600391",
+                    "pk": "25025320",
+                    "username": "instagram"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "__isXIGPolarisMedia": "XIGPolarisVideoMedia",
+                  "__typename": "XIGPolarisVideoMedia",
+                  "accessibility_caption": "Video by Instagram on November 16, 2026. May be art of skull and text.",
+                  "caption": {
+                    "text": "the creative vision is VISIONING 👏⁣\n⁣\n#InTheMoment⁣\n⁣\nVideo by @brandikoleart"
+                  },
+                  "code": "Dfz_ew4hKVX",
+                  "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/896132685_2001167423894986_602414861542077462_n.jpg",
+                  "id": "POLARIS_4031845282429052247",
+                  "media_type": 2,
+                  "pk": "4031845282429052247",
+                  "product_type": "clips",
+                  "user": {
+                    "id": "17841400039600391",
+                    "pk": "25025320",
+                    "username": "instagram"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "__isXIGPolarisMedia": "XIGPolarisVideoMedia",
+                  "__typename": "XIGPolarisVideoMedia",
+                  "accessibility_caption": "Video by Instagram on November 15, 2026. May be a Twitter screenshot of phone, screen and text.",
+                  "caption": {
+                    "text": "create mode since day 1\n\nhappy national meme day <3"
+                  },
+                  "code": "DfxQeYNtW-_",
+                  "display_uri": "https://scontent.cdninstagram.com/v/t51.82787-15/902333343_1172109525245208_2669845244457533067_n.jpg",
+                  "id": "POLARIS_4031075597801582527",
+                  "media_type": 2,
+                  "pk": "4031075597801582527",
+                  "product_type": "clips",
+                  "user": {
+                    "id": "17841400039600391",
+                    "pk": "25025320",
+                    "username": "instagram"
+                  }
+                }
+              }
+            ]
+          },
+          "profile_image_uri": "https://scontent.cdninstagram.com/v/t51.82787-19/550891366_18667771684001321_1383210656577177067_n.jpg",
+          "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.82787-19/550891366_18667771684001321_1383210656577177067_n.jpg",
+          "username": "instagram"
+        },
+        "usertags": {
+          "in": [
+            {
+              "position": [
+                0,
+                0
+              ],
+              "user": {
+                "full_name": "Nola the Iggy",
+                "id": "44937972218",
+                "is_verified": true,
+                "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.2885-19/237325474_119141450411533_5293730025297428462_n.jpg",
+                "username": "nolatheiggy"
+              }
+            }
+          ]
+        },
+        "video_dash_manifest": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"urn:mpeg:dash:schema:mpd:2011 DASH-MPD.xsd\" profiles=\"urn:mpeg:dash:profile:isoff-on-demand:2011\" minBufferTime=\"PT2S\" type=\"static\" mediaPresentationDuration=\"PT27.333334S\" FBManifestTimestamp=\"1795701845\" FBManifestIdentifier=\"FqrxwbANGBBpZ19kYXNoX2Jhc2VsaW5lGTaQpf78hujJB57ZkNGJ6MkHit2/sIroyQciGBhkYXNoX2xuX2hlYWFjX3ZicjNfYXVkaW8iLBkYDmxhdGFtX21vZGVyYXRlABYAFAASFABIDk5PVF9DTEFTU0lGSUVEAA==\"><Period id=\"0\" duration=\"PT27.333334S\"><AdaptationSet id=\"0\" contentType=\"video\" subsegmentAlignment=\"true\" par=\"9:16\" FBUnifiedUploadResolutionMos=\"360:68.5\"><SupplementalProperty schemeIdUri=\"urn:mpeg:mpegB:cicp:TransferCharacteristics\" value=\"1\"/><Representation id=\"2132641634056005v\" bandwidth=\"1588598\" codecs=\"avc1.64001f\" mimeType=\"video/mp4\" sar=\"1:1\" FBEncodingTag=\"dash_baseline_1_v1\" FBContentLength=\"5427711\" FBPlaybackResolutionMos=\"0:100,360:99.1,480:97.4,720:93\" FBPlaybackResolutionMosConfidenceLevel=\"high\" FBPlaybackResolutionCsvqm=\"0:100,360:99.788,480:99.396,720:97.4\" FBAbrPolicyTags=\"avoid_on_cellular,avoid_on_cellular_intentional\" width=\"720\" height=\"1280\" frameRate=\"15360/512\" FBQualityClass=\"hd\" FBQualityLabel=\"720p\"><BaseURL>https://instagram.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m86/AQM-fdBeqUuDl4zLiarok-mDUEQk4jbI_JLR7xU5GPM4xUS3un7VZQ2Na0tud6DgvSx0C_asFnvzA8ZkyMTFPPv9zIAYR5MLyFoyfHs.mp4</BaseURL><SegmentBase indexRange=\"892-995\" timescale=\"15360\" FBMinimumPrefetchRange=\"996-49722\" FBPartialPrefetchDuration=\"2500\" FBPartialPrefetchRange=\"996-614529\" FBFirstSegmentRange=\"996-1197006\" FBFirstSegmentDuration=\"5000\" FBSecondSegmentRange=\"1197007-2166750\" FBPrefetchSegmentRange=\"996-1197006\" FBPrefetchSegmentDuration=\"5000\"><Initialization range=\"0-891\"/></SegmentBase></Representation><Representation id=\"2132641534056015v\" bandwidth=\"366098\" codecs=\"avc1.4d001e\" mimeType=\"video/mp4\" sar=\"1:1\" FBEncodingTag=\"dash_baseline_3_v1\" FBContentLength=\"1250837\" FBPlaybackResolutionMos=\"0:100,360:70.4,480:64.5,720:55.2\" FBPlaybackResolutionMosConfidenceLevel=\"high\" FBPlaybackResolutionCsvqm=\"0:100,360:85.1,480:79.6,720:70.3\" FBAbrPolicyTags=\"\" width=\"360\" height=\"640\" frameRate=\"15360/512\" FBQualityClass=\"sd\" FBQualityLabel=\"360p\"><BaseURL>https://instagram.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m86/AQNIYsFvSpNCYDoB-m7Up1rlm1quXtW2Kt8HQnDwM1y9B--sYg5fSE8-kjEg1p70TmucvH1J7dY4sRfpyM4dtD67AtnatStmdE8XNxQ.mp4</BaseURL><SegmentBase indexRange=\"887-990\" timescale=\"15360\" FBMinimumPrefetchRange=\"991-15369\" FBPartialPrefetchDuration=\"2500\" FBPartialPrefetchRange=\"991-141676\" FBFirstSegmentRange=\"991-272011\" FBFirstSegmentDuration=\"5000\" FBSecondSegmentRange=\"272012-501119\" FBPrefetchSegmentRange=\"991-272011\" FBPrefetchSegmentDuration=\"5000\"><Initialization range=\"0-886\"/></SegmentBase></Representation></AdaptationSet><AdaptationSet id=\"1\" contentType=\"audio\" subsegmentStartsWithSAP=\"1\" subsegmentAlignment=\"true\"><Representation id=\"2132641177389384a\" bandwidth=\"79138\" codecs=\"mp4a.40.5\" mimeType=\"audio/mp4\" FBAvgBitrate=\"79138\" audioSamplingRate=\"44100\" FBEncodingTag=\"dash_ln_heaac_vbr3_audio\" FBContentLength=\"271362\" FBPaqMos=\"85.23\" FBAbrPolicyTags=\"\"><AudioChannelConfiguration schemeIdUri=\"urn:mpeg:dash:23003:3:audio_channel_configuration:2011\" value=\"2\"/><BaseURL>https://instagram.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m78/AQO5V20rmPpGmTKlmWe02mCJUCVEXdFKPNSS1PWvxmw_aUbaD_Yf8pna6av91QXkFxaJ-mNswr-B00fypYQetFDS-5iMjBFcpWCnE7E.mp4</BaseURL><SegmentBase indexRange=\"824-1023\" timescale=\"44100\" FBMinimumPrefetchRange=\"1024-1393\" FBPartialPrefetchDuration=\"2500\" FBPartialPrefetchRange=\"1024-26479\" FBFirstSegmentRange=\"1024-22793\" FBFirstSegmentDuration=\"2021\" FBSecondSegmentRange=\"22794-41735\" FBPrefetchSegmentRange=\"1024-41735\" FBPrefetchSegmentDuration=\"4017\"><Initialization range=\"0-823\"/></SegmentBase></Representation></AdaptationSet></Period></MPD>\n",
+        "video_versions": [
+          {
+            "type": 101,
+            "url": "https://instagram.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m86/AQM-fdBeqUuDl4zLiarok-mDUEQk4jbI_JLR7xU5GPM4xUS3un7VZQ2Na0tud6DgvSx0C_asFnvzA8ZkyMTFPPv9zIAYR5MLyFoyfHs.mp4"
+          },
+          {
+            "type": 102,
+            "url": "https://instagram.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m86/AQM-fdBeqUuDl4zLiarok-mDUEQk4jbI_JLR7xU5GPM4xUS3un7VZQ2Na0tud6DgvSx0C_asFnvzA8ZkyMTFPPv9zIAYR5MLyFoyfHs.mp4"
+          },
+          {
+            "type": 103,
+            "url": "https://instagram.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m86/AQM-fdBeqUuDl4zLiarok-mDUEQk4jbI_JLR7xU5GPM4xUS3un7VZQ2Na0tud6DgvSx0C_asFnvzA8ZkyMTFPPv9zIAYR5MLyFoyfHs.mp4"
+          }
+        ]
+      },
+      "pk": "4038326444454415886"
+    }
+  }
+}

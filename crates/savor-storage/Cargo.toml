@@ -1,0 +1,23 @@
+[package]
+name = "savor-storage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Persistência e migrações SQLite do Savor"
+
+[lints]
+workspace = true
+
+[dependencies]
+savor-domain = { workspace = true }
+savor-api-types = { workspace = true }
+async-trait = { workspace = true }
+rusqlite = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio = { version = "1.43", features = ["full"] }
+

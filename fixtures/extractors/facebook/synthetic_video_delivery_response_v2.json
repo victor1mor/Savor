@@ -1,0 +1,92 @@
+{
+  "og_title": "Modern Delivery Response &#xb7; Demo | Facebook",
+  "blocks": [
+    {
+      "require": [
+        [
+          "ScheduledServerJS",
+          "handle",
+          null,
+          [
+            {
+              "__bbox": {
+                "require": [
+                  [
+                    "RelayPrefetchedStreamCache",
+                    "next",
+                    [],
+                    [
+                      "adp_CometVideoRootQuery",
+                      {
+                        "__bbox": {
+                          "result": {
+                            "data": {
+                              "creation_story": {
+                                "short_form_video_context": {
+                                  "playback_video": {
+                                    "__typename": "Video",
+                                    "id": "888777666555444",
+                                    "name": "Reel v2 Delivery &amp; Audio",
+                                    "playable_duration_in_ms": 15000,
+                                    "owner": {
+                                      "id": "100099988877766",
+                                      "name": "Demo Creator"
+                                    },
+                                    "preferred_thumbnail": {
+                                      "image": {
+                                        "uri": "https://scontent.xx.fbcdn.net/thumb_v2.jpg",
+                                        "width": 1080,
+                                        "height": 1920
+                                      }
+                                    },
+                                    "videoDeliveryResponseFragment": {
+                                      "videoDeliveryResponseResult": {
+                                        "dash_manifests": [
+                                          {
+                                            "manifest_xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"static\" mediaPresentationDuration=\"PT15S\"><Period><AdaptationSet mimeType=\"video/mp4\" contentType=\"video\"><Representation id=\"v1080\" width=\"1080\" height=\"1920\" bandwidth=\"2100000\" codecs=\"vp09.00.40.08.01.02.02.02.00\"><BaseURL>https://video.xx.fbcdn.net/v2_1080.mp4?oh=1&amp;oe=2</BaseURL></Representation><Representation id=\"v480\" width=\"480\" height=\"854\" bandwidth=\"600000\" codecs=\"vp09.00.30.08.01.02.02.02.00\"><BaseURL>https://video.xx.fbcdn.net/v2_480.mp4?oh=1&amp;oe=2</BaseURL></Representation></AdaptationSet><AdaptationSet mimeType=\"audio/mp4\" contentType=\"audio\"><Representation id=\"a1\" bandwidth=\"64000\" codecs=\"mp4a.40.5\" audioSamplingRate=\"48000\"><BaseURL>https://video.xx.fbcdn.net/v2_audio.m4a?oh=1&amp;oe=2</BaseURL></Representation></AdaptationSet></Period></MPD>"
+                                          }
+                                        ],
+                                        "dash_manifest_urls": [
+                                          {
+                                            "manifest_url": "https://video.xx.fbcdn.net/v2_manifest.mpd"
+                                          }
+                                        ],
+                                        "progressive_urls": [
+                                          {
+                                            "progressive_url": "https://video.xx.fbcdn.net/v2_hd.mp4",
+                                            "metadata": {
+                                              "quality": "HD"
+                                            }
+                                          },
+                                          {
+                                            "progressive_url": "https://video.xx.fbcdn.net/v2_sd.mp4",
+                                            "metadata": {
+                                              "quality": "SD"
+                                            }
+                                          }
+                                        ],
+                                        "hls_playlist_urls": [
+                                          {
+                                            "hls_playlist_url": "https://video.xx.fbcdn.net/v2_master.m3u8"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            }
+          ]
+        ]
+      ]
+    }
+  ]
+}

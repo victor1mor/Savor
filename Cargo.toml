@@ -1,0 +1,81 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/savor-domain",
+    "crates/savor-core",
+    "crates/savor-config",
+    "crates/savor-net",
+    "crates/savor-auth",
+    "crates/savor-extractor-sdk",
+    "crates/savor-extractors",
+    "crates/savor-download",
+    "crates/savor-storage",
+    "crates/savor-media",
+    "crates/savor-js",
+    "crates/savor-plugin-host",
+    "crates/savor-api-types",
+    "crates/savor-cli",
+    "crates/savor-daemon",
+    "crates/savor-testkit",
+    "crates/savor", "examples/savor-plugin-example",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.99"
+license = "MIT OR Apache-2.0"
+authors = ["Savor Contributors"]
+readme = "README.md"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+
+[workspace.dependencies]
+thiserror = "2.0"
+which = "5.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+uuid = { version = "1.11", features = ["v4", "serde"] }
+url = { version = "2.5", features = ["serde"] }
+async-trait = "0.1"
+tokio = { version = "1.43", features = ["full"] }
+toml = "0.8"
+tempfile = "3.10"
+rusqlite = { version = "0.43", features = ["bundled", "fallible_uint"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter", "json"] }
+blake3 = "1.5"
+infer = "0.16"
+rquickjs = { version = "0.8", features = ["classes", "futures", "macro", "parallel"] }
+clap = { version = "4.5", features = ["derive", "env"] }
+clap_complete = "4.5"
+utoipa = { version = "6.0", features = ["uuid", "url"] }
+utoipa-swagger-ui = { version = "10.0", features = ["axum", "vendored"] }
+
+
+
+savor-api-types = { path = "crates/savor-api-types", version = "0.1.0" }
+savor-domain = { path = "crates/savor-domain", version = "0.1.0" }
+savor-core = { path = "crates/savor-core", version = "0.1.0" }
+savor-config = { path = "crates/savor-config", version = "0.1.0" }
+savor-net = { path = "crates/savor-net", version = "0.1.0" }
+savor-auth = { path = "crates/savor-auth", version = "0.1.0" }
+savor-extractor-sdk = { path = "crates/savor-extractor-sdk", version = "0.1.0" }
+savor-extractors = { path = "crates/savor-extractors", version = "0.1.0" }
+savor-download = { path = "crates/savor-download", version = "0.1.0" }
+savor-storage = { path = "crates/savor-storage", version = "0.1.0" }
+savor-media = { path = "crates/savor-media", version = "0.1.0" }
+savor-js = { path = "crates/savor-js", version = "0.1.0" }
+savor-plugin-host = { path = "crates/savor-plugin-host", version = "0.1.0" }
+savor-cli = { path = "crates/savor-cli", version = "0.1.0" }
+savor-daemon = { path = "crates/savor-daemon", version = "0.1.0" }
+savor-testkit = { path = "crates/savor-testkit", version = "0.1.0" }
+savor = { path = "crates/savor", version = "0.1.0" }

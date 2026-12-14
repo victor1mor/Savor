@@ -1,0 +1,43 @@
+{
+  "__typename": "Tweet",
+  "id_str": "1789444444444444444",
+  "text": "Compilação concluída em 0.2s com zero warnings! https://t.co/SampleGif01",
+  "created_at": "2024-05-17T18:00:00.000Z",
+  "favorite_count": 890,
+  "lang": "pt",
+  "possibly_sensitive": false,
+  "user": {
+    "id_str": "44196397",
+    "name": "Savor Engineering",
+    "screen_name": "savor_dev"
+  },
+  "mediaDetails": [
+    {
+      "type": "animated_gif",
+      "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/Gif_sample_thumb.jpg",
+      "expanded_url": "https://x.com/savor_dev/status/1789444444444444444/photo/1",
+      "display_url": "pic.x.com/SampleGif01",
+      "url": "https://t.co/SampleGif01",
+      "original_info": {
+        "width": 640,
+        "height": 360
+      },
+      "video_info": {
+        "aspect_ratio": [
+          16,
+          9
+        ],
+        "variants": [
+          {
+            "bitrate": 0,
+            "content_type": "video/mp4",
+            "url": "https://video.twimg.com/tweet_video/Gif_sample_animation.mp4"
+          }
+        ]
+      },
+      "ext_media_availability": {
+        "status": "Available"
+      }
+    }
+  ]
+}

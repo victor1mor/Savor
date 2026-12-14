@@ -1,0 +1,242 @@
+{
+  "__DEFAULT_SCOPE__": {
+    "webapp.video-detail": {
+      "itemInfo": {
+        "itemStruct": {
+          "id": "7338943586698054958",
+          "desc": "",
+          "createTime": "1708730994",
+          "scheduleTime": 0,
+          "video": {
+            "id": "7338943586698054958",
+            "height": 0,
+            "width": 0,
+            "duration": 0,
+            "ratio": "",
+            "cover": "https://p16-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/e10315822dee4863a087047dd62b5c7b~tplv-photomode-image.jpeg",
+            "originCover": "https://p16-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/e10315822dee4863a087047dd62b5c7b~tplv-photomode-image.jpeg",
+            "dynamicCover": "",
+            "playAddr": "",
+            "downloadAddr": "",
+            "reflowCover": ""
+          },
+          "author": {
+            "id": "6703550784929793030",
+            "shortId": "",
+            "uniqueId": "addisonre",
+            "nickname": "Addison Rae",
+            "avatarLarger": "https://p16-common-sign.tiktokcdn.com/tos-maliva-avt-0068/dcae33749cedf02e0700c0cb3523cb94~tplv-tiktokx-cropcenter:1080:1080.jpeg",
+            "avatarMedium": "https://p16-common-sign.tiktokcdn.com/tos-maliva-avt-0068/dcae33749cedf02e0700c0cb3523cb94~tplv-tiktokx-cropcenter:720:720.jpeg",
+            "avatarThumb": "https://p16-common-sign.tiktokcdn.com/tos-maliva-avt-0068/dcae33749cedf02e0700c0cb3523cb94~tplv-tiktokx-cropcenter:100:100.jpeg",
+            "signature": "",
+            "createTime": 1560792155,
+            "verified": true,
+            "ftc": false,
+            "relation": 0,
+            "openFavorite": false,
+            "commentSetting": 0,
+            "duetSetting": 1,
+            "stitchSetting": 1,
+            "privateAccount": false,
+            "secret": false,
+            "isADVirtual": false,
+            "roomId": "",
+            "uniqueIdModifyTime": 0,
+            "ttSeller": false,
+            "downloadSetting": 0,
+            "recommendReason": "",
+            "nowInvitationCardUrl": "",
+            "nickNameModifyTime": 0,
+            "isEmbedBanned": false,
+            "canExpPlaylist": false,
+            "suggestAccountBind": false,
+            "UserStoryStatus": 0,
+            "shortDramaCreator": {}
+          },
+          "music": {
+            "id": "7330842279747603232",
+            "title": "Von dutch",
+            "playUrl": "https://v77.tiktokcdn.com/87448b9b85ceff720f493f2c57b60d68/6b0af03b/video/tos/no1a/tos-no1a-v-2370c710-no/o0ZPYA7nbEyCwwEAb0jiTwUxBv96CAi8luJAi/?mime_type=audio_mpeg",
+            "coverLarge": "https://p19-common-sign.tiktokcdn.com/tos-maliva-avt-0068/555e6136213bb0ee96ed2fdcfae9bee9~tplv-tiktokx-cropcenter:1080:1080.jpeg",
+            "coverMedium": "https://p16-common-sign.tiktokcdn.com/tos-maliva-avt-0068/555e6136213bb0ee96ed2fdcfae9bee9~tplv-tiktokx-cropcenter:720:720.jpeg",
+            "coverThumb": "https://p16-common-sign.tiktokcdn.com/tos-maliva-avt-0068/555e6136213bb0ee96ed2fdcfae9bee9~tplv-tiktokx-cropcenter:100:100.jpeg",
+            "authorName": "Charli XCX",
+            "original": true,
+            "private": false,
+            "duration": 22,
+            "scheduleSearchTime": 0,
+            "collected": false,
+            "preciseDuration": {
+              "preciseDuration": 22.021189,
+              "preciseShootDuration": 22.021189,
+              "preciseAuditionDuration": 22.021189,
+              "preciseVideoDuration": 22.021189
+            },
+            "isCopyrighted": true,
+            "is_unlimited_music": false,
+            "is_commerce_music": true,
+            "shoot_duration": 22
+          },
+          "challenges": [],
+          "stats": {
+            "diggCount": 728300,
+            "shareCount": 11900,
+            "commentCount": 1320,
+            "playCount": 40700000,
+            "collectCount": "29908"
+          },
+          "statsV2": {
+            "diggCount": "728300",
+            "shareCount": "11900",
+            "commentCount": "1320",
+            "playCount": "40700000",
+            "collectCount": "29908",
+            "repostCount": "0"
+          },
+          "warnInfo": [],
+          "originalItem": false,
+          "officalItem": false,
+          "textExtra": [],
+          "secret": false,
+          "forFriend": false,
+          "digged": false,
+          "itemCommentStatus": 0,
+          "isProhibited": false,
+          "takeDown": 0,
+          "effectStickers": [],
+          "authorStats": {
+            "followerCount": 87500000,
+            "followingCount": 35,
+            "heart": 5300000000,
+            "heartCount": 1000000000,
+            "videoCount": 407,
+            "diggCount": 36700,
+            "friendCount": 0
+          },
+          "privateItem": false,
+          "stickersOnItem": [],
+          "isAd": false,
+          "shareEnabled": true,
+          "comments": [],
+          "duetDisplay": 0,
+          "stitchDisplay": 0,
+          "indexEnabled": true,
+          "imagePost": {
+            "images": [
+              {
+                "imageURL": {
+                  "urlList": [
+                    "https://p16-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/e10315822dee4863a087047dd62b5c7b~tplv-photomode-image.jpeg",
+                    "https://p19-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/e10315822dee4863a087047dd62b5c7b~tplv-photomode-image.jpeg"
+                  ]
+                },
+                "imageWidth": 2160,
+                "imageHeight": 2880
+              },
+              {
+                "imageURL": {
+                  "urlList": [
+                    "https://p16-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/eb590170c5e94810b25d6b559b434a39~tplv-photomode-image.jpeg",
+                    "https://p19-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/eb590170c5e94810b25d6b559b434a39~tplv-photomode-image.jpeg"
+                  ]
+                },
+                "imageWidth": 2160,
+                "imageHeight": 2880
+              }
+            ],
+            "cover": {
+              "imageURL": {
+                "urlList": [
+                  "https://p16-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/e10315822dee4863a087047dd62b5c7b~tplv-photomode-image.jpeg",
+                  "https://p19-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/e10315822dee4863a087047dd62b5c7b~tplv-photomode-image.jpeg"
+                ]
+              },
+              "imageWidth": 2160,
+              "imageHeight": 2880
+            },
+            "title": ""
+          },
+          "locationCreated": "US",
+          "suggestedWords": [],
+          "contents": [],
+          "collected": false,
+          "videoSuggestWordsList": {
+            "video_suggest_words_struct": [
+              {
+                "words": [
+                  {
+                    "word": "VON DUTCH",
+                    "word_id": "3425121115454325037"
+                  },
+                  {
+                    "word": "ITEM BEAUTY",
+                    "word_id": "3056156091602282374"
+                  },
+                  {
+                    "word": "addison rae baddie moments",
+                    "word_id": "1179832546194795599"
+                  },
+                  {
+                    "word": "boyfriend i'm nervous",
+                    "word_id": "4158434583174216339"
+                  },
+                  {
+                    "word": "addison rae",
+                    "word_id": "3821031829013164551"
+                  }
+                ],
+                "scene": "comment_top",
+                "hint_text": "Search:"
+              },
+              {
+                "words": [
+                  {
+                    "word": "ITEM BEAUTY",
+                    "word_id": "3056156091602282374"
+                  }
+                ],
+                "scene": "feed_bar",
+                "hint_text": "Search · "
+              }
+            ]
+          },
+          "channelTags": [],
+          "item_control": {
+            "can_repost": true
+          },
+          "IsAigc": false,
+          "AIGCDescription": "",
+          "ShowAIGC": true,
+          "backendSourceEventTracking": "",
+          "CategoryType": 120,
+          "textLanguage": "un",
+          "textTranslatable": false,
+          "titleLanguage": "un",
+          "titleTranslatable": false,
+          "authorStatsV2": {
+            "followerCount": "87500000",
+            "followingCount": "35",
+            "heart": "5300000000",
+            "heartCount": "5300000000",
+            "videoCount": "407",
+            "diggCount": "36700",
+            "friendCount": "0"
+          },
+          "isReviewing": false,
+          "creatorAIComment": {
+            "hasAITopic": false,
+            "categoryList": [],
+            "eligibleVideo": false,
+            "notEligibleReason": 101
+          }
+        }
+      },
+      "shareMeta": {
+        "title": "Addison Rae on TikTok",
+        "desc": "Addison Rae's short video with ♬ Von dutch"
+      },
+      "statusCode": 0,
+      "statusMsg": ""
+    }
+  }
+}

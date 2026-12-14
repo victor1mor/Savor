@@ -1,0 +1,23 @@
+[package]
+name = "savor-extractors"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Extractors oficiais internos embutidos no Savor"
+
+[lints]
+workspace = true
+
+[dependencies]
+savor-extractor-sdk = { workspace = true }
+savor-domain = { workspace = true }
+savor-api-types = { workspace = true }
+savor-media = { workspace = true }
+async-trait = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tokio = { version = "1.43", features = ["full"] }
+

@@ -1,0 +1,47 @@
+{
+  "data": {
+    "clip": {
+      "id": "396245304",
+      "slug": "FaintLightGullWholeWheat",
+      "title": "EA Play 2016 Live from the Novo Theatre",
+      "durationSeconds": 32,
+      "createdAt": "2016-06-12T21:36:33Z",
+      "thumbnailURL": "https://static-cdn.jtvnw.net/twitch-video-assets/twitch-vap-video-assets-prod-us-west-2/fecef0d5-0773-41f2-a44d-5522061e0a1f/landscape/thumb/thumb-0000000000-1920x1080.jpg",
+      "broadcaster": {
+        "id": "25163635",
+        "login": "ea",
+        "displayName": "EA"
+      },
+      "curator": {
+        "id": "43566419",
+        "login": "stereotype_",
+        "displayName": "stereotype_"
+      },
+      "game": null,
+      "videoQualities": [
+        {
+          "quality": "1080",
+          "frameRate": 0,
+          "sourceURL": "https://d1ndex63qxojbr.cloudfront.net/nauth/fecef0d5-0773-41f2-a44d-5522061e0a1f/landscape/avc/1080/index.mp4"
+        }
+      ],
+      "assets": [
+        {
+          "aspectRatio": 1.7777777777777777,
+          "type": "SOURCE",
+          "videoQualities": [
+            {
+              "quality": "1080",
+              "frameRate": 0,
+              "sourceURL": "https://d1ndex63qxojbr.cloudfront.net/nauth/fecef0d5-0773-41f2-a44d-5522061e0a1f/landscape/avc/1080/index.mp4"
+            }
+          ]
+        }
+      ],
+      "playbackAccessToken": {
+        "value": "{\"authorization\":{\"forbidden\":false,\"reason\":\"\"},\"clip_slug\":\"FaintLightGullWholeWheat\"}",
+        "signature": "assinatura-removida-da-fixture"
+      }
+    }
+  }
+}

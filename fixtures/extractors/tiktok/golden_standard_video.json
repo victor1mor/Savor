@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "platform_id": "tiktok",
+    "extractor_id": "tiktok",
+    "content_id": "7106594312292453675"
+  },
+  "canonical_url": "https://www.tiktok.com/@tiktok/video/7106594312292453675",
+  "kind": "video",
+  "title": "how many frogs did you find? 🐸 check out tiktok’s #Minecraft community today! @Gorillo",
+  "creator": {
+    "name": "TikTok",
+    "id": "107955",
+    "url": "https://www.tiktok.com/@tiktok"
+  },
+  "collection": null,
+  "formats": [
+    {
+      "format_id": "video-adapt_lowest_1080_1",
+      "ext": "mp4",
+      "media_kind": "video",
+      "url": "https://v16-webapp-prime.tiktok.com/video/tos/alisg/tos-alisg-ve-37c799-sg/a553c48afebb4d07ba4137533153bc73/?mime_type=video_mp4",
+      "resolution": {
+        "width": 1080,
+        "height": 1920
+      },
+      "bitrate": 1094429,
+      "frame_rate": null,
+      "byte_count": 3360445,
+      "vcodec": "h265",
+      "acodec": "aac",
+      "protocol": "direct",
+      "quality_label": "adapt_lowest_1080_1",
+      "quality_score": 1920,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "video-normal_540_0",
+      "ext": "mp4",
+      "media_kind": "video",
+      "url": "https://v16-webapp-prime.tiktok.com/video/tos/alisg/tos-alisg-ve-37c799-sg/290d9614206e4076b11579a437577a48/?mime_type=video_mp4",
+      "resolution": {
+        "width": 576,
+        "height": 1024
+      },
+      "bitrate": 1071120,
+      "frame_rate": null,
+      "byte_count": 3288875,
+      "vcodec": "h264",
+      "acodec": "aac",
+      "protocol": "direct",
+      "quality_label": "normal_540_0",
+      "quality_score": 1024,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "video-adapt_lower_720_1",
+      "ext": "mp4",
+      "media_kind": "video",
+      "url": "https://v16-webapp-prime.tiktok.com/video/tos/alisg/tos-alisg-ve-37c799-sg/bd17936c960d48c0940b72ad20338823/?mime_type=video_mp4",
+      "resolution": {
+        "width": 720,
+        "height": 1280
+      },
+      "bitrate": 640712,
+      "frame_rate": null,
+      "byte_count": 1967308,
+      "vcodec": "h265",
+      "acodec": "aac",
+      "protocol": "direct",
+      "quality_label": "adapt_lower_720_1",
+      "quality_score": 1280,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "video-adapt_540_1",
+      "ext": "mp4",
+      "media_kind": "video",
+      "url": "https://v16-webapp-prime.tiktok.com/video/tos/alisg/tos-alisg-ve-37c799-sg/968a94ff23ac42deb15345d5e4022138/?mime_type=video_mp4",
+      "resolution": {
+        "width": 576,
+        "height": 1024
+      },
+      "bitrate": 555965,
+      "frame_rate": null,
+      "byte_count": 1707091,
+      "vcodec": "h265",
+      "acodec": "aac",
+      "protocol": "direct",
+      "quality_label": "adapt_540_1",
+      "quality_score": 1024,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "video-lower_540_0",
+      "ext": "mp4",
+      "media_kind": "video",
+      "url": "https://v16-webapp-prime.tiktok.com/video/tos/alisg/tos-alisg-ve-37c799-sg/c4269c2c42444928aac4193c7aade834/?mime_type=video_mp4",
+      "resolution": {
+        "width": 576,
+        "height": 1024
+      },
+      "bitrate": 547575,
+      "frame_rate": null,
+      "byte_count": 1681331,
+      "vcodec": "h264",
+      "acodec": "aac",
+      "protocol": "direct",
+      "quality_label": "lower_540_0",
+      "quality_score": 1024,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "video-lowest_540_0",
+      "ext": "mp4",
+      "media_kind": "video",
+      "url": "https://v16-webapp-prime.tiktok.com/video/tos/alisg/tos-alisg-ve-37c799-sg/f8a313006041407da4d986d620552538/?mime_type=video_mp4",
+      "resolution": {
+        "width": 576,
+        "height": 1024
+      },
+      "bitrate": 377700,
+      "frame_rate": null,
+      "byte_count": 1159730,
+      "vcodec": "h264",
+      "acodec": "aac",
+      "protocol": "direct",
+      "quality_label": "lowest_540_0",
+      "quality_score": 1024,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "video-watermarked",
+      "ext": "mp4",
+      "media_kind": "video",
+      "url": "https://v16-webapp-prime.tiktok.com/video/tos/alisg/tos-alisg-ve-37c799-sg/ba0aec3465404e68a34b59f36151646a/?mime_type=video_mp4",
+      "resolution": null,
+      "bitrate": null,
+      "frame_rate": null,
+      "byte_count": null,
+      "vcodec": "h264",
+      "acodec": "aac",
+      "protocol": "direct",
+      "quality_label": "Watermarked",
+      "quality_score": -100,
+      "http_headers": null,
+      "extra": null
+    },
+    {
+      "format_id": "audio-music-track",
+      "ext": "mp3",
+      "media_kind": "audio",
+      "url": "https://v77.tiktokcdn.com/d03e728fc781c69203676a50a5f4c4ef/6b0af03c/video/tos/maliva/tos-maliva-v-27dcd7c799-us/3b1e3e03a4fe4d4f825b981b86870986/?mime_type=video_mp4",
+      "resolution": null,
+      "bitrate": null,
+      "frame_rate": null,
+      "byte_count": null,
+      "vcodec": null,
+      "acodec": "mp3",
+      "protocol": "direct",
+      "quality_label": "Audio Track",
+      "quality_score": 192,
+      "http_headers": null,
+      "extra": null
+    }
+  ],
+  "thumbnails": [
+    {
+      "url": "https://p16-common-sign.tiktokcdn.com/tos-useast5-p-0068-tx/beee36ba02ef449397b2d128bc32dd9d_1654632931~tplv-tiktokx-origin.image",
+      "resolution": {
+        "width": 576,
+        "height": 1024
+      },
+      "id": "cover"
+    },
+    {
+      "url": "https://p16-common-sign.tiktokcdn.com/tos-useast5-p-0068-tx/bc4fdc1d910a483489b02822d6b9c2b9_1654632930~tplv-tiktokx-origin.image",
+      "resolution": null,
+      "id": "origin_cover"
+    },
+    {
+      "url": "https://p16-common-sign.tiktokcdn.com/tos-useast5-p-0068-tx/447945bfeb2542759118f06cbe030e9a_1654632930~tplv-tiktokx-origin.image",
+      "resolution": null,
+      "id": "dynamic_cover"
+    }
+  ],
+  "subtitles": [],
+  "chapters": [],
+  "children": [],
+  "availability": "available",
+  "drm": {
+    "drm_type": "none",
+    "is_protected": false,
+    "details": null
+  },
+  "extra_metadata": {}
+}

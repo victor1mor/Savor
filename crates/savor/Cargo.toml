@@ -1,0 +1,29 @@
+[package]
+name = "savor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+
+[dependencies]
+savor-api-types.workspace = true
+savor-domain.workspace = true
+savor-core.workspace = true
+savor-config.workspace = true
+savor-storage.workspace = true
+
+tokio.workspace = true
+thiserror.workspace = true
+tokio-stream = { version = "0.1", features = ["sync"] }
+futures-util = "0.3"
+chrono = { version = "0.4" }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+serde_json.workspace = true
+blake3.workspace = true

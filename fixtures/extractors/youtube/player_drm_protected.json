@@ -1,0 +1,20 @@
+{
+  "playabilityStatus": {
+    "status": "OK"
+  },
+  "videoDetails": {
+    "videoId": "drmvideo123",
+    "title": "Hollywood Blockbuster (Paid Movie)",
+    "channelId": "UChollywood12345678901",
+    "author": "Movie Studio",
+    "lengthSeconds": "7200"
+  },
+  "streamingData": {
+    "drmFamilies": [
+      "WIDEVINE",
+      "FAIRPLAY"
+    ],
+    "formats": [],
+    "adaptiveFormats": []
+  }
+}

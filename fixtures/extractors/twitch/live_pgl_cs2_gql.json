@@ -1,0 +1,20 @@
+{
+  "data": {
+    "user": {
+      "id": "107953058",
+      "login": "pgl_cs2",
+      "displayName": "PGL_CS2",
+      "stream": {
+        "id": "316415191530",
+        "type": "live",
+        "title": "[B] 100 Thieves vs. PVISION - PGL Major Singapore 2026 - Stage 2 - Round 4 - Elimination Match",
+        "createdAt": "2026-11-30T05:30:49Z",
+        "previewImageURL": "https://static-cdn.jtvnw.net/previews-ttv/live_user_pgl_cs2-{width}x{height}.jpg"
+      }
+    },
+    "streamPlaybackAccessToken": {
+      "value": "{\"authorization\":{\"forbidden\":false,\"reason\":\"\"},\"channel\":\"pgl_cs2\"}",
+      "signature": "assinatura-removida-da-fixture"
+    }
+  }
+}

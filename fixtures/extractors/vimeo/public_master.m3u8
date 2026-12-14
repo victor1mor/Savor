@@ -1,0 +1,14 @@
+#EXTM3U
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",NAME="English (auto-generated)",LANGUAGE="en-x-autogen",URI="../../../../../../sub/332283322/media.m3u8?d=90.333333&pathsig=fixture&r=dXMtZWFzdDE%3D",AUTOSELECT=YES,DEFAULT=NO
+
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio-high",NAME="English",DEFAULT=YES,AUTOSELECT=YES,LANGUAGE="en",CHANNELS="2",URI="../../../../../9231bb7e/avf/978283f7/media.m3u8?pathsig=fixture&qsr=1&r=dXMtZWFzdDE%3D&st=audio"
+
+#EXT-X-STREAM-INF:SUBTITLES="subs",BANDWIDTH=3133196,AVERAGE-BANDWIDTH=2899000,RESOLUTION=1280x720,FRAME-RATE=24.000,CODECS="avc1.640020,mp4a.40.2",AUDIO="audio-high"
+../../../../../9231bb7e/avf/932f85f9/media.m3u8?pathsig=fixture&qsr=1&r=dXMtZWFzdDE%3D&st=video
+#EXT-X-STREAM-INF:SUBTITLES="subs",BANDWIDTH=536821,AVERAGE-BANDWIDTH=510000,RESOLUTION=426x240,FRAME-RATE=24.000,CODECS="avc1.640015,mp4a.40.2",AUDIO="audio-high"
+../../../../../9231bb7e/avf/a7bfa740/media.m3u8?pathsig=fixture&qsr=1&r=dXMtZWFzdDE%3D&st=video
+#EXT-X-STREAM-INF:SUBTITLES="subs",BANDWIDTH=977122,AVERAGE-BANDWIDTH=906000,RESOLUTION=640x360,FRAME-RATE=24.000,CODECS="avc1.64001E,mp4a.40.2",AUDIO="audio-high"
+../../../../../9231bb7e/avf/fa282a2e/media.m3u8?pathsig=fixture&qsr=1&r=dXMtZWFzdDE%3D&st=video
+#EXT-X-STREAM-INF:SUBTITLES="subs",BANDWIDTH=6060930,AVERAGE-BANDWIDTH=5484000,RESOLUTION=1920x1080,FRAME-RATE=24.000,CODECS="avc1.64002A,mp4a.40.2",AUDIO="audio-high"
+../../../../../9231bb7e/avf/fb9f3d8c/media.m3u8?pathsig=fixture&qsr=1&r=dXMtZWFzdDE%3D&st=video

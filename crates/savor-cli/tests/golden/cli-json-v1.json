@@ -1,0 +1,356 @@
+{
+  "auth import": [
+    {
+      "count": "number",
+      "schema_version": "number",
+      "status": "string"
+    }
+  ],
+  "auth list": [
+    [
+      {
+        "cookie_count": "number",
+        "expired_count": "number",
+        "file_path": "string",
+        "name": "string"
+      }
+    ]
+  ],
+  "auth remove": [
+    {
+      "profile": "string",
+      "schema_version": "number",
+      "status": "string"
+    }
+  ],
+  "auth test": [
+    {
+      "schema_version": "number",
+      "status": "string"
+    }
+  ],
+  "auth validate": [
+    {
+      "schema_version": "number",
+      "valid_profiles": "number"
+    }
+  ],
+  "config paths": [
+    {
+      "config_path": "string",
+      "schema_version": "number",
+      "storage_url": "string"
+    }
+  ],
+  "config show": [
+    {
+      "config_version": "number",
+      "daemon": {
+        "bind": "string",
+        "enabled": "bool",
+        "max_body_bytes": "number",
+        "output_roots": [],
+        "port": "number",
+        "rate_limit_per_minute": "number",
+        "token": "string",
+        "token_file": "string"
+      },
+      "download": {
+        "concurrency": "number",
+        "fragment_concurrency": "number",
+        "live_duration_seconds": "null",
+        "rate_limit": "string",
+        "retries": "number"
+      },
+      "media": {
+        "backend": "string"
+      },
+      "network": {
+        "cookies_file": "null",
+        "proxy": "string",
+        "ssrf_allow_private_ips": "bool",
+        "ssrf_allowed_cidrs": [],
+        "ssrf_allowed_hosts": [],
+        "ssrf_blocked_cidrs": [],
+        "ssrf_blocked_hosts": [],
+        "timeout_seconds": "number"
+      },
+      "paths": {
+        "base": "string",
+        "template": "string"
+      },
+      "schema_version": "number",
+      "storage": {
+        "url": "string"
+      }
+    }
+  ],
+  "config validate": [
+    {
+      "schema_version": "number",
+      "valid": "bool"
+    }
+  ],
+  "db backup": [
+    {
+      "path": "string",
+      "schema_version": "number",
+      "status": "string"
+    }
+  ],
+  "db check": [
+    {
+      "integrity": "string",
+      "schema_version": "number"
+    }
+  ],
+  "db status": [
+    {
+      "db_health": "string",
+      "schema_version": "number"
+    }
+  ],
+  "db vacuum": [
+    {
+      "schema_version": "number",
+      "status": "string"
+    }
+  ],
+  "doctor": [
+    {
+      "cpus": "number",
+      "db_health": "bool",
+      "memory_mb": "number",
+      "os": "string",
+      "savor_version": "string",
+      "schema_version": "number"
+    }
+  ],
+  "download": [
+    {
+      "checkpoint": {
+        "bytes_downloaded": "number",
+        "data": {
+          "blake3": "string",
+          "file": "string"
+        },
+        "etag": "null",
+        "job_id": "string",
+        "last_artifact_id": "string",
+        "last_modified": "null",
+        "total_bytes": "null"
+      },
+      "error": "null",
+      "job_id": "string",
+      "schema_version": "number",
+      "state": "string"
+    }
+  ],
+  "download --dry-run": [
+    {
+      "dry_run": "bool",
+      "plan": {
+        "concurrency_policy": {
+          "download_rate_limit_bytes_per_sec": "null",
+          "max_fragment_threads": "number",
+          "max_parallel_downloads": "number"
+        },
+        "effective_format_policy": "string",
+        "id": "string",
+        "output_dir": "string",
+        "output_template": "string",
+        "post_processing_steps": [],
+        "request_id": "string",
+        "resource_identity": {
+          "content_id": "string",
+          "extractor_id": "string",
+          "platform_id": "string"
+        },
+        "retry_policy": {
+          "backoff_multiplier": "number",
+          "initial_backoff_ms": "number",
+          "max_backoff_ms": "number",
+          "max_retries": "number",
+          "retry_on_network_errors": "bool"
+        },
+        "schema_version": "number",
+        "selected_formats": [
+          {
+            "acodec": "null",
+            "bitrate": "null",
+            "byte_count": "null",
+            "ext": "string",
+            "extra": "null",
+            "format_id": "string",
+            "frame_rate": "null",
+            "http_headers": "null",
+            "media_kind": "string",
+            "protocol": "string",
+            "quality_label": "null",
+            "quality_score": "number",
+            "resolution": "null",
+            "url": "string",
+            "vcodec": "null"
+          }
+        ]
+      },
+      "schema_version": "number"
+    }
+  ],
+  "extractor health": [
+    {
+      "extractors": [
+        {
+          "canary_command": "string",
+          "canary_urls": [
+            "string"
+          ],
+          "capabilities": [
+            "string"
+          ],
+          "cli_health_command": "string",
+          "id": "string",
+          "known_limitations": [
+            "string"
+          ],
+          "proof": "string",
+          "state": "string",
+          "verified_at": "string"
+        },
+        {
+          "capabilities": [
+            "string"
+          ],
+          "id": "string",
+          "proof": "string",
+          "state": "string",
+          "verified_at": "string"
+        }
+      ],
+      "policy": "string",
+      "schema_version": "number",
+      "updated_at": "string"
+    }
+  ],
+  "extractor list": [
+    [
+      "string"
+    ]
+  ],
+  "extractor show": [
+    {
+      "canary_url": "string",
+      "id": "string",
+      "name": "string",
+      "schema_version": "number",
+      "state": "string",
+      "supported_hosts": [
+        "string"
+      ],
+      "version": "string"
+    }
+  ],
+  "extractor test": [
+    {
+      "extractor": "string",
+      "formats_found": "number",
+      "schema_version": "number",
+      "state": "string",
+      "url": "string"
+    }
+  ],
+  "formats": [
+    [
+      {
+        "acodec": "null",
+        "bitrate": "null",
+        "byte_count": "null",
+        "ext": "string",
+        "extra": "null",
+        "format_id": "string",
+        "frame_rate": "null",
+        "http_headers": "null",
+        "media_kind": "string",
+        "protocol": "string",
+        "quality_label": "null",
+        "quality_score": "number",
+        "resolution": "null",
+        "url": "string",
+        "vcodec": "null"
+      }
+    ]
+  ],
+  "inspect": [
+    {
+      "children_count": "number",
+      "cookies_expired_warning": "null",
+      "extractor": "string",
+      "formats_count": "number",
+      "playlist_incomplete": "null",
+      "schema_version": "number",
+      "title": "string",
+      "url": "string"
+    }
+  ],
+  "queue cancel": [
+    {
+      "id": "string",
+      "schema_version": "number",
+      "status": "string"
+    }
+  ],
+  "queue list": [
+    [
+      {
+        "error_message": "null",
+        "id": "string",
+        "plan_id": "string",
+        "priority": "number",
+        "retry_count": "number",
+        "schema_version": "number",
+        "state": "string"
+      },
+      {
+        "error_message": "string",
+        "id": "string",
+        "plan_id": "string",
+        "priority": "number",
+        "retry_count": "number",
+        "schema_version": "number",
+        "state": "string"
+      }
+    ]
+  ],
+  "queue pause": [
+    {
+      "id": "string",
+      "schema_version": "number",
+      "status": "string"
+    }
+  ],
+  "queue resume": [
+    {
+      "id": "string",
+      "schema_version": "number",
+      "status": "string"
+    }
+  ],
+  "queue retry": [
+    {
+      "id": "string",
+      "schema_version": "number",
+      "status": "string"
+    }
+  ],
+  "queue show": [
+    {
+      "error_message": "null",
+      "id": "string",
+      "plan_id": "string",
+      "priority": "number",
+      "retry_count": "number",
+      "schema_version": "number",
+      "state": "string"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "data": {
+    "user": {
+      "id": "1234567",
+      "username": "natgeo",
+      "full_name": "National Geographic",
+      "biography": "Inspiring people to care about the planet since 1888.",
+      "external_url": "https://www.nationalgeographic.com",
+      "profile_pic_url": "https://scontent.cdninstagram.com/v/t51.2885-19/1234567_natgeo_avatar.jpg",
+      "edge_followed_by": {
+        "count": 280000000
+      },
+      "edge_follow": {
+        "count": 140
+      },
+      "is_private": false,
+      "is_verified": true,
+      "edge_owner_to_timeline_media": {
+        "count": 30000,
+        "page_info": {
+          "has_next_page": true,
+          "end_cursor": "QVFBc2FtcGxlQ3Vyc29yVG9rZW4xMjM0NQ=="
+        },
+        "edges": [
+          {
+            "node": {
+              "id": "3278912345678901240",
+              "shortcode": "C_natgeo1",
+              "dimensions": {
+                "height": 1080,
+                "width": 1080
+              },
+              "display_url": "https://scontent.cdninstagram.com/v/t51.2885-15/420888111_natgeo1.jpg?_nc_ht=scontent.cdninstagram.com&oe=1723737600",
+              "is_video": false,
+              "edge_media_to_caption": {
+                "edges": [
+                  {
+                    "node": {
+                      "text": "A lioness rests in the Serengeti plains. Photo by Jane Doe."
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "3278912345678901241",
+              "shortcode": "C_natgeo2",
+              "dimensions": {
+                "height": 1080,
+                "width": 1080
+              },
+              "display_url": "https://scontent.cdninstagram.com/v/t51.2885-15/420888222_natgeo2.jpg?_nc_ht=scontent.cdninstagram.com&oe=1723737600",
+              "is_video": true,
+              "video_url": "https://scontent.cdninstagram.com/v/t50.2886-16/420888222_natgeo2.mp4?_nc_ht=scontent.cdninstagram.com&oe=1723737600",
+              "edge_media_to_caption": {
+                "edges": [
+                  {
+                    "node": {
+                      "text": "Deep sea exploration reveals new hydrothermal vents."
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "status": "ok"
+}

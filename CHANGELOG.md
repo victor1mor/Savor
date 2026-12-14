@@ -1,0 +1,17 @@
+# Histórico de mudanças do Savor
+
+## [0.1.0]
+
+- Downloads de mídia por link direto, HLS e DASH sem DRM.
+- Download de mídia pública em 22 sites, incluindo YouTube, X, Snapchat, Apple Podcasts e SoundCloud. Consulte a [lista completa](README.md#sites-da-versão-010).
+- O Snapchat reconhece stories ativas no novo formato de página e mantém a leitura do formato anterior. O vídeo de referência do X voltou a responder e o teste de recusa do Apple Podcasts usa um episódio exclusivo de assinantes.
+- A verificação de vídeos DASH do Facebook compara o codec do arquivo com o formato selecionado, inclusive quando um Reel passa de VP9 para AV1.
+- A conexão com as páginas públicas em `www.tumblr.com` exige TLS 1.3 para evitar o encerramento antes da resposta HTTP.
+- Spotify e Deezer recusam conteúdo protegido por DRM.
+- O download direto pela biblioteca agora remove os temporários após o sucesso. Uma falha pode manter os arquivos para retomada.
+- Empacotamento da CLI e do daemon para Windows e Linux em x86_64 e macOS em Apple Silicon, com hashes SHA-256.
+
+## [0.1.0-beta.1] Prévia de desenvolvimento
+
+Em agosto de 2026, os primeiros testes cobriram a transferência por HTTP, HLS e DASH,
+o armazenamento local e a retomada. Essa prévia não teve publicação oficial.

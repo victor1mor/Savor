@@ -1,0 +1,23 @@
+[package]
+name = "savor-js"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Sandbox para execução de código JavaScript (JavaScriptRuntime)"
+
+[lints]
+workspace = true
+
+[dependencies]
+savor-domain = { workspace = true }
+savor-api-types = { workspace = true }
+async-trait = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+rquickjs = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "macros"] }

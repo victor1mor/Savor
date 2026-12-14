@@ -1,0 +1,40 @@
+[package]
+name = "savor-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Casos de uso, orquestração e fachada pública do Savor"
+
+[lints]
+workspace = true
+
+[dependencies]
+blake3.workspace = true
+savor-domain = { workspace = true }
+savor-api-types = { workspace = true }
+savor-config = { workspace = true }
+savor-net = { workspace = true }
+savor-auth = { workspace = true }
+savor-extractor-sdk = { workspace = true }
+savor-extractors = { workspace = true }
+savor-download = { workspace = true }
+savor-storage = { workspace = true }
+savor-media = { workspace = true }
+savor-js = { workspace = true }
+savor-plugin-host = { workspace = true }
+tracing = { workspace = true }
+async-trait = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+infer = { workspace = true }
+uuid = { workspace = true }
+chrono = "0.4"
+
+
+[dev-dependencies]
+savor-testkit = { workspace = true }
+tokio = { version = "1.43", features = ["full"] }
+tempfile = { workspace = true }

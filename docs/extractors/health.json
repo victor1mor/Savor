@@ -1,0 +1,719 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-14",
+  "policy": "docs/especificacao/32_POLITICA_DE_COMPATIBILIDADE.md",
+  "extractors": [
+    {
+      "id": "direct_url",
+      "state": "stable",
+      "verified_at": "2026-11-19",
+      "capabilities": [
+        "http_direct"
+      ],
+      "proof": "crates/savor/tests/integration.rs"
+    },
+    {
+      "id": "youtube",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "https://www.youtube.com/watch?v=9bZkp7q19f0",
+        "https://www.youtube.com/watch?v=XqZsoesa55w"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored youtube",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "video_muxed_360p_verified_common_videos",
+        "video_adaptive_hd_4k_merge_verified_dQw4w9WgXcQ",
+        "video_hd_4k_without_po_token_via_visionos_client",
+        "made_for_kids_hd_via_ios_producer_client",
+        "visitor_data_from_watch_page",
+        "video_best_automatic_360p_fallback_when_all_clients_fail",
+        "audio_only_fallback_extracts_aac_from_360p_on_403",
+        "audio_only_verified_dQw4w9WgXcQ",
+        "format_best_worst_audio",
+        "shorts",
+        "youtu_be",
+        "live_hls_continuous_ctrl_c_and_live_duration_by_recorded_media",
+        "playlist_online_with_continuation_over_100_items",
+        "playlist_incomplete_warning",
+        "netscape_cookies_scoped",
+        "rate_limit_429",
+        "drm_detection_no_bypass"
+      ],
+      "known_limitations": [
+        "Os clientes Innertube (VISIONOS 1.02, IOS_PRODUCER 0.147.945) vêm do yt-dlp de 23/11/2026; o YouTube troca as regras com frequência. Se a alta qualidade sumir, o Savor cai para 360p muxed e o canary online acusa.",
+        "A live com --live-duration grava a partir do início da janela que o YouTube oferece (dezenas de segundos antes do momento atual), não a partir do instante do comando."
+      ],
+      "proof": "docs/provas/youtube.md"
+    },
+    {
+      "id": "instagram",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.instagram.com/p/mf0PAYtPrg/",
+        "https://www.instagram.com/reel/DgLBIFYxY4O/",
+        "https://www.instagram.com/reel/CDUMkliABpa/",
+        "https://www.instagram.com/reel/Chunk8-jurw/",
+        "https://www.instagram.com/p/BQ0eAlwhDrw/"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored instagram",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_photo_original_verified_mf0PAYtPrg",
+        "public_carousel_gallery_verified_BQ0eAlwhDrw",
+        "public_reel_dash_720p_video_audio_merge_verified_DgLBIFYxY4O_and_CDUMkliABpa",
+        "public_reel_dash_720p_origin_muted_verified_Chunk8_jurw",
+        "typed_refusal_story_highlight_profile_auth_required",
+        "typed_errors_429_login_redirect_challenge_denied_404_drm",
+        "netscape_cookies_scoped_user_precedence",
+        "cookies vencidos: aviso e nova tentativa sem login",
+        "drm_detection_no_bypass"
+      ],
+      "known_limitations": [
+        "Suporta somente posts públicos (foto, vídeo/reel e carrossel) sem login.",
+        "Story, destaque, perfil e posts restritos ou privados exigem login, recusam com erro tipado AuthenticationRequired (código de saída CLI 4) e NÃO foram provados nesta versão (nenhuma conta foi usada).",
+        "O acesso anônimo está sujeito a limite de requisições e bloqueio pelo Instagram (redirecionamento para /accounts/login, /challenge/ ou HTTP 429).",
+        "O fluxo anônimo (doc_id 27130156389949648, X-IG-App-ID 936619743392459, PolarisLoggedOutDesktopWWWPostRootContentQuery) foi estudado no yt-dlp 2026.11.23 e o Instagram muda esses parâmetros com frequência."
+      ],
+      "proof": "docs/provas/instagram.md"
+    },
+    {
+      "id": "tiktok",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.tiktok.com/@tiktok/video/7106594312292453675",
+        "https://www.tiktok.com/@addisonre/photo/7338943586698054958"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored tiktok",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_video_best_no_watermark_verified_7106594312292453675",
+        "public_photo_mode_gallery_and_music_verified_7338943586698054958",
+        "short_links_redirect_vm_vt_tiktok",
+        "per_format_http_headers_scoped_cookie_redacted",
+        "netscape_cookies_scoped_page_only_never_in_plan",
+        "expired_session_retry_without_login_and_warning_on_rejection",
+        "typed_errors_429_login_antibot_10204_10216_10222_removed_age_restricted_unsupported"
+      ],
+      "known_limitations": [
+        "Somente conteúdo público sem login.",
+        "Posts privados (10216), contas privadas (10222) e conteúdo restrito por idade (isContentClassified sem vídeo) exigem login (código CLI 4) e NÃO foram provados nesta versão (nenhuma conta real foi usada).",
+        "O Savor não resolve o desafio anti-robô do TikTok (WAF / id=\"cs\") nem imita navegador; se o TikTok exigir desafio, o download falha com erro tipado TIKTOK_ANTIBOT_CHALLENGE e código CLI 5.",
+        "Perfil, som/música isolado, hashtag, coleção e live não são suportados e recusam com ExtractError::UnsupportedUrl (código CLI 2).",
+        "Os vídeos de maior qualidade vêm em H.265 (bytevc1/hevc); alguns players do Windows precisam da extensão HEVC para reproduzir.",
+        "O fluxo (__UNIVERSAL_DATA_FOR_REHYDRATION__ -> webapp.video-detail) foi estudado no yt-dlp 2026.11.23 e o TikTok pode alterar os endpoints ou bloqueios sem aviso."
+      ],
+      "proof": "docs/provas/tiktok.md"
+    },
+    {
+      "id": "x-twitter",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://x.com/historyinmemes/status/1790637656616943991",
+        "https://x.com/NASAWebb/status/1546621080298835970",
+        "https://x.com/SpaceX/status/1845977050592723312",
+        "https://x.com/NASA/status/1383483430235557889"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored x_twitter",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_video_progressive_mp4_verified_1790637656616943991",
+        "public_photo_original_name_orig_verified_1546621080298835970",
+        "public_gallery_multi_image_verified_1845977050592723312",
+        "public_animated_gif_mp4_no_audio_verified_1383483430235557889",
+        "status_photo_index_selection_and_t_co_redirect",
+        "netscape_cookies_validated_never_sent_or_persisted_in_plan",
+        "typed_errors_404_429_retry_after_5xx_tombstone_unavailable_login_unsupported"
+      ],
+      "known_limitations": [
+        "Somente conteúdo público, sem login; login não foi provado (nenhuma conta real foi usada).",
+        "Perfil, transmissão ao vivo e Spaces não são suportados e recusam com código CLI 2 (ExtractError::UnsupportedUrl).",
+        "Mídia de tweet citado (quoted_tweet) é ignorada.",
+        "O caminho usa o endpoint de syndication (cdn.syndication.twimg.com/tweet-result), estudado no yt-dlp 2026.11.23, e o X pode mudá-lo sem aviso."
+      ],
+      "proof": "docs/provas/x-twitter.md"
+    },
+    {
+      "id": "facebook",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.facebook.com/cnn/videos/10155529876156509/",
+        "https://www.facebook.com/reel/1195289147628387",
+        "https://www.facebook.com/video.php?v=274175099429670"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored facebook",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_video_dash_1080p_vp9_aac_merge_verified_10155529876156509",
+        "public_reel_dash_verified_1195289147628387",
+        "public_progressive_video_verified_274175099429670",
+        "public_multi_video_post_gallery_and_short_links",
+        "netscape_cookies_scoped_page_only_never_in_fbcdn_or_plan",
+        "expired_session_retry_once_without_cookies_and_warning",
+        "typed_errors_404_429_retry_after_5xx_login_checkpoint_age_gate_interstitial_drm_unsupported"
+      ],
+      "known_limitations": [
+        "Somente conteúdo público, sem login provado (nenhuma conta real foi usada; privado, grupo fechado e restrição de idade recusam com código CLI 4).",
+        "O pedido da página HTML usa o User-Agent de Chrome 157 apenas no Facebook por decisão do dono do projeto (o CDN de mídia fbcdn.net continua usando Savor/1.0).",
+        "Perfil/página, grupo, evento, watchparty, anúncios, transmissão ao vivo, foto e story não são suportados e recusam com código CLI 2 (ExtractError::UnsupportedUrl).",
+        "O fluxo via blocos <script data-sjs> foi estudado no yt-dlp 2026.11.23 e o Facebook pode mudar o HTML ou bloqueios sem aviso."
+      ],
+      "proof": "docs/provas/facebook.md"
+    },
+    {
+      "id": "reddit",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.reddit.com/r/Unexpected/comments/1cl9h0u/",
+        "https://www.reddit.com/r/aww/comments/90bu6w/",
+        "https://www.reddit.com/comments/zjjw82",
+        "https://www.reddit.com/r/EarthPorn/comments/17y0k2y/",
+        "https://www.reddit.com/gallery/1wmc84j",
+        "https://www.reddit.com/r/KamenRider/comments/wzqkxp/"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored reddit",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "post_video_dash_plus_fallback_with_audio_merge_verified_1cl9h0u_720x1042",
+        "post_video_without_audio_verified_90bu6w_608x1080",
+        "crosspost_parent_media_verified_zjjw82",
+        "selfpost_embedded_media_gallery_verified_wzqkxp",
+        "image_original_verified_17y0k2y_6048x4024",
+        "gallery_original_files_author_order_verified_1wmc84j",
+        "netscape_cookies_scoped_json_only_never_in_cdn_or_plan",
+        "rejected_cookies_retry_once_without_cookies_and_warning",
+        "typed_errors_404_429_retry_after_5xx_4xx_login_quarantine_private_gated_drm_external_link"
+      ],
+      "known_limitations": [
+        "Desta rede o Reddit recusa acesso anônimo: é preciso --cookies com um cookies.txt de uma conta do Reddit (a conta usada na prova é do dono do projeto; o arquivo nunca entra no repositório).",
+        "O Reddit recusa o primeiro pedido de cada conexão nova do Savor; o Savor repete o pedido uma vez na mesma conexão (pool do NativeHttpClient). Decisão do dono do projeto (29/11/2026): contorna uma proteção do site e pode parar de funcionar sem aviso.",
+        "Feed de subreddit, perfil, link de compartilhamento /s/ e v.redd.it solto recusam com código CLI 2; link externo (YouTube, Imgur...) recusa com código 2 mostrando o link.",
+        "Conteúdo adulto (over_18), subreddit em quarentena, privado ou com aviso dependem das preferências da conta; não foram provados ao vivo.",
+        "Fluxo estudado no yt-dlp 2026.11.23; o Reddit pode mudar o JSON ou o bloqueio sem aviso."
+      ],
+      "proof": "docs/provas/reddit.md"
+    },
+    {
+      "id": "vimeo",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://vimeo.com/1236237071",
+        "https://player.vimeo.com/video/1236237071",
+        "https://vimeo.com/392479337/a52724358e"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored vimeo",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "player_page_config_without_browser_impersonation",
+        "public_video_hls_1080p_h264_plus_separate_aac_merge_verified_1236237071",
+        "player_embed_verified_1236237071",
+        "unlisted_video_with_hash_verified_392479337",
+        "drm_fairplay_refused_code_5_verified_76979871",
+        "connection_check_refused_code_5_without_impersonation",
+        "netscape_cookies_scoped_player_page_only_never_in_cdn_or_plan",
+        "ignored_or_rejected_cookies_warning_and_single_retry_without_cookies",
+        "typed_errors_404_429_retry_after_5xx_4xx_password_login_drm_embed_restricted_routes"
+      ],
+      "known_limitations": [
+        "Somente vídeos públicos e não listados com o código, sem login provado (nenhuma conta real foi usada; cookies foram testados apenas com valores inventados, que o Vimeo ignora).",
+        "Alguns vídeos exigem um cliente que se pareça com um navegador (verificação de conexão, HTTP 401). O Savor não se passa por navegador e recusa com código CLI 5; o yt-dlp passa porque imita o Chrome.",
+        "Vídeo com DRM (FairPlay/Widevine, ex.: o vídeo oficial 76979871) recusa com código CLI 5, sem contorno.",
+        "Senha de vídeo (código 4), vídeo que só toca no site do dono, canal, showcase/álbum, grupo, perfil, evento ao vivo e On Demand (código 2) não são suportados. Legendas não são baixadas.",
+        "Sem MP4 progressivo: o Savor baixa o vídeo e o áudio de listas HLS separadas e junta com o ffmpeg (precisa do ffmpeg). O caminho HLS master do savor-download tem defeito conhecido (o áudio grava por cima do vídeo) e não é usado.",
+        "Fluxo estudado no yt-dlp 2026.11.23; o Vimeo pode mudar a página do player sem aviso."
+      ],
+      "proof": "docs/provas/vimeo.md"
+    },
+    {
+      "id": "pinterest",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.pinterest.com/pin/463237511682560904/",
+        "https://www.pinterest.com/pin/664281013778109217/",
+        "https://www.pinterest.com/pin/299559812728280266/",
+        "https://pin.it/5xT3Kd2"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored pinterest",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_pin_page_without_login_or_browser_user_agent",
+        "image_original_verified_463237511682560904_960x960",
+        "video_mp4_v720p_with_audio_verified_664281013778109217_1080x1920",
+        "story_pin_pages_gallery_verified_299559812728280266_5x720x1280",
+        "story_pin_single_video_verified_1084663891475263837_640x1138",
+        "short_link_pin_it_verified_743797694707962926_png_600x1200",
+        "netscape_cookies_scoped_page_only_never_in_short_link_cdn_or_plan",
+        "rejected_cookies_retry_once_without_cookies_and_warning",
+        "typed_errors_404_429_retry_after_5xx_4xx_401_403_login_login_wall_site_error_drm_external_video"
+      ],
+      "known_limitations": [
+        "Somente pins públicos, sem login; login com conta real não foi provado (nenhuma conta usada).",
+        "Em cerca de 3% dos pedidos o Pinterest mostra o muro de login (AuthGateBlocked) ao visitante; o Savor não repete o pedido e sai com código CLI 4 (PINTEREST_LOGIN_WALL). Repetir automaticamente depende de decisão do dono do projeto.",
+        "Erro interno do próprio site ao montar a página (INTERNAL GRAPHQL ERROR, raro) sai com código CLI 6 (PINTEREST_SITE_ERROR).",
+        "Board, perfil, link do CDN e pin que mostra vídeo de outro site (Vimeo, YouTube) recusam com código CLI 2; carrossel recusa com código 2 por defesa (nenhum achado ao vivo).",
+        "Música separada de story pin não é baixada; story pin na segunda forma da página (__PWS_INITIAL_PROPS__) não foi visto ao vivo.",
+        "A página do pin é lida sem a API interna; o Pinterest pode mudar o HTML sem aviso. Fluxo comparado com o yt-dlp 2026.11.23."
+      ],
+      "proof": "docs/provas/pinterest.md"
+    },
+    {
+      "id": "twitch",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.twitch.tv/videos/5938473",
+        "https://clips.twitch.tv/FaintLightGullWholeWheat"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored twitch",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "vod_hls_source_variant_verified_5938473_1280x720_60fps",
+        "clip_mp4_with_playback_token_verified_FaintLightGullWholeWheat_1920x1080_sha256_equal_to_judge",
+        "live_channel_hls_verified_pgl_cs2_1920x1080_with_ad_and_timestamp_jump",
+        "client_id_read_from_public_page_each_resolution_owner_decision",
+        "netscape_cookies_page_only_auth_token_as_oauth_on_gql_only_never_usher_cdn_or_plan",
+        "rejected_auth_token_retry_once_without_it_and_warning",
+        "typed_errors_404_410_429_retry_after_5xx_4xx_sub_only_forbidden_token_offline_drm_refused_routes"
+      ],
+      "known_limitations": [
+        "O Savor se apresenta como o cliente web da Twitch: lê da página pública o Client-ID do site e usa no GraphQL. Decisão do dono do projeto (30/11/2026, \"Sim, ler da página\"). Se a Twitch mudar a página ou o GraphQL, falha com código CLI 6.",
+        "Ao vivo, o arquivo começa com cerca de 30 s de propaganda inserida pela Twitch para quem não está logado e tem salto de tempo na troca propaganda/transmissão (o baixador HLS ao vivo não trata #EXT-X-DISCONTINUITY).",
+        "Sem login a Twitch limita a 1080p; conteúdo só para inscritos exige --cookies de uma conta inscrita (código CLI 4) e não foi provado (nenhuma conta usada).",
+        "Lista de vídeos do canal, coleção e outras páginas de canal recusam com código CLI 2.",
+        "Fluxo estudado no yt-dlp 2026.11.23 (que usa outro Client-ID, fixo)."
+      ],
+      "proof": "docs/provas/twitch.md"
+    },
+    {
+      "id": "soundcloud",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://soundcloud.com/giovannisarani/mezzo-valzer",
+        "https://soundcloud.com/jaimemf/youtube-dl-test-video-a-y-baw/s-8Pjrp",
+        "https://on.soundcloud.com/ZCm4qxzd344ik8HxZT",
+        "https://soundcloud.com/the-concept-band/sets/the-royal-concept-ep"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored soundcloud",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_track_page_hydration_without_browser_impersonation",
+        "client_id_read_from_public_page_each_resolution_owner_decision",
+        "public_track_hls_aac_160k_audio_stream_equal_to_judge_mezzo_valzer",
+        "private_link_secret_token_progressive_mp3_sha256_equal_to_judge",
+        "short_link_on_soundcloud_com_redirect_verified",
+        "public_set_children_with_go_plus_tracks_skipped_and_warning",
+        "go_plus_preview_refused_code_4_geo_block_code_5_drm_code_5",
+        "netscape_cookies_page_only_oauth_token_as_authorization_on_api_only_never_short_link_cdn_or_plan",
+        "rejected_login_single_retry_without_cookies_and_warning",
+        "typed_errors_404_410_429_retry_after_5xx_4xx_api_refused_login_drm_geo_refused_routes"
+      ],
+      "known_limitations": [
+        "O Savor se apresenta como o cliente web do SoundCloud: lê da página pública o client_id do site e usa na API api-v2. Decisão do dono do projeto (30/11/2026, \"Ler da página\"). Se o SoundCloud mudar a página ou a API, falha com código CLI 6.",
+        "Somente faixas e sets públicos e faixas privadas por link com código s-, sem login provado (nenhuma conta real foi usada; cookies testados só com valores inventados, que a API recusa e o Savor segue sem login com aviso).",
+        "Faixa só para assinantes Go+ (amostra de 30 s) recusa com código CLI 4 e a amostra não é baixada; faixa bloqueada no país recusa com código CLI 5; DRM (ctr/cbc-encrypted-hls) recusa com código CLI 5 sem contorno (só testado com caso sintético; nenhum apareceu sem conta).",
+        "Set privado, perfil e abas do perfil, endereço da API e player embutido recusam com código CLI 2. Arquivo original (download liberado pelo artista) exige login e não é baixado. Opus e HLS com AES não apareceram.",
+        "Fluxo estudado no yt-dlp 2026.11.23."
+      ],
+      "proof": "docs/provas/soundcloud.md"
+    },
+    {
+      "id": "steam",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://store.steampowered.com/app/1817070/",
+        "https://store.steampowered.com/app/105600/"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored steam",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "store_page_trailer_carousel_without_browser_impersonation",
+        "trailer_hls_1080p_h264_plus_separate_aac_merge_verified_1817070_tracks_equal_to_ffmpeg_reference",
+        "multi_trailer_page_as_gallery_verified_105600_5_trailers",
+        "gallery_default_concurrency_cdn_503_retried_by_hls_downloader_verified_105600_and_1157390_2026_12_03",
+        "age_check_refused_code_4_without_invented_birthdate_verified_339800",
+        "unknown_app_redirect_home_not_found_code_6",
+        "community_workshop_refused_code_2_without_network",
+        "live_broadcast_refused_code_2",
+        "netscape_cookies_scoped_page_only_never_in_cdn_or_plan",
+        "ignored_or_rejected_cookies_warning_and_single_retry_without_cookies",
+        "typed_errors_404_410_429_retry_after_5xx_4xx_cdn_drm_refused_routes"
+      ],
+      "known_limitations": [
+        "Somente trailers públicos da página da loja, sem login provado (nenhuma conta real foi usada; cookies testados só com valores inventados, que a Steam ignora).",
+        "Jogo adulto com verificação de idade exige conta: a Steam manda para o login e o Savor recusa com código CLI 4. O Savor não manda data de nascimento inventada (o yt-dlp manda).",
+        "Transmissão ao vivo (código CLI 2): vídeo e áudio ao vivo vêm em listas separadas e o motor ainda não grava os dois juntos. Itens da comunidade/oficina são recusados com código 2 sem acessar a rede: em 30/11/2026 a comunidade respondia HTTP 429 a pedidos com Accept-Encoding, que o cliente HTTP do Savor sempre manda (o vídeo desses itens, quando há, é do YouTube).",
+        "Sem MP4/WebM direto: o Savor baixa vídeo e áudio de listas HLS separadas e junta com o ffmpeg (precisa do ffmpeg). O DASH AV1 da Steam tem a mesma resolução e não é usado.",
+        "Fluxo estudado no yt-dlp 2026.11.23; a Steam pode mudar o carrossel da página sem aviso."
+      ],
+      "proof": "docs/provas/steam.md"
+    },
+    {
+      "id": "kwai",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.kwai.com/@_minevlog_/video/5257539725394987314",
+        "https://kw.ai/p/CCzy11ul"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored kwai",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_video_page_nuxt_state_read_without_executing_js_without_login_or_browser_user_agent",
+        "video_mp4_h264_highest_bitrate_with_aac_verified_5257539725394987314_720x1280_no_visible_watermark",
+        "video_mp4_hevc_listed_as_alternative_format",
+        "short_links_kw_ai_s_kw_ai_k_kwai_com_kwai_video_com_verified_CCzy11ul",
+        "mobile_url_m_kwai_com_photo_verified",
+        "netscape_cookies_scoped_page_only_never_in_short_link_cdn_or_plan",
+        "rejected_cookies_retry_once_without_cookies_and_warning",
+        "typed_errors_404_410_429_retry_after_5xx_4xx_401_403_login_not_found_drm_refused_routes"
+      ],
+      "known_limitations": [
+        "Somente vídeos públicos, sem login; login com conta real não foi provado (nenhuma conta usada). Cookies de sessão que o Kwai ignora (página com isLogin: false) geram só o aviso cookies_expired_warning.",
+        "A página pública entrega no máximo 720x1280 nos vídeos medidos; o Savor escolhe o MP4 H.264 (maior bitrate) e lista o HEVC como alternativa.",
+        "Perfil, live, post sem vídeo (foto ou carrossel, nenhum achado ao vivo) e Kuaishou (o site chinês) recusam com código CLI 2.",
+        "Os dados vêm do estado do Nuxt na página (window.__NUXT__); o Savor lê só literais, sem executar o JavaScript. Se o Kwai mudar a página, falha com código CLI 6.",
+        "O yt-dlp 2026.11.23 não tem extrator do Kwai; o fluxo foi medido direto no site público."
+      ],
+      "proof": "docs/provas/kwai.md"
+    },
+    {
+      "id": "flickr",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.flickr.com/photos/forestwander-nature-pictures/10626286664/",
+        "https://www.flickr.com/photos/ian_d/21445515233/",
+        "https://flic.kr/p/2sQ3ssg"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored flickr",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_photo_page_model_export_json_without_login_api_key_or_browser_user_agent",
+        "photo_original_when_owner_allows_verified_10626286664_jpeg_5616x3744",
+        "photo_largest_allowed_size_when_original_is_not_allowed_verified_55676805777_2048x1363",
+        "video_versions_from_public_embed_player_play_links_302_to_signed_cdn_verified_21445515233_1080p_h264_aac",
+        "short_links_flic_kr_p_verified_2sQ3ssg",
+        "netscape_cookies_scoped_to_photo_page_and_embed_player_never_in_short_link_play_links_cdn_or_plan",
+        "rejected_cookies_401_403_login_or_siteauth_redirect_loop_retry_once_without_cookies_and_warning",
+        "typed_errors_404_410_429_retry_after_5xx_4xx_401_403_login_not_found_drm_refused_routes"
+      ],
+      "known_limitations": [
+        "Somente fotos e vídeos públicos, sem login; login com conta real não foi provado (nenhuma conta usada). Com cookies inventados o Flickr entra num laço /siteauth/ ⇄ foto; o Savor trata como cookie recusado, baixa sem login e avisa (cookies_expired_warning). Uma sessão real pode cair no mesmo laço, porque o Savor não guarda cookies entre saltos.",
+        "O original da foto só vem quando o dono permite baixar; senão o Savor baixa o maior tamanho liberado (ex.: 2048 px).",
+        "Vídeo: o Savor baixa a maior versão que o player público lista (até 1080p nos vídeos medidos). A versão orig (arquivo enviado pelo dono) não apareceu em nenhum vídeo medido; se aparecer, é listada sem codec declarado e não é escolhida automaticamente.",
+        "Link curto de foto privada leva à página de login: código CLI 4 mesmo com --cookies (o cookie não vai para flic.kr); use o endereço completo da foto.",
+        "Álbum, galeria, perfil/fotostream, favoritos e grupo recusam com código CLI 2.",
+        "O Savor não usa a API REST do Flickr nem a chave (site_key) do site web, ao contrário do yt-dlp 2026.11.23, que além disso só baixa vídeo. Se o Flickr mudar a página, falha com código CLI 6."
+      ],
+      "proof": "docs/provas/flickr.md"
+    },
+    {
+      "id": "imgur",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://imgur.com/A61SaA1",
+        "https://imgur.com/t/unmuted/6lAn9VQ",
+        "https://imgur.com/a/iX265HX"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored imgur",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_pages_and_public_album_embed_without_api_client_id_login_or_browser_user_agent",
+        "image_original_from_og_image_without_fb_crop_verified_2ixBxKK_5120x2560_jpeg",
+        "gif_as_mp4_h264_with_original_gif_listed_verified_A61SaA1_916x390",
+        "mp4_upload_verified_zV03bd5_480x854_h264",
+        "gallery_post_window_postDataJSON_children_in_author_order_verified_6lAn9VQ_3_videos_aac",
+        "album_public_embed_children_in_author_order_verified_iX265HX_2_gifs_as_mp4_and_j6Orj_12_images",
+        "slug_urls_t_topic_r_routes_m_imgur_and_i_imgur_cdn_links_resolve_through_the_page",
+        "netscape_cookies_scoped_to_imgur_com_page_requests_never_cdn_or_plan",
+        "rejected_cookies_retry_once_without_cookies_and_warning",
+        "typed_errors_404_410_skeleton_page_not_found_429_retry_after_5xx_4xx_401_403_signin_mature_code_4_drm_code_5_refused_routes"
+      ],
+      "known_limitations": [
+        "Somente itens públicos, sem login; login com conta real não foi provado (nenhuma conta usada). Medido: com cookies de sessão inventados o Imgur devolve a mesma página pública, então uma sessão ignorada não é detectada (só recusa explícita gera o aviso cookies_expired_warning).",
+        "O Savor não usa a API do Imgur nem o Client-ID que o yt-dlp usa: lê só páginas públicas e o embed público do álbum. Se o Imgur mudar essas páginas, falha com código CLI 6.",
+        "Imagem avulsa (imgur.com/<id>): a página não traz largura e altura do original (as metatags são do recorte de 600x315 do Facebook); o arquivo baixado é o original.",
+        "Link direto i.imgur.com/<id>.<ext> (só esse host exato) passa pelo extrator do Imgur, não pelo direct_url (commit fix(core) separado, aprovado pela sessão de integração): antes, .gifv gravava a página HTML e item apagado gravava a imagem removed.png como sucesso. Agora .gifv sai como MP4 e item apagado dá código CLI 6. Isso custa um pedido à página imgur.com/<id> antes do CDN.",
+        "Conteúdo adulto que exige login e DRM testados só com casos sintéticos (nenhum medido ao vivo). Perfil e listas de tag/tópico/subreddit recusam com código CLI 2.",
+        "O Imgur bloqueia alguns países (por exemplo, o Reino Unido); a prova foi feita a partir do Brasil."
+      ],
+      "proof": "docs/provas/imgur.md"
+    },
+    {
+      "id": "giphy",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://giphy.com/gifs/tvland-tv-land-betty-white-hot-in-cleveland-zIopIEcaYlfRm",
+        "https://giphy.com/stickers/1kh0QjVwEX3KMvtwwP",
+        "https://giphy.com/clips/bobs-burgers-bob-bobs-burgers-belcher-QA7JVgKrT5x4NGl8z3"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored giphy",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_item_page_next_flight_data_without_api_api_key_login_or_browser_user_agent",
+        "gif_uploaded_source_file_verified_zIopIEcaYlfRm_source_gif_490x245",
+        "sticker_source_gif_with_transparency_verified_1kh0QjVwEX3KMvtwwP_618x618",
+        "clip_with_sound_source_mp4_h264_aac_verified_QA7JVgKrT5x4NGl8z3_1080x1080",
+        "gif_with_uploaded_mp4_source_verified_8RGjrot0ymGeMZJ9pM_1080x1080",
+        "gph_is_short_links_embed_and_cdn_links_without_extension_resolve_through_the_item_page",
+        "cdn_links_with_extension_stay_with_direct_url_file_not_html_verified",
+        "netscape_cookies_scoped_to_giphy_com_page_request_never_gph_is_cdn_or_plan",
+        "rejected_cookies_retry_once_without_cookies_and_warning",
+        "typed_errors_404_410_removed_429_retry_after_5xx_4xx_401_403_login_code_4_drm_code_5_refused_routes_code_2"
+      ],
+      "known_limitations": [
+        "Somente itens públicos, sem login; login com conta real não foi provado (nenhuma conta usada). Medido: com cookies inventados o Giphy devolve a mesma página pública, então uma sessão ignorada não é detectada (só recusa explícita gera o aviso cookies_expired_warning).",
+        "O Savor não usa a API do Giphy nem api_key: lê só a página pública do item (dados do Next.js, sem executar JavaScript). Se o Giphy mudar essa página, falha com código CLI 6.",
+        "O padrão é o arquivo enviado pelo autor (images.source / video.assets.source), o de maior resolução nos itens medidos; GIF original, MP4 e HD ficam listados como alternativas.",
+        "Link direto do CDN com extensão (media*.giphy.com/.../giphy.gif, i.giphy.com/<id>.gif) fica com o direct_url e baixa exatamente a versão colada; arquivo inexistente dá HTTP 404 (código CLI 6). Sem mudança no execution.rs.",
+        "Perfil, canal, busca, explorar, coleção e listas recusam com código CLI 2. Login exigido e DRM testados só com casos sintéticos (o Giphy não tem nenhum dos dois em conteúdo público).",
+        "O juiz yt-dlp 2026.11.23 não tem extrator do Giphy: o genérico grava a página HTML do CDN como .mp4 (pede com Accept: text/html). A comparação foi com o CDN direto (SHA-256 iguais)."
+      ],
+      "proof": "docs/provas/giphy.md"
+    },
+    {
+      "id": "tumblr",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.tumblr.com/maskofthedragon/626907179849564160",
+        "https://www.tumblr.com/nasa/828471464226406400",
+        "https://www.tumblr.com/nasa/830641383076446208"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored tumblr",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_canonical_post_page_www_tumblr_com_without_api_key_login_or_browser_user_agent",
+        "blog_subdomain_post_urls_read_through_the_canonical_www_page_without_solving_the_anti_robot_challenge",
+        "native_video_best_media_url_offered_by_the_page_verified_626907179849564160_1280x720_h264_aac",
+        "image_largest_listed_variant_verified_828471464226406400_2048x2048_jpeg",
+        "multi_media_post_as_gallery_in_display_order_verified_830641383076446208_video_2200x720_gif_photo",
+        "reblog_media_from_trail_verified_818408523445731328_4_images_pnj_served_as_jpeg",
+        "external_embeds_youtube_etc_not_downloaded_code_2_with_original_address",
+        "netscape_cookies_scoped_to_www_tumblr_com_page_request_never_cdn_or_plan",
+        "ignored_or_rejected_cookies_warning_and_single_retry_without_cookies",
+        "typed_errors_404_410_missing_post_429_retry_after_5xx_4xx_401_403_login_required_safe_mode_code_4_sensitive_code_4_drm_code_5_challenge_refused_routes_code_2"
+      ],
+      "known_limitations": [
+        "Somente posts públicos sem login; login com conta real não foi provado (nenhuma conta usada). Cookies inventados: a página volta pública com isLoggedIn false e o recurso sai com o aviso cookies_expired_warning.",
+        "O endereço <blog>.tumblr.com/post/<id> responde 403 com desafio anti-robô (medido em 01/12/2026); o Savor não resolve o desafio e lê o mesmo post em www.tumblr.com/<blog>/<id>, o endereço canônico que o próprio Tumblr declara. O juiz yt-dlp 2026.11.23 falha hoje no Tumblr com HTTP 403 por usar o endereço do blog.",
+        "Vídeo: baixa a melhor versão que a página oferece (ex.: _720.mp4). O CDN também serve uma versão maior sem sufixo (1920x1080 no vídeo da prova) que nenhuma página pública aponta; o Savor não monta esse endereço (decisão pendente do dono).",
+        "Imagem PNG: a página lista .pnj, que o CDN entrega como JPEG; o .png original existe no CDN mas a página não aponta, e o Savor não monta esse endereço.",
+        "Conteúdo sensível/adulto e DRM só com casos sintéticos (nenhum post sensível público medido); post sensível sem sessão é recusado com código 4.",
+        "Áudio nativo do Tumblr, blog inteiro, tag, busca, painel e links curtos tmblr.co (que levam ao endereço do blog, com desafio) não suportados.",
+        "Medido a partir do Brasil."
+      ],
+      "proof": "docs/provas/tumblr.md"
+    },
+    {
+      "id": "dropbox_publico",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.dropbox.com/scl/fi/cttkzvl75vuqwn2o5ctx0/youtube-dl-test-video-BaW_jenozKc.mp4?rlkey=zae0yts5dh5e6hh4jduo25w7v&dl=0",
+        "https://www.dropbox.com/scl/fi/pq2ocwtkt950yxvgzbkxv/introduction.mp3?rlkey=6naw9lptsojpecigsmka33je2&dl=0",
+        "https://www.dropbox.com/scl/fi/fiv13iwlppctow3ocjppy/settings_GoProLabs.JPG?rlkey=76fbpjrr68iau1sbsm6czf334&st=4fuixxwq&dl=0"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored dropbox",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_share_page_and_dl_1_link_without_api_key_login_or_browser_user_agent",
+        "original_file_byte_for_byte_same_sha256_as_yt_dlp_judge_verified_video_mp4_1280x720_audio_mp3_image_jpeg",
+        "scl_fi_with_rlkey_and_st_legacy_s_links_e_embed_dl_dropbox_com_and_links_without_file_name",
+        "one_byte_range_check_of_the_download_before_the_plan_with_size_from_content_range",
+        "netscape_cookies_only_on_the_share_page_never_on_dl_1_cdn_or_plan",
+        "rejected_cookies_retry_once_without_cookies_and_warning",
+        "typed_errors_deleted_expired_invalid_link_code_6_password_and_login_code_4_traffic_limit_429_retry_after_5xx_4xx_folder_temporary_cdn_and_non_media_code_2_drm_only_formats_code_5"
+      ],
+      "known_limitations": [
+        "Somente links públicos de arquivo de vídeo, áudio ou imagem, sem login; login com conta real não foi provado (nenhuma conta usada). Medido: com cookies de sessão inventados o Dropbox devolve a mesma página pública, então uma sessão ignorada não é detectada (só recusa explícita gera o aviso cookies_expired_warning).",
+        "Pasta compartilhada (/scl/fo/, /sh/), link temporário do servidor de arquivos (uc<hex>.dl.dropboxusercontent.com) e arquivo que não é vídeo, áudio nem imagem (pela extensão do nome) recusam com código CLI 2.",
+        "Link com senha recusa com código CLI 4: o Savor não envia senha. Link sem rlkey ou restrito a pessoas/equipes abre a página de login: código CLI 4.",
+        "Os motivos de erro (apagado, vencido, inválido) vêm do título em inglês da página; com cookies de uma conta em outro idioma o erro sai genérico (ainda código CLI 6).",
+        "Link suspenso por excesso de tráfego (HTTP 429) testado só com casos sintéticos (nenhum link suspenso medido ao vivo); sai com código CLI 6, sem nova tentativa.",
+        "O Dropbox não usa DRM; formatos que só existem com DRM (.m4p, .aa, .aax) recusam com código CLI 5 pela extensão (caso sintético).",
+        "Link de compartilhamento www.dropbox.com com extensão no nome passa pelo extrator, não pelo direct_url (commit fix(core) separado; antes falhava com NOT_DIRECT_MEDIA, código 6). O link direto dl.dropboxusercontent.com/... continua no direct_url (medido: entrega o arquivo; 404 quando não existe).",
+        "Metadados só do nome e do tamanho do arquivo (sem resolução, duração ou codec: o Savor não lê o arquivo antes de baixar). A prova foi feita a partir do Brasil."
+      ],
+      "proof": "docs/provas/dropbox-publico.md"
+    },
+    {
+      "id": "google_drive_publico",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://drive.google.com/file/d/1YvY3gX-4ZwY7K4r3J0THKNTvvolB3D-S/view",
+        "https://drive.google.com/file/d/0ByeS4oOUV-49Zzh4R1J6R09zazQ/view",
+        "https://drive.google.com/file/d/1J4v-iyydf1Cad3GjDkGRrynauV9JFOyW/view"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored google_drive",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_file_page_item_json_and_download_link_from_the_page_without_api_key_login_or_browser_user_agent",
+        "original_file_byte_for_byte_same_sha256_as_yt_dlp_judge_video_mp4_1920x1078_audio_mp3_and_same_as_direct_download_image_jpeg",
+        "large_file_virus_scan_warning_passed_through_the_page_download_form_without_invented_url",
+        "file_d_view_edit_preview_open_id_uc_id_docs_uc_and_usercontent_download_links_with_resourcekey",
+        "one_byte_range_check_of_the_download_before_the_plan_with_size_from_content_range",
+        "netscape_cookies_only_on_the_file_page_never_on_drive_usercontent_download_or_plan",
+        "rejected_cookies_retry_once_without_cookies_and_warning",
+        "typed_errors_deleted_404_code_6_private_401_and_login_redirect_code_4_quota_exceeded_429_retry_after_antibot_5xx_4xx_folder_google_docs_and_non_media_code_2_drm_only_formats_code_5"
+      ],
+      "known_limitations": [
+        "Somente arquivos de vídeo, áudio ou imagem liberados para qualquer pessoa com o link, sem login; login com conta real não foi provado (nenhuma conta usada). Medido: com cookies de sessão inventados o Google devolve a mesma página pública, então uma sessão ignorada não é detectada (só recusa explícita gera o aviso cookies_expired_warning).",
+        "Arquivo que só abre com login: código CLI 4 (o download em drive.usercontent.google.com não leva cookie).",
+        "Arquivo apagado e arquivo que nunca existiu respondem igual (HTTP 404): código CLI 6, sem distinguir.",
+        "Pasta (/drive/folders/), Google Docs, Planilhas, Apresentações, Formulários e Desenhos, e arquivo que não é vídeo, áudio nem imagem (pelo tipo MIME da página): código CLI 2.",
+        "Cota de download excedida (página uc-error) e desafio anti-robô só com casos sintéticos (nenhum medido ao vivo); saem com código CLI 6, sem nova tentativa. DRM (.m4p, .aa, .aax, código 5) só sintético: o Google Drive entrega o arquivo do dono.",
+        "Só o arquivo original: as versões convertidas do player (que o yt-dlp lista pela API com a chave fixa do app web) não são oferecidas. O juiz yt-dlp 2026.11.23 falha em imagens (a API dele responde HTTP 400); a imagem foi comparada com um download direto.",
+        "Metadados só do nome, do tipo MIME e do tamanho (sem resolução, duração ou codec). A prova foi feita a partir do Brasil."
+      ],
+      "proof": "docs/provas/google-drive-publico.md"
+    },
+    {
+      "id": "telegram_publico",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://t.me/europa_press/613",
+        "https://t.me/durov/562",
+        "https://t.me/durov/284",
+        "https://t.me/durov/373"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored telegram_publico",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_t_me_embed_page_without_account_bot_mtproto_api_key_or_browser_user_agent",
+        "video_mp4_same_sha256_as_yt_dlp_judge_verified_h264_848x480_aac_and_9_item_video_album",
+        "photo_in_the_largest_size_the_web_page_offers_up_to_800px_and_photo_album_in_post_order",
+        "t_me_s_telegram_me_and_single_item_query",
+        "netscape_cookies_only_on_the_embed_page_never_on_cdn_or_plan",
+        "rejected_cookies_retry_once_without_cookies_and_warning",
+        "typed_errors_post_or_channel_not_found_code_6_media_too_big_and_open_telegram_code_6_private_code_4_group_invite_whole_channel_topic_sticker_code_2_429_retry_after_5xx_4xx_drm_marker_code_5"
+      ],
+      "known_limitations": [
+        "Somente posts públicos de canais públicos, sem conta (nenhum número de telefone, conta, api_id/api_hash ou bot usado). Login nunca provado: o t.me não tem login na página embed e ignora cookies em silêncio (medido com cookies inventados), então não há aviso de sessão ignorada.",
+        "Foto no maior tamanho que a versão web oferece (medido: no máximo 800 px no lado maior); o original do app não aparece em nenhuma página pública.",
+        "Vídeo grande que a versão web não entrega (Media is too big, medido em durov/239) e post sem mídia na web (Please open Telegram to view this post) saem com código CLI 6; num álbum, o item grande fica de fora com aviso (caso sintético).",
+        "Canal inteiro, usuário, bot, link de convite, mensagem de grupo, tópico, figurinha, voz, vídeo redondo, documento, enquete e local recusam com código CLI 2. Post de canal privado (t.me/c/...) recusa com código CLI 4.",
+        "Álbum misto (foto + vídeo) não encontrado para medir: a ordem foi provada em álbuns só de fotos e só de vídeos. Canal restrito, conteúdo pago, HTTP 429 e DRM só com casos sintéticos.",
+        "O endereço do CDN traz um token temporário: o download deve vir logo depois da resolução. Medido a partir do Brasil em 02/12/2026."
+      ],
+      "proof": "docs/provas/telegram-publico.md"
+    },
+    {
+      "id": "spotify",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored spotify",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "drm_refusal_code_5_for_catalog_and_podcast_routes"
+      ],
+      "known_limitations": [
+        "Stable somente para recusa de downloads pelo player do Spotify. Links curtos e rotas desconhecidas dão código 2. Prévia de 30 s: não implementada, aguarda decisão."
+      ],
+      "proof": "docs/provas/spotify.md"
+    },
+    {
+      "id": "deezer",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.deezer.com/en/track/3135556",
+        "https://link.deezer.com/s/34zCi0S9epZZBaagDVgee",
+        "https://deezer.page.link/mQ3iea4WLFcELC6EA"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored deezer",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "drm_refusal_code_5_for_catalog_routes",
+        "short_link_redirect_classification_without_cookies"
+      ],
+      "known_limitations": [
+        "Stable somente para recusa DRM do catálogo. Prévia de 30 s: não implementada, aguarda decisão."
+      ],
+      "proof": "docs/provas/deezer.md"
+    },
+    {
+      "id": "apple_podcasts",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://podcasts.apple.com/us/podcast/lawyer-up/id394775318?i=1000803664923"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored apple_podcasts",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_episode_original_enclosure",
+        "netscape_cookies_only_on_the_apple_page",
+        "subscription_refusal_code_4_apple_music_drm_refusal_code_5"
+      ],
+      "known_limitations": [
+        "Programa inteiro e episódios sem áudio público direto não são suportados. Login real não testado."
+      ],
+      "proof": "docs/provas/apple-podcasts.md"
+    },
+    {
+      "id": "discord_midia_publica",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://cdn.discordapp.com/emojis/1000632669622767686.gif"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored discord_midia_publica",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_cdn_emoji_avatar_icon_original_file",
+        "signed_attachment_link_pasted_by_the_person_never_generated_or_renewed",
+        "unsigned_or_expired_attachment_code_4_without_network",
+        "no_cookies_no_token_no_account"
+      ],
+      "known_limitations": [
+        "Anexo de mensagem só abre com o link assinado (ex, is, hm) que o Discord gera para uma conta e que vence em cerca de 24 h: o Savor aceita o link colado, nunca gera nem renova; sem canary fixo de anexo. Figurinha, banner e proxy images-ext: código 2."
+      ],
+      "proof": "docs/provas/discord.md"
+    },
+    {
+      "id": "snapchat_stories_publicos",
+      "state": "stable",
+      "verified_at": "2026-12-14",
+      "canary_urls": [
+        "https://www.snapchat.com/spotlight/W7_EDlXWTBiXAEEniNoMPwAAYeG9xcGd0ZWd3AZ14BVv0AZ14BQkrAAAAAQ",
+        "https://www.snapchat.com/@realmadrid",
+        "https://www.snapchat.com/@nba"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored snapchat",
+      "cli_health_command": "savor extractor health --json",
+      "capabilities": [
+        "public_spotlight_page_ld_json_video_object_without_account_api_key_or_browser_user_agent",
+        "spotlight_mp4_h264_540x960_aac_same_sha256_as_cdn_direct",
+        "public_profile_active_story_as_gallery_in_story_order_photos_jpeg_and_videos_mp4_all_sha256_equal_to_cdn_direct",
+        "single_snap_url_add_route_and_old_story_snapchat_com_links",
+        "netscape_cookies_only_on_the_snapchat_page_never_on_cdn_or_plan",
+        "rejected_cookies_retry_once_without_cookies_and_warning",
+        "typed_errors_spotlight_or_profile_404_code_6_without_suggested_videos_no_active_story_and_expired_snap_code_6_personal_profile_code_4_short_link_highlight_feed_code_2_429_retry_after_5xx_4xx_drm_marker_code_5"
+      ],
+      "known_limitations": [
+        "Link curto (t.snapchat.com, snapchat.com/t/), destaques (highlight), lentes, feed do Spotlight e as outras rotas recusam com código CLI 2. Texto e figurinhas sobre o snap (overlayUrl) não são juntados (nenhum medido).",
+        "HTTP 429, 5xx, 401/403 e DRM só com casos sintéticos. O juiz yt-dlp 2026.05.16 instalado falha no Spotlight atual (Unable to extract next.js data) e não tem extrator de story; comparação feita com o arquivo baixado direto do CDN. Medido a partir do Brasil em 03/12/2026."
+      ],
+      "proof": "docs/provas/snapchat.md"
+    }
+  ]
+}

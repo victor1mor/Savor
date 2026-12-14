@@ -1,0 +1,23 @@
+{
+  "data": {
+    "video": {
+      "id": "5938473",
+      "title": "Hauntzer Ryzes to the occasion!",
+      "lengthSeconds": 39,
+      "broadcastType": "HIGHLIGHT",
+      "status": "RECORDED",
+      "createdAt": "2015-06-07T18:00:46Z",
+      "previewThumbnailURL": "https://static-cdn.jtvnw.net/cf_vods/d2nvs31859zcd8/5df69a1f44_riotgames_14765023664_254053217/thumb/thumb0-{width}x{height}.jpg",
+      "owner": {
+        "id": "36029255",
+        "login": "riotgames",
+        "displayName": "Riot Games"
+      },
+      "game": null
+    },
+    "videoPlaybackAccessToken": {
+      "value": "{\"authorization\":{\"forbidden\":false,\"reason\":\"\"},\"vod_id\":5938473,\"channel_name\":\"riotgames\"}",
+      "signature": "assinatura-removida-da-fixture"
+    }
+  }
+}

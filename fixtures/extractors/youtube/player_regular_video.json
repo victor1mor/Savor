@@ -1,0 +1,184 @@
+{
+  "playabilityStatus": {
+    "status": "OK",
+    "playableInEmbed": true
+  },
+  "videoDetails": {
+    "videoId": "dQw4w9WgXcQ",
+    "title": "Rick Astley - Never Gonna Give You Up (Official Music Video)",
+    "lengthSeconds": "213",
+    "channelId": "UCuAXFkgsw1L7xaCfnd5JJOw",
+    "isOwnerViewing": false,
+    "shortDescription": "The official video for Never Gonna Give You Up by Rick Astley.",
+    "isCrawlable": true,
+    "thumbnail": {
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/dQw4w9WgXcQ/default.jpg",
+          "width": 120,
+          "height": 90
+        },
+        {
+          "url": "https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg",
+          "width": 320,
+          "height": 180
+        },
+        {
+          "url": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+          "width": 480,
+          "height": 360
+        },
+        {
+          "url": "https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    "allowRatings": true,
+    "viewCount": "1500000000",
+    "author": "Rick Astley",
+    "isPrivate": false,
+    "isUnpluggedCorpus": false,
+    "isLiveContent": false
+  },
+  "streamingData": {
+    "expiresInSeconds": "21600",
+    "hlsManifestUrl": "https://manifest.googlevideo.com/api/manifest/hls_variant/expire/1723737600/id/dQw4w9WgXcQ/master.m3u8",
+    "dashManifestUrl": "https://manifest.googlevideo.com/api/manifest/dash/expire/1723737600/id/dQw4w9WgXcQ/manifest.mpd",
+    "formats": [
+      {
+        "itag": 18,
+        "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=18",
+        "mimeType": "video/mp4; codecs=\"avc1.42001E, mp4a.40.2\"",
+        "bitrate": 627196,
+        "width": 640,
+        "height": 360,
+        "lastModified": "1680000000000000",
+        "contentLength": "16723485",
+        "quality": "medium",
+        "fps": 25,
+        "qualityLabel": "360p",
+        "audioQuality": "AUDIO_QUALITY_LOW",
+        "approxDurationMs": "213000"
+      },
+      {
+        "itag": 22,
+        "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=22",
+        "mimeType": "video/mp4; codecs=\"avc1.64001F, mp4a.40.2\"",
+        "bitrate": 1854210,
+        "width": 1280,
+        "height": 720,
+        "lastModified": "1680000000000000",
+        "contentLength": "49405021",
+        "quality": "hd720",
+        "fps": 25,
+        "qualityLabel": "720p",
+        "audioQuality": "AUDIO_QUALITY_MEDIUM",
+        "approxDurationMs": "213000"
+      }
+    ],
+    "adaptiveFormats": [
+      {
+        "itag": 137,
+        "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=137",
+        "mimeType": "video/mp4; codecs=\"avc1.640028\"",
+        "bitrate": 4150230,
+        "width": 1920,
+        "height": 1080,
+        "lastModified": "1680000000000000",
+        "contentLength": "110540210",
+        "quality": "hd1080",
+        "fps": 25,
+        "qualityLabel": "1080p",
+        "approxDurationMs": "213000"
+      },
+      {
+        "itag": 248,
+        "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=248",
+        "mimeType": "video/webm; codecs=\"vp9\"",
+        "bitrate": 2850120,
+        "width": 1920,
+        "height": 1080,
+        "lastModified": "1680000000000000",
+        "contentLength": "75840210",
+        "quality": "hd1080",
+        "fps": 25,
+        "qualityLabel": "1080p",
+        "approxDurationMs": "213000"
+      },
+      {
+        "itag": 399,
+        "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=399",
+        "mimeType": "video/mp4; codecs=\"av01.0.08M.08\"",
+        "bitrate": 2150120,
+        "width": 1920,
+        "height": 1080,
+        "lastModified": "1680000000000000",
+        "contentLength": "57240210",
+        "quality": "hd1080",
+        "fps": 25,
+        "qualityLabel": "1080p",
+        "approxDurationMs": "213000"
+      },
+      {
+        "itag": 140,
+        "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=140",
+        "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"",
+        "bitrate": 129540,
+        "lastModified": "1680000000000000",
+        "contentLength": "3445021",
+        "quality": "medium",
+        "audioQuality": "AUDIO_QUALITY_MEDIUM",
+        "audioSampleRate": "44100",
+        "audioChannels": 2,
+        "approxDurationMs": "213000"
+      },
+      {
+        "itag": 251,
+        "url": "https://rr1---sn-4g5ednls.googlevideo.com/videoplayback?expire=1723737600&id=dQw4w9WgXcQ&itag=251",
+        "mimeType": "audio/webm; codecs=\"opus\"",
+        "bitrate": 154210,
+        "lastModified": "1680000000000000",
+        "contentLength": "4105021",
+        "quality": "medium",
+        "audioQuality": "AUDIO_QUALITY_MEDIUM",
+        "audioSampleRate": "48000",
+        "audioChannels": 2,
+        "approxDurationMs": "213000"
+      }
+    ]
+  },
+  "captions": {
+    "playerCaptionsTracklistRenderer": {
+      "captionTracks": [
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=dQw4w9WgXcQ&lang=en",
+          "name": {
+            "simpleText": "English"
+          },
+          "vssId": ".en",
+          "languageCode": "en",
+          "isTranslatable": true
+        },
+        {
+          "baseUrl": "https://www.youtube.com/api/timedtext?v=dQw4w9WgXcQ&lang=pt&kind=asr",
+          "name": {
+            "simpleText": "Portuguese (auto-generated)"
+          },
+          "vssId": "a.pt",
+          "languageCode": "pt",
+          "kind": "asr",
+          "isTranslatable": true
+        }
+      ]
+    }
+  },
+  "microformat": {
+    "playerMicroformatRenderer": {
+      "uploadDate": "2009-10-25T06:57:33-07:00",
+      "publishDate": "2009-10-25T06:57:33-07:00",
+      "category": "Music"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+[package]
+name = "savor-download"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Motores de download (HTTP, HLS, DASH) e controle de retomada"
+
+[lints]
+workspace = true
+
+[dependencies]
+futures-util = "0.3"
+savor-domain = { workspace = true }
+savor-media = { workspace = true }
+savor-api-types = { workspace = true }
+savor-net = { workspace = true }
+url = { workspace = true }
+async-trait = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+blake3 = { workspace = true }
+tokio = { version = "1.43", features = ["sync", "time"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+savor-testkit = { workspace = true }
+savor-core = { workspace = true }
+savor-storage = { workspace = true }
+tokio = { version = "1.43", features = ["full"] }

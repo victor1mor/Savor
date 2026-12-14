@@ -1,0 +1,22 @@
+{
+  "playabilityStatus": {
+    "status": "LOGIN_REQUIRED",
+    "reason": "Sign in to confirm your age",
+    "errorScreen": {
+      "playerErrorMessageRenderer": {
+        "reason": {
+          "simpleText": "Sign in to confirm your age"
+        },
+        "subreason": {
+          "simpleText": "This video may be inappropriate for some users."
+        }
+      }
+    }
+  },
+  "videoDetails": {
+    "videoId": "agegate1234",
+    "title": "Age Restricted Content",
+    "channelId": "UCagegate12345678901234",
+    "author": "Mature Channel"
+  }
+}

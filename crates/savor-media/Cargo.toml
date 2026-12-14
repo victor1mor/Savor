@@ -1,0 +1,23 @@
+[package]
+name = "savor-media"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Abstrações MediaBackend e integração com FFmpeg"
+
+[lints]
+workspace = true
+
+[dependencies]
+savor-domain = { workspace = true }
+savor-api-types = { workspace = true }
+async-trait = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+url = { workspace = true }
+tokio = { workspace = true, features = ["process", "io-util"] }
+serde_json = { workspace = true }
+which = { workspace = true }
+

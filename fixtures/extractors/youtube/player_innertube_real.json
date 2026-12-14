@@ -1,0 +1,103 @@
+{
+  "playabilityStatus": {
+    "status": "OK",
+    "playableInEmbed": true
+  },
+  "videoDetails": {
+    "videoId": "jNQXAC9IVRw",
+    "title": "Me at the zoo",
+    "lengthSeconds": "19",
+    "channelId": "UC4QobU6STFB0P71PMvOGN5A",
+    "author": "jawed",
+    "viewCount": "448872116",
+    "isLiveContent": false,
+    "thumbnail": {
+      "thumbnails": [
+        {
+          "url": "https://i.ytimg.com/vi/jNQXAC9IVRw/default.jpg?sqp=-oaymwEkCHgQWvKriqkDGvABAfgBvgKAAvABigIMCAAQARhVIFkoZTAP&rs=AOn4CLB-5-A5h4x6IVlsjqEO4ICRubt0MQ",
+          "width": 120,
+          "height": 90
+        },
+        {
+          "url": "https://i.ytimg.com/vi/jNQXAC9IVRw/mqdefault.jpg?sqp=-oaymwEmCMACELQB8quKqQMa8AEB-AG-AoAC8AGKAgwIABABGFUgWShlMA8=&rs=AOn4CLBRVpapZEM7Lkg18qfB9zqpZTRA8Q",
+          "width": 320,
+          "height": 180
+        },
+        {
+          "url": "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg?sqp=-oaymwEmCOADEOgC8quKqQMa8AEB-AG-AoAC8AGKAgwIABABGFUgWShlMA8=&rs=AOn4CLA9eLBatYv9WbkD4BbZ2Im-biSPTw",
+          "width": 480,
+          "height": 360
+        }
+      ]
+    }
+  },
+  "streamingData": {
+    "expiresInSeconds": "21540",
+    "formats": [
+      {
+        "itag": 18,
+        "mimeType": "video/mp4; codecs=\"avc1.42001E, mp4a.40.2\"",
+        "bitrate": 266531,
+        "width": 320,
+        "height": 240,
+        "quality": "small",
+        "fps": 15,
+        "qualityLabel": "240p",
+        "audioQuality": "AUDIO_QUALITY_LOW",
+        "audioSampleRate": "44100",
+        "audioChannels": 2,
+        "url": "https://rr1---sn-example.googlevideo.com/videoplayback?expire=1795000000&id=jNQXAC9IVRw&itag=18"
+      }
+    ],
+    "adaptiveFormats": [
+      {
+        "itag": 133,
+        "mimeType": "video/mp4; codecs=\"avc1.4D400C\"",
+        "bitrate": 183848,
+        "width": 320,
+        "height": 240,
+        "contentLength": "433081",
+        "quality": "small",
+        "fps": 15,
+        "qualityLabel": "240p",
+        "url": "https://rr1---sn-example.googlevideo.com/videoplayback?expire=1795000000&id=jNQXAC9IVRw&itag=133"
+      },
+      {
+        "itag": 134,
+        "mimeType": "video/mp4; codecs=\"avc1.4D400C\"",
+        "bitrate": 150749,
+        "width": 320,
+        "height": 240,
+        "contentLength": "322379",
+        "quality": "small",
+        "fps": 15,
+        "qualityLabel": "240p",
+        "url": "https://rr1---sn-example.googlevideo.com/videoplayback?expire=1795000000&id=jNQXAC9IVRw&itag=134"
+      },
+      {
+        "itag": 242,
+        "mimeType": "video/webm; codecs=\"vp9\"",
+        "bitrate": 139537,
+        "width": 320,
+        "height": 240,
+        "contentLength": "293080",
+        "quality": "small",
+        "fps": 15,
+        "qualityLabel": "240p",
+        "url": "https://rr1---sn-example.googlevideo.com/videoplayback?expire=1795000000&id=jNQXAC9IVRw&itag=242"
+      },
+      {
+        "itag": 395,
+        "mimeType": "video/mp4; codecs=\"av01.0.00M.08.0.110.05.01.06.0\"",
+        "bitrate": 105337,
+        "width": 320,
+        "height": 240,
+        "contentLength": "223779",
+        "quality": "small",
+        "fps": 15,
+        "qualityLabel": "240p",
+        "url": "https://rr1---sn-example.googlevideo.com/videoplayback?expire=1795000000&id=jNQXAC9IVRw&itag=395"
+      }
+    ]
+  }
+}

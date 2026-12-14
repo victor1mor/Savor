@@ -1,0 +1,861 @@
+{
+  "og_title": "9.9K views &#xb7; 339 reactions | When your trying to help your partner out with an arrest and #FAAFO games begin. Let the &#x201c;Slapathon&#x201d; commence!! &#x1f44a;&#x1f44b; | Beast Camp Training",
+  "blocks": [
+    {
+      "require": [
+        [
+          "ScheduledServerJS",
+          "handle",
+          null,
+          [
+            {
+              "__bbox": {
+                "define": [
+                  [
+                    "cr:6885",
+                    [
+                      "VideoPlayerScrubberPreviewImageOnCanvas.react"
+                    ],
+                    {
+                      "__rc": [
+                        "VideoPlayerScrubberPreviewImageOnCanvas.react",
+                        null
+                      ]
+                    },
+                    -1
+                  ],
+                  [
+                    "VideoPlayerShakaPerformanceLoggerConfig",
+                    [],
+                    {
+                      "isSampled": false
+                    },
+                    1760
+                  ]
+                ],
+                "require": [
+                  [
+                    "useVideoPlayerShakaPerformanceLoggerRelayImpl_init$normalization.graphql"
+                  ],
+                  [
+                    "VideoPlayerShakaPerformanceLogger"
+                  ],
+                  [
+                    "useVideoPlayerShakaPerformanceLoggerBuilder_init$normalization.graphql"
+                  ],
+                  [
+                    "VideoPlayerShakaPerformanceLoggerBuilder"
+                  ],
+                  [
+                    "VideoPlayerScrubberDefaultPreview_video$normalization.graphql"
+                  ],
+                  [
+                    "VideoPlayerScrubberDefaultPreview.react"
+                  ],
+                  [
+                    "emptyFunction",
+                    "thatReturns",
+                    [
+                      "RequireDeferredReference"
+                    ],
+                    [
+                      [
+                        {
+                          "__dr": "useVideoPlayerShakaPerformanceLoggerRelayImpl_init$normalization.graphql"
+                        },
+                        {
+                          "__dr": "VideoPlayerShakaPerformanceLogger"
+                        },
+                        {
+                          "__dr": "useVideoPlayerShakaPerformanceLoggerBuilder_init$normalization.graphql"
+                        },
+                        {
+                          "__dr": "VideoPlayerShakaPerformanceLoggerBuilder"
+                        },
+                        {
+                          "__dr": "VideoPlayerScrubberDefaultPreview_video$normalization.graphql"
+                        },
+                        {
+                          "__dr": "VideoPlayerScrubberDefaultPreview.react"
+                        }
+                      ]
+                    ]
+                  ],
+                  [
+                    "RelayPrefetchedStreamCache",
+                    "next",
+                    [],
+                    [
+                      "adp_CometVideoHomeNewPermalinkHeroUnitQueryRelayPreloader_6b0b9138aa7a21241456753",
+                      {
+                        "__bbox": {
+                          "complete": false,
+                          "result": {
+                            "data": {
+                              "video": {
+                                "story": {
+                                  "click_tracking_linkshim_cb": "AUC234aPefJDcPpQTYe64EzfbmE3DL6LCt_CsTGRlNsWqzFu26C6owKQz9wxnHOG37Ny7cVqalO5Et_Fi2OPI8yw-mLylDK3hvjjV8fItyScKryw9VnHckGyEix1Hpa3TpGmUbQNQ-eud_IYyo1Jg-vvKmiMHoZAJqvwkxCgqHR-pvtQRUf_79gIHAyMT8Q",
+                                  "encrypted_click_tracking": "AZiCMUFkOrObxTJ0yD-ltDavXUUf_vVyibWyrvht09eBNWC9BEKFJbu-uFdmnzCqR0AU1WJF_Uz0TR5gSAh52aav7UCtM8ZcwoQqUvNvDgsWfzC7goqQhWjJyzf75srbLIF1zMt2nsDYAnJwidRVLOsEDTpnV8XH",
+                                  "encrypted_tracking": "AZg6FBXnClhywZ0mFy-MehuMPPvIersgVNr64EwlMC1hDC5ZIxAy4gL-hG5aFSqXZ1J1NY1oiKbZKmRRpxXGzTm0w1bhe-CTX-TdefGpwXB73KBngB-xg2YiW7s9q5ExtdvW8gzQJMNsYc3IredMmqFPNLIGSFF5PHOhP6FWusctVT3qmhIjPMBa8X6_Qvw93t5FKu3J09xI0q5EZTvPTmO54KnbOY4heZp07NnN6PRRVxpK377MmTIbo7bKpDCHByRTMeedTg36VcviL4EuPCwzfrIVHiQsbSXo06LcR6baWS5_gLd2TT9NIkY1lmvDbwuj1vOWWl-MUali2T1p0msDHk4ITJ9C99i2f0xCgy0WsP8Pew8wq8Dl0VPOVvGSUGgykhkXgqUsV7G2NquVCtYkrcEW8_MEqOXwmUixYx5FWtA7HU3MPjqnWpKc2SJeZASX-OfRnuRsm1NP-cBxZyHwcxvprhlk2BYumKjyvZLIRsa2QeTmQRA6zBr4Dm3gNiWifEuZM3fGvt5NU4SiMRHIYuqNwjuuMS3hPf2-zMt3cseA0F4WtF-3CEJSndBArZuy9-v1kq4M75-RhdJV9wF8X_a9kVGeDkv1-UXSd4nRcfHUw2EiDJwqNsnPzUotHqjEMRlbbpbdt_xgr0rSdIz6uiFTyaMMySm8O2SsPLGcQHZ_kUQvp-M3qk0k3dvlxz8fs7JgjyrHF7ZcJU7ILNeYrQ3eWvJmM2fuXqMUHQxD2dEtZAsJOLNvcArY9KrP5EAIkafMsdk60dt9Cq3JgMdpcW7Q2_iW8sY4XZp_EZDV2jwTTaub6C6blrWmabGfxx6z_dZF2IipyFv6ZsFDqgWDfnRFUWNQpDsYi7hF8UaHg24pPMpZQ6W78UXPUzcWyceubTNmrxC4VwMWQaFlClrn_1KAwBS4nRIBDwn7JQIOThiq_xEFDUmZXtBRGOQNPTgAF96hyW3mhAI9xHGzIexM_NBpZy-74K2Bmy9y_202uhtfNEpW-Oh9rCdMvEJFWeKogMXO-TF0YahtoyEVF2Wgmtcr0YZyRhE02tzT-U0xSoIalBC18qBrIedI8EpROZCWp8ngdALg6oPwcjZ7KhmPiJTnIZBJKtyGUJB9IG7aet5vLirk2vAXeUJvgs_RKpIMw3IHSViO3v3QFYTXiwoOd-2qxi3lvOdFVRlQ",
+                                  "attachments": [
+                                    {
+                                      "media": {
+                                        "__typename": "Video",
+                                        "preferred_thumbnail": {
+                                          "image": {
+                                            "uri": "https://scontent.ffor50-1.fna.fbcdn.net/v/t15.5256-10/254298344_1195289497628352_5270091278460582762_n.jpg?stp=dst-jpg_tt6&cstp=mx480x848&ctp=s480x848&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=50ce42&_nc_ohc=eT-XfQ79GQkQ7kNvwGFSp2x&_nc_oc=AdqBlu2LMDKl4l3tUiOUiMOGfx_YfQlrJewmr75W9gqpFdl1C6q32thSTKO3atetfDM&_nc_zt=23&_nc_ht=scontent.ffor50-1.fna&_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&_nc_ss=7030f&oh=00_AQUfjk9SEex5uLzoD7lTX44pbRQdouZ_E-b5PC8Fht5TPg&oe=6B11480C"
+                                          },
+                                          "image_preview_payload": null,
+                                          "id": "1195289454295023"
+                                        },
+                                        "id": "1195289147628387",
+                                        "animated_image_caption": null,
+                                        "width": 480,
+                                        "height": 848,
+                                        "broadcaster_origin": null,
+                                        "broadcast_id": null,
+                                        "broadcast_status": null,
+                                        "is_live_streaming": false,
+                                        "is_live_trace_enabled": false,
+                                        "is_looping": true,
+                                        "is_video_broadcast": false,
+                                        "is_podcast_video": false,
+                                        "loop_count": 9,
+                                        "is_spherical": false,
+                                        "is_spherical_enabled": true,
+                                        "unsupported_browser_message": null,
+                                        "pmv_metadata": null,
+                                        "latency_sensitive_config": null,
+                                        "live_playback_instrumentation_configs": null,
+                                        "is_ncsr": false,
+                                        "permalink_url": "https://www.facebook.com/reel/1195289147628387/",
+                                        "captions_url": null,
+                                        "seo_web_crawler_lookaside_url": null,
+                                        "dash_prefetch_experimental": [
+                                          "1417507216490308v",
+                                          "1418122939762069a"
+                                        ],
+                                        "video_available_captions_locales": [],
+                                        "video_status_type": "OK",
+                                        "can_use_oz": true,
+                                        "min_quality_preference": null,
+                                        "spherical_video_fallback_urls": null,
+                                        "comet_video_player_nextgendash_availability": "AVAILABLE",
+                                        "videoDeliveryLegacyFields": {
+                                          "dash_manifest_xml_string": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"urn:mpeg:dash:schema:mpd:2011 DASH-MPD.xsd\" profiles=\"urn:mpeg:dash:profile:isoff-on-demand:2011\" minBufferTime=\"PT2S\" type=\"static\" mediaPresentationDuration=\"PT9.566667S\" FBTagsetUsed=\"gen2hwbasicvp9\" FBManifestIdentifier=\"FgAYDmdlbjJod2Jhc2ljdnA5GTaI/dfh482EBdzjhejjzYQFqpaUoc/xhAUiGBBhdWRpb19hYWNfbG5fdmJyIja2FBQAElgOTk9UX0NMQVNTSUZJRUQA\"><Period id=\"0\" duration=\"PT9.566667S\"><AdaptationSet id=\"0\" contentType=\"video\" frameRate=\"15360/512\" subsegmentAlignment=\"true\" par=\"9:16\"><Representation id=\"1417507216490308v\" bandwidth=\"235498\" codecs=\"vp09.00.21.08.01.01.01.01.00\" mimeType=\"video/mp4\" sar=\"1:1\" FBEncodingTag=\"dash_vp9-basic-gen2_360p\" FBPlaybackResolutionMos=\"0:100,360:76.4,480:69.9,720:69.9,1080:69.9\" FBPlaybackResolutionMosConfidenceLevel=\"high\" FBPlaybackResolutionCsvqm=\"0:100,360:90.8,480:84.7,720:84.7,1080:84.7\" width=\"360\" height=\"636\" FBQualityClass=\"sd\" FBQualityLabel=\"360p\"><BaseURL>https://video.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m366/AQN0K7MLil3bN41a0sjqfInbh-sYHzjrikqL1sgx1xhulZowp6piDaffDCwP7SJejOl0KDa6pBQMqkHa3xB0y160QnZJWQG7tFOrl7z7UR0qng.mp4?_nc_cat=111&amp;_nc_oc=AdpTCE3jya0ZofdXg1aMabNHB7EIpUCwmGC4aFh7xpQBEmRK9wzElsKvKNsZvTUrjKY&amp;_nc_sid=9ca052&amp;_nc_ht=video.ffor50-1.fna.fbcdn.net&amp;_nc_ohc=P9TAOIzQ4PMQ7kNvwEZp4uY&amp;efg=eyJ2ZW5jb2RlX3RhZyI6ImRhc2hfdnA5LWJhc2ljLWdlbjJfMzYwcCIsInZpZGVvX2lkIjoxMTk1Mjg5MTQ3NjI4Mzg3LCJvaWxfdXJsZ2VuX2FwcF9pZCI6MCwiY2xpZW50X25hbWUiOiJ1bmtub3duIiwieHB2X2Fzc2V0X2lkIjo2Mjg4ODk0ODIwMTg3NTYsImFzc2V0X2FnZV9kYXlzIjoxODMzLCJ2aV91c2VjYXNlX2lkIjoxMDEyMCwiZHVyYXRpb25fcyI6OSwiYml0cmF0ZSI6MjIzMDYzLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&amp;ccb=17-1&amp;_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&amp;_nc_ss=7030f&amp;_nc_map=urlgen_bucketless&amp;_nc_zt=28&amp;oh=00_AQXpTRtbH0nYtIeLrwUz4O_ShFtFPINMRu2IBr6C3GCPyA&amp;oe=6B116D25</BaseURL><SegmentBase indexRange=\"818-873\" timescale=\"15360\" FBFirstSegmentRange=\"874-148059\"><Initialization range=\"0-817\"/></SegmentBase></Representation><Representation id=\"1417507223156974v\" bandwidth=\"522392\" codecs=\"vp09.00.30.08.01.01.01.01.00\" mimeType=\"video/mp4\" sar=\"1:1\" FBEncodingTag=\"dash_vp9-basic-gen2_720p\" FBPlaybackResolutionMos=\"0:100,360:84.8,480:81.7,720:81.7,1080:81.7\" FBPlaybackResolutionMosConfidenceLevel=\"high\" FBPlaybackResolutionCsvqm=\"0:100,360:94.9,480:93.8,720:93.8,1080:93.8\" width=\"480\" height=\"848\" FBQualityClass=\"sd\" FBQualityLabel=\"480p\"><BaseURL>https://video.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m366/AQMCi9ppPHIGBo1DfdAkSK6dZmavLnFavrOE-lQrdq1BinzABDsAXlPt2iZMuqHc6XfWvZ9srkyyn30F2NrJKJsMt_uMXPAqE57iIEwE28Tchw.mp4?_nc_cat=104&amp;_nc_oc=AdqtFaCzE0cBGifVyD_A0gwTCVoXqOdnE-vEkXN3FOylUBD4DQsHE_z88jkut_P6JsA&amp;_nc_sid=9ca052&amp;_nc_ht=video.ffor50-1.fna.fbcdn.net&amp;_nc_ohc=FZafparQfmUQ7kNvwF5aOCt&amp;efg=eyJ2ZW5jb2RlX3RhZyI6ImRhc2hfdnA5LWJhc2ljLWdlbjJfNzIwcCIsInZpZGVvX2lkIjoxMTk1Mjg5MTQ3NjI4Mzg3LCJvaWxfdXJsZ2VuX2FwcF9pZCI6MCwiY2xpZW50X25hbWUiOiJ1bmtub3duIiwieHB2X2Fzc2V0X2lkIjo2Mjg4ODk0ODIwMTg3NTYsImFzc2V0X2FnZV9kYXlzIjoxODMzLCJ2aV91c2VjYXNlX2lkIjoxMDEyMCwiZHVyYXRpb25fcyI6OSwiYml0cmF0ZSI6NDk0MzgzLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&amp;ccb=17-1&amp;_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&amp;_nc_ss=7030f&amp;_nc_map=urlgen_bucketless&amp;_nc_zt=28&amp;oh=00_AQXT1Y_2A4fwc0_NggsfU_zuvn5xew_Jv1Fx65yQU2zUgQ&amp;oe=6B1153E4</BaseURL><SegmentBase indexRange=\"818-873\" timescale=\"15360\" FBFirstSegmentRange=\"874-327368\"><Initialization range=\"0-817\"/></SegmentBase></Representation></AdaptationSet><AdaptationSet id=\"1\" contentType=\"audio\" subsegmentStartsWithSAP=\"1\" subsegmentAlignment=\"true\"><Representation id=\"1418122939762069a\" bandwidth=\"63011\" codecs=\"mp4a.40.5\" mimeType=\"audio/mp4\" FBAvgBitrate=\"63011\" audioSamplingRate=\"48000\" FBEncodingTag=\"dash_ln_heaac_vbr3_audio\"><AudioChannelConfiguration schemeIdUri=\"urn:mpeg:dash:23003:3:audio_channel_configuration:2011\" value=\"2\"/><BaseURL>https://video.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m366/AQMh4fVakSLf5cRnG82LyORbWuVOx85UzIZrQix-kGHWGtIwMFWJU94_IsN1bwKgPqzcrvI1rYr1Rc8qgp2iit_zKqFtiuTCqJrtAbw.mp4?_nc_cat=111&amp;_nc_oc=AdpNF-l7VrdgiojyRz9zEkIVGdhaAVUMuitXI-OdcQPWJkY7tqhjjxsPdRfz1hlQXBE&amp;_nc_sid=9ca052&amp;_nc_ht=video.ffor50-1.fna.fbcdn.net&amp;_nc_ohc=o8ofGed7RfsQ7kNvwEptwZO&amp;efg=eyJ2ZW5jb2RlX3RhZyI6ImRhc2hfbG5faGVhYWNfdmJyM19hdWRpbyIsInZpZGVvX2lkIjoxMTk1Mjg5MTQ3NjI4Mzg3LCJvaWxfdXJsZ2VuX2FwcF9pZCI6MCwiY2xpZW50X25hbWUiOiJ1bmtub3duIiwieHB2X2Fzc2V0X2lkIjo2Mjg4ODk0ODIwMTg3NTYsImFzc2V0X2FnZV9kYXlzIjoxODMzLCJ2aV91c2VjYXNlX2lkIjoxMDEyMCwiZHVyYXRpb25fcyI6OSwiYml0cmF0ZSI6NjM3NzgsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&amp;ccb=17-1&amp;_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&amp;_nc_ss=7030f&amp;_nc_map=urlgen_bucketless&amp;_nc_zt=28&amp;oh=00_AQU7zo4OPdS_2JJlYdWUYLlatRIIHvEAP9FSTM_bgO9law&amp;oe=6B1148A0</BaseURL><SegmentBase indexRange=\"824-915\" timescale=\"48000\" FBFirstSegmentRange=\"916-17100\"><Initialization range=\"0-823\"/></SegmentBase></Representation></AdaptationSet></Period></MPD>\n",
+                                          "dash_manifest_url": "https://www.facebook.com/dash_mpd_debug.mpd?v=1195289147628387&dummy=.mpd",
+                                          "browser_native_sd_url": "https://video.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m412/AQPrsVB9OGzRxVaip0pCleN3j--nj9ApjjB1xwJzuRz0g0-S70Jj54Cz-W3Ad_GWPe8kTiygodpmZejPMEB2dJ4.mp4?_nc_cat=110&_nc_oc=AdrJHYuJjfgMbt2KCzZAZAlXGMnXjrVetjbOSWK1nOTUq7KZ32H9h2Y8H8evHCFWGgg&_nc_sid=8bf8fe&_nc_ht=video.ffor50-1.fna.fbcdn.net&_nc_ohc=rsG71EE2LbMQ7kNvwHokIhr&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuMzYyLnN2ZV9zZCIsInhwdl9hc3NldF9pZCI6NjI4ODg5NDgyMDE4NzU2LCJhc3NldF9hZ2VfZGF5cyI6MTgzMywidmlfdXNlY2FzZV9pZCI6MTAxMjAsImR1cmF0aW9uX3MiOjksInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&_nc_ss=7030f&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQXcjWpdjh6PtP29rRAxGLHuh0D2COADkBjNVHk0IIQHbw&oe=6B117B2C&bitrate=348030&tag=sve_sd",
+                                          "browser_native_hd_url": "https://video.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m266/AQOOI-4h2dvWali64BifRW87abXkHNM9OnXnTSY5oJYTameCFST2A4djHlibCWypEGxLs-WkOyCkKO_ICXfuoHu0R0kuoAQL_PU.mp4?strext=1&_nc_cat=100&_nc_oc=AdpRfZLLvebZEiL865zKVCtDu7yKRmp50_TcujcYASc5TVtZFxUXXKf3tfJPKIUMrcs&_nc_sid=8bf8fe&_nc_ht=video.ffor50-1.fna.fbcdn.net&_nc_ohc=9dOzVGZOimYQ7kNvwHWlika&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNDgwLmNvbXByZXNzZWRfc291cmNlIiwieHB2X2Fzc2V0X2lkIjo2Mjg4ODk0ODIwMTg3NTYsImFzc2V0X2FnZV9kYXlzIjoxODMzLCJ2aV91c2VjYXNlX2lkIjoxMDEyMCwiZHVyYXRpb25fcyI6OSwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&_nc_ss=7030f&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U8zbOye_A2hiSDPjuhcOnVLJm3-JvZ5f8bVamJOAJIPjgP6oDFSMCaEMwW2NlgWzaVTjxWC00FAHk6Q_bf5EmYnzhqmq1sMiGqbBUgcLjpMKJ4fiu_ubohAuMxE&oh=00_AQU24XiA-avVNt-IehnKIqLjvqBW-Z5PraOXKJA3w3yC-Q&oe=6B0D747E&bitrate=896047&tag=compressed_source",
+                                          "id": "1195289147628387"
+                                        },
+                                        "videoDeliveryResponseFragment": null,
+                                        "is_gaming_video": false,
+                                        "is_latency_menu_enabled": false,
+                                        "fbls_tier": null,
+                                        "is_latency_sensitive_broadcast": false,
+                                        "video_player_shaka_performance_logger_init": {
+                                          "__typename": "VideoPlayerShakaPerformanceLoggerInit",
+                                          "__module_operation_useVideoPlayerShakaPerformanceLoggerRelayImpl_video": {
+                                            "__dr": "useVideoPlayerShakaPerformanceLoggerRelayImpl_init$normalization.graphql"
+                                          },
+                                          "__module_component_useVideoPlayerShakaPerformanceLoggerRelayImpl_video": {
+                                            "__dr": "VideoPlayerShakaPerformanceLogger"
+                                          }
+                                        },
+                                        "video_player_shaka_performance_logger_should_sample": false,
+                                        "video_player_shaka_performance_logger_init2": {
+                                          "__typename": "VideoPlayerShakaPerformanceLoggerInit",
+                                          "__module_operation_useVideoPlayerShakaPerformanceLoggerBuilder_video": {
+                                            "__dr": "useVideoPlayerShakaPerformanceLoggerBuilder_init$normalization.graphql"
+                                          },
+                                          "__module_component_useVideoPlayerShakaPerformanceLoggerBuilder_video": {
+                                            "__dr": "VideoPlayerShakaPerformanceLoggerBuilder"
+                                          },
+                                          "per_session_sampling_rate": null
+                                        },
+                                        "autoplay_gating_result": "all_page_organic_allowed",
+                                        "viewer_autoplay_setting": "default_autoplay",
+                                        "can_autoplay": true,
+                                        "drm_info": "{\"fairplay_cert\":null,\"graph_api_video_license_uri\":null,\"video_license_uri_map\":{},\"widevine_cert\":\"CsECCAMSEBcFuRfMEgSGiwYzOi93KowYgrSCkgUijgIwggEKAoIBAQCZ7Vs7Mn2rXiTvw7YqlbWYUgrVvMs3UD4GRbgU2Ha430BRBEGtjOOtsRu4jE5yWl5KngeVKR1YWEAjp+GvDjipEnk5MAhhC28VjIeMfiG\\/+\\/7qd+EBnh5XgeikX0YmPRTmDoBYqGB63OBPrIRXsTeo1nzN6zNwXZg6IftO7L1KEMpHSQykfqpdQ4IY3brxyt4zkvE9b\\/tkQv0x4b9AsMYE0cS6TJUgpL+X7r1gkpr87vVbuvVk4tDnbNfFXHOggrmWEguDWe3OJHBwgmgNb2fG2CxKxfMTRJCnTuw3r0svAQxZ6ChD4lgvC2ufXbD8Xm7fZPvTCLRxG88SUAGcn1oJAgMBAAE6FGxpY2Vuc2Uud2lkZXZpbmUuY29tEoADrjRzFLWoNSl\\/JxOI+3u4y1J30kmCPN3R2jC5MzlRHrPMveoEuUS5J8EhNG79verJ1BORfm7BdqEEOEYKUDvBlSubpOTOD8S\\/wgqYCKqvS\\/zRnB3PzfV0zKwo0bQQQWz53ogEMBy9szTK\\/NDUCXhCOmQuVGE98K\\/PlspKkknYVeQrOnA+8XZ\\/apvTbWv4K+drvwy6T95Z0qvMdv62Qke4XEMfvKUiZrYZ\\/DaXlUP8qcu9u\\/r6DhpV51Wjx7zmVflkb1gquc9wqgi5efhn9joLK3\\/bNixbxOzVVdhbyqnFk8ODyFfUnaq3fkC3hR3f0kmYgI41sljnXXjqwMoW9wRzBMINk+3k6P8cbxfmJD4\\/Paj8FwmHDsRfuoI6Jj8M76H3CTsZCZKDJjM3BQQ6Kb2m+bQ0LMjfVDyxoRgvfF\\/\\/M\\/EEkPrKWyU2C3YBXpxaBquO4C8A0ujVmGEEqsxN1HX9lu6c5OMm8huDxwWFd7OHMs3avGpr7RP7DUnTikXrh6X0\"}",
+                                        "p2p_settings": null,
+                                        "audio_settings": null,
+                                        "captions_settings": null,
+                                        "broadcast_low_latency_config": null,
+                                        "audio_availability": "AVAILABLE",
+                                        "muted_segments": [],
+                                        "spherical_video_renderer": null,
+                                        "video_imf_data": null,
+                                        "playback_language_on_comet": null,
+                                        "is_clipping_enabled": false,
+                                        "live_rewind_enabled": false,
+                                        "owner": {
+                                          "__typename": "User",
+                                          "id": "100040874179269",
+                                          "__isVideoOwner": "User",
+                                          "has_professional_features_for_watch": true
+                                        },
+                                        "playable_duration_in_ms": 9579,
+                                        "is_huddle": false,
+                                        "url": "https://www.facebook.com/reel/1195289147628387/",
+                                        "if_viewer_can_use_latency_menu": null,
+                                        "if_viewer_can_use_latency_menu_toggle": null,
+                                        "if_viewer_can_see_community_moderation_tools": null,
+                                        "if_viewer_can_use_live_rewind": null,
+                                        "if_viewer_can_use_clipping": null,
+                                        "if_viewer_can_see_costreaming_tools": null,
+                                        "video_player_scrubber_preview_renderer": {
+                                          "__typename": "XFBVideoPlayerScrubberDefaultPreviewRenderer",
+                                          "video": {
+                                            "scrubber_preview_thumbnail_information": {
+                                              "sprite_uris": [
+                                                "https://scontent.ffor50-1.fna.fbcdn.net/v/t15.5256-10/903442230_2152371145645562_7790205715749264952_n.jpg?stp=dst-jpg_tt6&cstp=mx1000x1760&ctp=s1000x1760&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=06012f&_nc_ohc=ECkpAnpwQ84Q7kNvwFBkBRU&_nc_oc=AdoJnRKefv4uYMiGgsFnwKQM_QdLJLFx-PKiCRuFR0q0ydsJZewk3F-rouXaANxJmFo&_nc_zt=23&_nc_ht=scontent.ffor50-1.fna&_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&_nc_ss=7030f&oh=00_AQXU7bGUYiMDXoeqdlgAn1-iTyjuS1g0CPfhanW6cP7MSg&oe=6B117624"
+                                              ],
+                                              "thumbnail_width": 100,
+                                              "thumbnail_height": 176,
+                                              "has_preview_thumbnails": true,
+                                              "num_images_per_row": 10,
+                                              "max_number_of_images_per_sprite": 100,
+                                              "time_interval_between_image": 1
+                                            },
+                                            "id": "1195289147628387"
+                                          },
+                                          "__module_operation_VideoPlayerScrubberPreview_video": {
+                                            "__dr": "VideoPlayerScrubberDefaultPreview_video$normalization.graphql"
+                                          },
+                                          "__module_component_VideoPlayerScrubberPreview_video": {
+                                            "__dr": "VideoPlayerScrubberDefaultPreview.react"
+                                          }
+                                        },
+                                        "video_player_scrubber_base_content_renderer": null,
+                                        "recipient_group": null,
+                                        "breakingStatus": false,
+                                        "videoId": "1195289147628387",
+                                        "isPremiere": false,
+                                        "liveViewerCount": 0,
+                                        "rehearsalInfo": null,
+                                        "publish_time": 1637502604,
+                                        "comet_product_tag_feed_overlay_renderer": null,
+                                        "__isNode": "Video"
+                                      }
+                                    }
+                                  ],
+                                  "id": "UzpfSTEwMDA0MDg3NDE3OTI2OTpWSzoxMTk1Mjg5MTQ3NjI4Mzg3"
+                                },
+                                "id": "1195289147628387"
+                              },
+                              "video_home_www_matcha_entities": []
+                            },
+                            "extensions": {
+                              "all_video_dash_prefetch_representations": [
+                                {
+                                  "initial_representation_ids": [],
+                                  "representations": [
+                                    {
+                                      "representation_id": "1417507216490308v",
+                                      "mime_type": "video/mp4",
+                                      "codecs": "vp09.00.21.08.01.01.01.01.00",
+                                      "base_url": "https://video.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m366/AQN0K7MLil3bN41a0sjqfInbh-sYHzjrikqL1sgx1xhulZowp6piDaffDCwP7SJejOl0KDa6pBQMqkHa3xB0y160QnZJWQG7tFOrl7z7UR0qng.mp4?_nc_cat=111&_nc_oc=AdpTCE3jya0ZofdXg1aMabNHB7EIpUCwmGC4aFh7xpQBEmRK9wzElsKvKNsZvTUrjKY&_nc_sid=9ca052&_nc_ht=video.ffor50-1.fna.fbcdn.net&_nc_ohc=P9TAOIzQ4PMQ7kNvwEZp4uY&efg=eyJ2ZW5jb2RlX3RhZyI6ImRhc2hfdnA5LWJhc2ljLWdlbjJfMzYwcCIsInZpZGVvX2lkIjoxMTk1Mjg5MTQ3NjI4Mzg3LCJvaWxfdXJsZ2VuX2FwcF9pZCI6MCwiY2xpZW50X25hbWUiOiJ1bmtub3duIiwieHB2X2Fzc2V0X2lkIjo2Mjg4ODk0ODIwMTg3NTYsImFzc2V0X2FnZV9kYXlzIjoxODMzLCJ2aV91c2VjYXNlX2lkIjoxMDEyMCwiZHVyYXRpb25fcyI6OSwiYml0cmF0ZSI6MjIzMDYzLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&_nc_ss=7030f&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQXpTRtbH0nYtIeLrwUz4O_ShFtFPINMRu2IBr6C3GCPyA&oe=6B116D25",
+                                      "bandwidth": 235498,
+                                      "height": 636,
+                                      "width": 360,
+                                      "playback_resolution_mos": "0:100,360:76.4,480:69.9,720:69.9,1080:69.9",
+                                      "playback_resolution_csvqm": "0:100,360:90.8,480:84.7,720:84.7,1080:84.7",
+                                      "segments": [
+                                        {
+                                          "start": 0,
+                                          "end": 817
+                                        },
+                                        {
+                                          "start": 818,
+                                          "end": 873
+                                        },
+                                        {
+                                          "start": 874,
+                                          "end": 148059
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "representation_id": "1417507223156974v",
+                                      "mime_type": "video/mp4",
+                                      "codecs": "vp09.00.30.08.01.01.01.01.00",
+                                      "base_url": "https://video.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m366/AQMCi9ppPHIGBo1DfdAkSK6dZmavLnFavrOE-lQrdq1BinzABDsAXlPt2iZMuqHc6XfWvZ9srkyyn30F2NrJKJsMt_uMXPAqE57iIEwE28Tchw.mp4?_nc_cat=104&_nc_oc=AdqtFaCzE0cBGifVyD_A0gwTCVoXqOdnE-vEkXN3FOylUBD4DQsHE_z88jkut_P6JsA&_nc_sid=9ca052&_nc_ht=video.ffor50-1.fna.fbcdn.net&_nc_ohc=FZafparQfmUQ7kNvwF5aOCt&efg=eyJ2ZW5jb2RlX3RhZyI6ImRhc2hfdnA5LWJhc2ljLWdlbjJfNzIwcCIsInZpZGVvX2lkIjoxMTk1Mjg5MTQ3NjI4Mzg3LCJvaWxfdXJsZ2VuX2FwcF9pZCI6MCwiY2xpZW50X25hbWUiOiJ1bmtub3duIiwieHB2X2Fzc2V0X2lkIjo2Mjg4ODk0ODIwMTg3NTYsImFzc2V0X2FnZV9kYXlzIjoxODMzLCJ2aV91c2VjYXNlX2lkIjoxMDEyMCwiZHVyYXRpb25fcyI6OSwiYml0cmF0ZSI6NDk0MzgzLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&_nc_ss=7030f&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQXT1Y_2A4fwc0_NggsfU_zuvn5xew_Jv1Fx65yQU2zUgQ&oe=6B1153E4",
+                                      "bandwidth": 522392,
+                                      "height": 848,
+                                      "width": 480,
+                                      "playback_resolution_mos": "0:100,360:84.8,480:81.7,720:81.7,1080:81.7",
+                                      "playback_resolution_csvqm": "0:100,360:94.9,480:93.8,720:93.8,1080:93.8",
+                                      "segments": [
+                                        {
+                                          "start": 0,
+                                          "end": 817
+                                        },
+                                        {
+                                          "start": 818,
+                                          "end": 873
+                                        },
+                                        {
+                                          "start": 874,
+                                          "end": 327368
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "representation_id": "1418122939762069a",
+                                      "mime_type": "audio/mp4",
+                                      "codecs": "mp4a.40.5",
+                                      "base_url": "https://video.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m366/AQMh4fVakSLf5cRnG82LyORbWuVOx85UzIZrQix-kGHWGtIwMFWJU94_IsN1bwKgPqzcrvI1rYr1Rc8qgp2iit_zKqFtiuTCqJrtAbw.mp4?_nc_cat=111&_nc_oc=AdpNF-l7VrdgiojyRz9zEkIVGdhaAVUMuitXI-OdcQPWJkY7tqhjjxsPdRfz1hlQXBE&_nc_sid=9ca052&_nc_ht=video.ffor50-1.fna.fbcdn.net&_nc_ohc=o8ofGed7RfsQ7kNvwEptwZO&efg=eyJ2ZW5jb2RlX3RhZyI6ImRhc2hfbG5faGVhYWNfdmJyM19hdWRpbyIsInZpZGVvX2lkIjoxMTk1Mjg5MTQ3NjI4Mzg3LCJvaWxfdXJsZ2VuX2FwcF9pZCI6MCwiY2xpZW50X25hbWUiOiJ1bmtub3duIiwieHB2X2Fzc2V0X2lkIjo2Mjg4ODk0ODIwMTg3NTYsImFzc2V0X2FnZV9kYXlzIjoxODMzLCJ2aV91c2VjYXNlX2lkIjoxMDEyMCwiZHVyYXRpb25fcyI6OSwiYml0cmF0ZSI6NjM3NzgsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&_nc_ss=7030f&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQU7zo4OPdS_2JJlYdWUYLlatRIIHvEAP9FSTM_bgO9law&oe=6B1148A0",
+                                      "bandwidth": 63011,
+                                      "height": 0,
+                                      "width": 0,
+                                      "playback_resolution_mos": "",
+                                      "playback_resolution_csvqm": "",
+                                      "segments": [
+                                        {
+                                          "start": 0,
+                                          "end": 823
+                                        },
+                                        {
+                                          "start": 824,
+                                          "end": 915
+                                        },
+                                        {
+                                          "start": 916,
+                                          "end": 17100
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "video_id": "1195289147628387",
+                                  "nextgendash": true
+                                }
+                              ],
+                              "is_final": false
+                            }
+                          },
+                          "sequence_number": 0
+                        }
+                      }
+                    ]
+                  ],
+                  [
+                    "RequireDeferredReference",
+                    "unblock",
+                    [],
+                    [
+                      [
+                        "useVideoPlayerShakaPerformanceLoggerRelayImpl_init$normalization.graphql",
+                        "VideoPlayerShakaPerformanceLogger",
+                        "useVideoPlayerShakaPerformanceLoggerBuilder_init$normalization.graphql",
+                        "VideoPlayerShakaPerformanceLoggerBuilder",
+                        "VideoPlayerScrubberDefaultPreview_video$normalization.graphql",
+                        "VideoPlayerScrubberDefaultPreview.react"
+                      ],
+                      "sd"
+                    ]
+                  ],
+                  [
+                    "RequireDeferredReference",
+                    "unblock",
+                    [],
+                    [
+                      [
+                        "useVideoPlayerShakaPerformanceLoggerRelayImpl_init$normalization.graphql",
+                        "VideoPlayerShakaPerformanceLogger",
+                        "useVideoPlayerShakaPerformanceLoggerBuilder_init$normalization.graphql",
+                        "VideoPlayerShakaPerformanceLoggerBuilder",
+                        "VideoPlayerScrubberDefaultPreview_video$normalization.graphql",
+                        "VideoPlayerScrubberDefaultPreview.react"
+                      ],
+                      "css"
+                    ]
+                  ],
+                  [
+                    "CometResourceScheduler",
+                    "registerHighPriHashes",
+                    null,
+                    [
+                      [
+                        "vcyH51y",
+                        "JhMBV3h",
+                        "Y5UOUdT",
+                        "r4xZURA",
+                        "0ikzzaV",
+                        "tWsD7LM"
+                      ]
+                    ]
+                  ]
+                ],
+                "phd2_indexes": ":422,421,424,423,504,505,397"
+              }
+            },
+            {
+              "__bbox": null
+            },
+            {
+              "__bbox": null
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "require": [
+        [
+          "ScheduledServerJS",
+          "handle",
+          null,
+          [
+            {
+              "__bbox": {
+                "define": [
+                  [
+                    "cr:850872",
+                    [
+                      "CometTooltipCompatibilityComponent.react"
+                    ],
+                    {
+                      "__rc": [
+                        "CometTooltipCompatibilityComponent.react",
+                        null
+                      ]
+                    },
+                    -1
+                  ],
+                  [
+                    "cr:936168",
+                    [
+                      "UFI2CometRelayBridge"
+                    ],
+                    {
+                      "__rc": [
+                        "UFI2CometRelayBridge",
+                        null
+                      ]
+                    },
+                    -1
+                  ]
+                ],
+                "require": [
+                  [
+                    "UFI2ViewCountRenderer_data$normalization.graphql"
+                  ],
+                  [
+                    "UFI2ViewCountRenderer.react"
+                  ],
+                  [
+                    "emptyFunction",
+                    "thatReturns",
+                    [
+                      "RequireDeferredReference"
+                    ],
+                    [
+                      [
+                        {
+                          "__dr": "useVideoPlayerShakaPerformanceLoggerRelayImpl_init$normalization.graphql"
+                        },
+                        {
+                          "__dr": "VideoPlayerShakaPerformanceLogger"
+                        },
+                        {
+                          "__dr": "useVideoPlayerShakaPerformanceLoggerBuilder_init$normalization.graphql"
+                        },
+                        {
+                          "__dr": "VideoPlayerShakaPerformanceLoggerBuilder"
+                        },
+                        {
+                          "__dr": "VideoPlayerScrubberDefaultPreview_video$normalization.graphql"
+                        },
+                        {
+                          "__dr": "VideoPlayerScrubberDefaultPreview.react"
+                        },
+                        {
+                          "__dr": "CometTahoeVideoDefaultMessageRenderingStrategy_textWithEntities$normalization.graphql"
+                        },
+                        {
+                          "__dr": "CometTahoeVideoDefaultMessageRenderingStrategy.react"
+                        },
+                        {
+                          "__dr": "CometFeedStoryActorPhotoStrategy_actorPhoto$normalization.graphql"
+                        },
+                        {
+                          "__dr": "CometFeedStoryActorPhotoStrategy.react"
+                        },
+                        {
+                          "__dr": "CometTahoeUpNextEndCardWrapper_renderer$normalization.graphql"
+                        },
+                        {
+                          "__dr": "CometTahoeUpNextEndCardWrapper.react"
+                        },
+                        {
+                          "__dr": "ProfileGeminiWeakReferenceLink_user$normalization.graphql"
+                        },
+                        {
+                          "__dr": "ProfileGeminiWeakReferenceLink.react"
+                        },
+                        {
+                          "__dr": "CometFeedStoryTitleWithActorStrategy_contextTitle$normalization.graphql"
+                        },
+                        {
+                          "__dr": "CometFeedStoryTitleWithActorStrategy.react"
+                        },
+                        {
+                          "__dr": "CometFeedStoryMinimizedTimestampStrategy_timestamp$normalization.graphql"
+                        },
+                        {
+                          "__dr": "CometFeedStoryMinimizedTimestampStrategy.react"
+                        },
+                        {
+                          "__dr": "CometFeedStoryAudienceStrategy_audience$normalization.graphql"
+                        },
+                        {
+                          "__dr": "CometFeedStoryAudienceStrategy.react"
+                        },
+                        {
+                          "__dr": "UFI2ViewCountRenderer_data$normalization.graphql"
+                        },
+                        {
+                          "__dr": "UFI2ViewCountRenderer.react"
+                        }
+                      ]
+                    ]
+                  ],
+                  [
+                    "RelayPrefetchedStreamCache",
+                    "next",
+                    [],
+                    [
+                      "adp_CometVideoHomeNewPermalinkHeroUnitQueryRelayPreloader_6b0b9138aa7a21241456753",
+                      {
+                        "__bbox": {
+                          "complete": false,
+                          "result": {
+                            "label": "CometVideoHomeHeroUnit_story$defer$CometVideoHomeHeroUnitLeftBottomSection_video",
+                            "path": [
+                              "video",
+                              "story",
+                              "attachments",
+                              0,
+                              "media"
+                            ],
+                            "data": {
+                              "id": "1195289147628387",
+                              "title": {
+                                "delight_ranges": [],
+                                "image_ranges": [],
+                                "inline_style_ranges": [],
+                                "aggregated_ranges": [],
+                                "ranges": [],
+                                "color_ranges": [],
+                                "text": ""
+                              },
+                              "feedback": {
+                                "id": "ZmVlZGJhY2s6cGZiaWQwYnM5NVB5YXdaOWpzSERlVEdvMkhkOXpTWUpIczZRcm8xOGNmVGg3ZTJ2OUR1NEZRZzhqSGY1YW1aTWZYSzVSTmw=",
+                                "comment_rendering_instance": {
+                                  "comments": {
+                                    "total_count": 21
+                                  }
+                                },
+                                "cross_universe_feedback_info": {
+                                  "aggregated_comment_count": null
+                                },
+                                "i18n_reaction_count": "339",
+                                "important_reactors": {
+                                  "nodes": []
+                                },
+                                "reaction_count": {
+                                  "count": 339,
+                                  "is_empty": false
+                                },
+                                "reaction_display_config": {
+                                  "reaction_display_strategy": "NONE"
+                                },
+                                "viewer_actor": null,
+                                "viewer_feedback_reaction_info": null,
+                                "top_reactions": {
+                                  "edges": [
+                                    {
+                                      "visible_in_bling_bar": true,
+                                      "node": {
+                                        "id": "1635855486666999",
+                                        "localized_name": "Like"
+                                      },
+                                      "i18n_reaction_count": "339",
+                                      "reaction_count": 339
+                                    }
+                                  ]
+                                },
+                                "total_comment_count": 21,
+                                "video_view_count_renderer": {
+                                  "__typename": "UFI2ViewCountRenderer",
+                                  "feedback": {
+                                    "associated_video": {
+                                      "is_live_streaming": false,
+                                      "is_profile_video": false,
+                                      "id": "1195289147628387"
+                                    },
+                                    "video_view_count": 434,
+                                    "video_view_count_reduced": "434",
+                                    "total_video_posts": 1,
+                                    "video_post_view_count": 434,
+                                    "should_show_play_count": false,
+                                    "play_count_reduced": "9.9K",
+                                    "play_count": 9922,
+                                    "is_play_count_supported": true,
+                                    "id": "ZmVlZGJhY2s6cGZiaWQwYnM5NVB5YXdaOWpzSERlVEdvMkhkOXpTWUpIczZRcm8xOGNmVGg3ZTJ2OUR1NEZRZzhqSGY1YW1aTWZYSzVSTmw="
+                                  },
+                                  "__module_operation_CometVideoHomeFeedUnitUFISummary_feedback__video_view_count": {
+                                    "__dr": "UFI2ViewCountRenderer_data$normalization.graphql"
+                                  },
+                                  "__module_component_CometVideoHomeFeedUnitUFISummary_feedback__video_view_count": {
+                                    "__dr": "UFI2ViewCountRenderer.react"
+                                  }
+                                }
+                              },
+                              "creation_story": {
+                                "debug_info": null,
+                                "shareable": null,
+                                "message": {
+                                  "text": "When your trying to help your partner out with an arrest and #FAAFO games begin. Let the “Slapathon” commence!! 👊👋",
+                                  "delight_ranges": [],
+                                  "image_ranges": [],
+                                  "inline_style_ranges": [],
+                                  "aggregated_ranges": [],
+                                  "ranges": [
+                                    {
+                                      "entity": {
+                                        "__typename": "Hashtag",
+                                        "__isEntity": "Hashtag",
+                                        "url": "https://www.facebook.com/hashtag/faafo?__eep__=6",
+                                        "mobileUrl": "https://m.facebook.com/hashtag/faafo",
+                                        "__isNode": "Hashtag",
+                                        "id": "160625344100081"
+                                      },
+                                      "entity_is_weak_reference": false,
+                                      "length": 6,
+                                      "offset": 61
+                                    }
+                                  ],
+                                  "color_ranges": []
+                                },
+                                "id": "UzpfSTEwMDA0MDg3NDE3OTI2OTpWSzoxMTk1Mjg5MTQ3NjI4Mzg3"
+                              },
+                              "live_status": "NEVER_LIVE",
+                              "owner": {
+                                "__typename": "User",
+                                "__isVideoOwner": "User",
+                                "owner_as_page": {
+                                  "name": "Beast Camp Training",
+                                  "id": "1738535909799870"
+                                },
+                                "id": "100040874179269"
+                              }
+                            },
+                            "extensions": {
+                              "prefetch_uris_v2": [
+                                {
+                                  "uri": "https://scontent.ffor50-1.fna.fbcdn.net/v/t39.30808-1/801070633_1929748985064222_6950196662657948399_n.jpg?stp=cp0_dst-jpg_tt6&cstp=mx1131x1131&ctp=s40x40&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=2d3e12&_nc_ohc=IcX2-TgREP4Q7kNvwHnS2vk&_nc_oc=AdpqDETtcaGejGw3j1CQlzSf7v1OUVBQvj2aODl80u1Cbd4uUxyCobgCKK9OR24Id-Q&_nc_zt=24&_nc_ht=scontent.ffor50-1.fna&_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&_nc_ss=7030f&oh=00_AQX4mfzFKwd4sRCcJx7GhDfnRYrQfx9bULwezPHmi2cPFQ&oe=6B117124",
+                                  "label": null,
+                                  "width": null,
+                                  "height": null,
+                                  "surface": null
+                                }
+                              ],
+                              "all_video_dash_prefetch_representations": [
+                                {
+                                  "initial_representation_ids": [],
+                                  "representations": [
+                                    {
+                                      "representation_id": "1417507216490308v",
+                                      "mime_type": "video/mp4",
+                                      "codecs": "vp09.00.21.08.01.01.01.01.00",
+                                      "base_url": "https://video.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m366/AQN0K7MLil3bN41a0sjqfInbh-sYHzjrikqL1sgx1xhulZowp6piDaffDCwP7SJejOl0KDa6pBQMqkHa3xB0y160QnZJWQG7tFOrl7z7UR0qng.mp4?_nc_cat=111&_nc_oc=AdpTCE3jya0ZofdXg1aMabNHB7EIpUCwmGC4aFh7xpQBEmRK9wzElsKvKNsZvTUrjKY&_nc_sid=9ca052&_nc_ht=video.ffor50-1.fna.fbcdn.net&_nc_ohc=P9TAOIzQ4PMQ7kNvwEZp4uY&efg=eyJ2ZW5jb2RlX3RhZyI6ImRhc2hfdnA5LWJhc2ljLWdlbjJfMzYwcCIsInZpZGVvX2lkIjoxMTk1Mjg5MTQ3NjI4Mzg3LCJvaWxfdXJsZ2VuX2FwcF9pZCI6MCwiY2xpZW50X25hbWUiOiJ1bmtub3duIiwieHB2X2Fzc2V0X2lkIjo2Mjg4ODk0ODIwMTg3NTYsImFzc2V0X2FnZV9kYXlzIjoxODMzLCJ2aV91c2VjYXNlX2lkIjoxMDEyMCwiZHVyYXRpb25fcyI6OSwiYml0cmF0ZSI6MjIzMDYzLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&_nc_ss=7030f&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQXpTRtbH0nYtIeLrwUz4O_ShFtFPINMRu2IBr6C3GCPyA&oe=6B116D25",
+                                      "bandwidth": 235498,
+                                      "height": 636,
+                                      "width": 360,
+                                      "playback_resolution_mos": "0:100,360:76.4,480:69.9,720:69.9,1080:69.9",
+                                      "playback_resolution_csvqm": "0:100,360:90.8,480:84.7,720:84.7,1080:84.7",
+                                      "segments": [
+                                        {
+                                          "start": 0,
+                                          "end": 817
+                                        },
+                                        {
+                                          "start": 818,
+                                          "end": 873
+                                        },
+                                        {
+                                          "start": 874,
+                                          "end": 148059
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "representation_id": "1417507223156974v",
+                                      "mime_type": "video/mp4",
+                                      "codecs": "vp09.00.30.08.01.01.01.01.00",
+                                      "base_url": "https://video.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m366/AQMCi9ppPHIGBo1DfdAkSK6dZmavLnFavrOE-lQrdq1BinzABDsAXlPt2iZMuqHc6XfWvZ9srkyyn30F2NrJKJsMt_uMXPAqE57iIEwE28Tchw.mp4?_nc_cat=104&_nc_oc=AdqtFaCzE0cBGifVyD_A0gwTCVoXqOdnE-vEkXN3FOylUBD4DQsHE_z88jkut_P6JsA&_nc_sid=9ca052&_nc_ht=video.ffor50-1.fna.fbcdn.net&_nc_ohc=FZafparQfmUQ7kNvwF5aOCt&efg=eyJ2ZW5jb2RlX3RhZyI6ImRhc2hfdnA5LWJhc2ljLWdlbjJfNzIwcCIsInZpZGVvX2lkIjoxMTk1Mjg5MTQ3NjI4Mzg3LCJvaWxfdXJsZ2VuX2FwcF9pZCI6MCwiY2xpZW50X25hbWUiOiJ1bmtub3duIiwieHB2X2Fzc2V0X2lkIjo2Mjg4ODk0ODIwMTg3NTYsImFzc2V0X2FnZV9kYXlzIjoxODMzLCJ2aV91c2VjYXNlX2lkIjoxMDEyMCwiZHVyYXRpb25fcyI6OSwiYml0cmF0ZSI6NDk0MzgzLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&_nc_ss=7030f&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQXT1Y_2A4fwc0_NggsfU_zuvn5xew_Jv1Fx65yQU2zUgQ&oe=6B1153E4",
+                                      "bandwidth": 522392,
+                                      "height": 848,
+                                      "width": 480,
+                                      "playback_resolution_mos": "0:100,360:84.8,480:81.7,720:81.7,1080:81.7",
+                                      "playback_resolution_csvqm": "0:100,360:94.9,480:93.8,720:93.8,1080:93.8",
+                                      "segments": [
+                                        {
+                                          "start": 0,
+                                          "end": 817
+                                        },
+                                        {
+                                          "start": 818,
+                                          "end": 873
+                                        },
+                                        {
+                                          "start": 874,
+                                          "end": 327368
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "representation_id": "1418122939762069a",
+                                      "mime_type": "audio/mp4",
+                                      "codecs": "mp4a.40.5",
+                                      "base_url": "https://video.ffor50-1.fna.fbcdn.net/o1/v/t2/f2/m366/AQMh4fVakSLf5cRnG82LyORbWuVOx85UzIZrQix-kGHWGtIwMFWJU94_IsN1bwKgPqzcrvI1rYr1Rc8qgp2iit_zKqFtiuTCqJrtAbw.mp4?_nc_cat=111&_nc_oc=AdpNF-l7VrdgiojyRz9zEkIVGdhaAVUMuitXI-OdcQPWJkY7tqhjjxsPdRfz1hlQXBE&_nc_sid=9ca052&_nc_ht=video.ffor50-1.fna.fbcdn.net&_nc_ohc=o8ofGed7RfsQ7kNvwEptwZO&efg=eyJ2ZW5jb2RlX3RhZyI6ImRhc2hfbG5faGVhYWNfdmJyM19hdWRpbyIsInZpZGVvX2lkIjoxMTk1Mjg5MTQ3NjI4Mzg3LCJvaWxfdXJsZ2VuX2FwcF9pZCI6MCwiY2xpZW50X25hbWUiOiJ1bmtub3duIiwieHB2X2Fzc2V0X2lkIjo2Mjg4ODk0ODIwMTg3NTYsImFzc2V0X2FnZV9kYXlzIjoxODMzLCJ2aV91c2VjYXNlX2lkIjoxMDEyMCwiZHVyYXRpb25fcyI6OSwiYml0cmF0ZSI6NjM3NzgsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=kAB2GSn6uBoO2_lhhlUE-A&_nc_ss=7030f&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQU7zo4OPdS_2JJlYdWUYLlatRIIHvEAP9FSTM_bgO9law&oe=6B1148A0",
+                                      "bandwidth": 63011,
+                                      "height": 0,
+                                      "width": 0,
+                                      "playback_resolution_mos": "",
+                                      "playback_resolution_csvqm": "",
+                                      "segments": [
+                                        {
+                                          "start": 0,
+                                          "end": 823
+                                        },
+                                        {
+                                          "start": 824,
+                                          "end": 915
+                                        },
+                                        {
+                                          "start": 916,
+                                          "end": 17100
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "video_id": "1195289147628387",
+                                  "nextgendash": true
+                                }
+                              ],
+                              "is_final": false
+                            }
+                          },
+                          "sequence_number": 4
+                        }
+                      }
+                    ]
+                  ],
+                  [
+                    "RequireDeferredReference",
+                    "unblock",
+                    [],
+                    [
+                      [
+                        "useVideoPlayerShakaPerformanceLoggerRelayImpl_init$normalization.graphql",
+                        "VideoPlayerShakaPerformanceLogger",
+                        "useVideoPlayerShakaPerformanceLoggerBuilder_init$normalization.graphql",
+                        "VideoPlayerShakaPerformanceLoggerBuilder",
+                        "VideoPlayerScrubberDefaultPreview_video$normalization.graphql",
+                        "VideoPlayerScrubberDefaultPreview.react",
+                        "CometTahoeVideoDefaultMessageRenderingStrategy_textWithEntities$normalization.graphql",
+                        "CometTahoeVideoDefaultMessageRenderingStrategy.react",
+                        "CometFeedStoryActorPhotoStrategy_actorPhoto$normalization.graphql",
+                        "CometFeedStoryActorPhotoStrategy.react",
+                        "CometTahoeUpNextEndCardWrapper_renderer$normalization.graphql",
+                        "CometTahoeUpNextEndCardWrapper.react",
+                        "ProfileGeminiWeakReferenceLink_user$normalization.graphql",
+                        "ProfileGeminiWeakReferenceLink.react",
+                        "CometFeedStoryTitleWithActorStrategy_contextTitle$normalization.graphql",
+                        "CometFeedStoryTitleWithActorStrategy.react",
+                        "CometFeedStoryMinimizedTimestampStrategy_timestamp$normalization.graphql",
+                        "CometFeedStoryMinimizedTimestampStrategy.react",
+                        "CometFeedStoryAudienceStrategy_audience$normalization.graphql",
+                        "CometFeedStoryAudienceStrategy.react",
+                        "UFI2ViewCountRenderer_data$normalization.graphql",
+                        "UFI2ViewCountRenderer.react",
+                        "CometTooltipDeferredImpl.react"
+                      ],
+                      "sd"
+                    ]
+                  ],
+                  [
+                    "RequireDeferredReference",
+                    "unblock",
+                    [],
+                    [
+                      [
+                        "useVideoPlayerShakaPerformanceLoggerRelayImpl_init$normalization.graphql",
+                        "VideoPlayerShakaPerformanceLogger",
+                        "useVideoPlayerShakaPerformanceLoggerBuilder_init$normalization.graphql",
+                        "VideoPlayerShakaPerformanceLoggerBuilder",
+                        "VideoPlayerScrubberDefaultPreview_video$normalization.graphql",
+                        "VideoPlayerScrubberDefaultPreview.react",
+                        "CometTahoeVideoDefaultMessageRenderingStrategy_textWithEntities$normalization.graphql",
+                        "CometTahoeVideoDefaultMessageRenderingStrategy.react",
+                        "CometFeedStoryActorPhotoStrategy_actorPhoto$normalization.graphql",
+                        "CometFeedStoryActorPhotoStrategy.react",
+                        "CometTahoeUpNextEndCardWrapper_renderer$normalization.graphql",
+                        "CometTahoeUpNextEndCardWrapper.react",
+                        "ProfileGeminiWeakReferenceLink_user$normalization.graphql",
+                        "ProfileGeminiWeakReferenceLink.react",
+                        "CometFeedStoryTitleWithActorStrategy_contextTitle$normalization.graphql",
+                        "CometFeedStoryTitleWithActorStrategy.react",
+                        "CometFeedStoryMinimizedTimestampStrategy_timestamp$normalization.graphql",
+                        "CometFeedStoryMinimizedTimestampStrategy.react",
+                        "CometFeedStoryAudienceStrategy_audience$normalization.graphql",
+                        "CometFeedStoryAudienceStrategy.react",
+                        "UFI2ViewCountRenderer_data$normalization.graphql",
+                        "UFI2ViewCountRenderer.react",
+                        "CometTooltipDeferredImpl.react"
+                      ],
+                      "css"
+                    ]
+                  ],
+                  [
+                    "CometResourceScheduler",
+                    "registerHighPriHashes",
+                    null,
+                    [
+                      [
+                        "vcyH51y",
+                        "tWsD7LM",
+                        "JhMBV3h",
+                        "Y5UOUdT",
+                        "r4xZURA",
+                        "0ikzzaV",
+                        "1ejIazk",
+                        "1IQKd0W",
+                        "/XrlyIT",
+                        "aeKUHpC",
+                        "4zMm330",
+                        "MoRM5G+",
+                        "WB9EOvW",
+                        "YTUAJvb",
+                        "KW2evoL"
+                      ]
+                    ]
+                  ]
+                ],
+                "phd2_indexes": ":645,646,658,657"
+              }
+            },
+            {
+              "__bbox": null
+            },
+            {
+              "__bbox": null
+            }
+          ]
+        ]
+      ]
+    }
+  ]
+}

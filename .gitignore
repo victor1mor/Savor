@@ -1,0 +1,16 @@
+# Target directory (Rust builds)
+/target/
+
+# System / IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.tmp
+
+# Logs & temp files
+*.log
+scratch/
+/dist/
+savor-diagnostics.zip

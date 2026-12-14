@@ -1,0 +1,95 @@
+{
+  "__typename": "Tweet",
+  "id_str": "1395079556562706435",
+  "text": "Here it is! Finished my gothic western cartoon. Pretty proud of it. It's got some goofs and lots of splashy over the top violence, something for everyone, hope you like it\nhttps://t.co/fOsG5glUnw",
+  "created_at": "2021-05-19T18:11:00.000Z",
+  "favorite_count": 818,
+  "lang": "en",
+  "possibly_sensitive": false,
+  "user": {
+    "id_str": "21539378",
+    "name": "Mr. Chau",
+    "screen_name": "Srirachachau"
+  },
+  "quoted_tweet": {
+    "id_str": "1284162907446501377",
+    "text": "Some test animation https://t.co/0BuUZCYhW7",
+    "user": {
+      "id_str": "21539378",
+      "name": "Mr. Chau",
+      "screen_name": "Srirachachau"
+    },
+    "mediaDetails": [
+      {
+        "additional_media_info": {},
+        "display_url": "pic.x.com/0BuUZCYhW7",
+        "expanded_url": "https://x.com/Srirachachau/status/1284162907446501377/video/1",
+        "ext_media_availability": {
+          "status": "Available"
+        },
+        "indices": [
+          20,
+          43
+        ],
+        "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/1284162716018413568/pu/img/nagw4MlRc2qltHaS.jpg",
+        "original_info": {
+          "focus_rects": [],
+          "height": 720,
+          "width": 1280
+        },
+        "sizes": {
+          "large": {
+            "h": 720,
+            "resize": "fit",
+            "w": 1280
+          },
+          "medium": {
+            "h": 675,
+            "resize": "fit",
+            "w": 1200
+          },
+          "small": {
+            "h": 383,
+            "resize": "fit",
+            "w": 680
+          },
+          "thumb": {
+            "h": 150,
+            "resize": "crop",
+            "w": 150
+          }
+        },
+        "type": "video",
+        "url": "https://t.co/0BuUZCYhW7",
+        "video_info": {
+          "aspect_ratio": [
+            16,
+            9
+          ],
+          "duration_millis": 35219,
+          "variants": [
+            {
+              "content_type": "application/x-mpegURL",
+              "url": "https://video.twimg.com/ext_tw_video/1284162716018413568/pu/pl/DHuul9Q2q7Djkfkv.m3u8?tag=10"
+            },
+            {
+              "bitrate": 256000,
+              "content_type": "video/mp4",
+              "url": "https://video.twimg.com/ext_tw_video/1284162716018413568/pu/vid/480x270/5LbQNgjc3djbczSN.mp4?tag=10"
+            },
+            {
+              "bitrate": 832000,
+              "content_type": "video/mp4",
+              "url": "https://video.twimg.com/ext_tw_video/1284162716018413568/pu/vid/640x360/vjVnhf70eQqUNcQH.mp4?tag=10"
+            },
+            {
+              "bitrate": 2176000,
+              "content_type": "video/mp4",
+              "url": "https://video.twimg.com/ext_tw_video/1284162716018413568/pu/vid/1280x720/TyjUeNRL2WbXdVZF.mp4?tag=10"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "__typename": "Tweet",
+  "id_str": "20",
+  "text": "just setting up my twttr",
+  "created_at": "2006-03-21T20:50:14.000Z",
+  "favorite_count": 324591,
+  "lang": "en",
+  "user": {
+    "id_str": "12",
+    "name": "jack",
+    "screen_name": "jack"
+  }
+}

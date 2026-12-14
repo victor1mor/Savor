@@ -1,0 +1,13 @@
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-TARGETDURATION:6
+#EXT-X-PLAYLIST-TYPE:VOD
+#EXT-X-MAP:URI="../../../../../remux/avf/69ef0885-c804-440d-802d-a1f503a20910/segment.mp4?pathsig=fixture&r=dXM%3D&sid=0&st=video"
+#EXTINF:6.041667,
+../../../../../remux/avf/69ef0885-c804-440d-802d-a1f503a20910/segment.m4s?pathsig=fixture&r=dXM%3D&sid=1&st=video
+#EXTINF:6.083333,
+../../../../../remux/avf/69ef0885-c804-440d-802d-a1f503a20910/segment.m4s?pathsig=fixture&r=dXM%3D&sid=2&st=video
+#EXTINF:6.041667,
+../../../../../remux/avf/69ef0885-c804-440d-802d-a1f503a20910/segment.m4s?pathsig=fixture&r=dXM%3D&sid=3&st=video
+#EXT-X-ENDLIST

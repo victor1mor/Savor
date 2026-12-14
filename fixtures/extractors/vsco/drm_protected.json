@@ -1,0 +1,5 @@
+{
+  "error": "drm_protected",
+  "drm": true,
+  "type": "widevine"
+}

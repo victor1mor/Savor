@@ -1,0 +1,36 @@
+[package]
+name = "savor-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Binário da interface de linha de comando (CLI) do Savor"
+
+[lints]
+workspace = true
+
+[dependencies]
+savor-core = { workspace = true }
+savor-extractor-sdk = { workspace = true }
+savor-extractors = { workspace = true }
+savor-domain = { workspace = true }
+savor-api-types = { workspace = true }
+savor-config = { workspace = true }
+savor-download = { workspace = true }
+savor-net = { workspace = true }
+tempfile = { workspace = true }
+tokio = { version = "1.43", features = ["full"] }
+clap = { workspace = true }
+clap_complete = { workspace = true }
+serde_json = { workspace = true }
+savor = { workspace = true }
+savor-auth = { workspace = true }
+sysinfo = "0.29"
+zip = { version = "9.7", default-features = false, features = ["deflate"] }
+clap_mangen = "0.2"
+
+[dev-dependencies]
+assert_cmd = "2.0"
+predicates = "3.1"
+blake3 = { workspace = true }

@@ -1,0 +1,30 @@
+[package]
+name = "savor-domain"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Entidades, value objects e eventos do domínio Savor"
+
+[lints]
+workspace = true
+
+[dependencies]
+savor-api-types = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+url = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tracing-subscriber = { workspace = true }
+tempfile = { workspace = true }
+
+
+
+
+
+

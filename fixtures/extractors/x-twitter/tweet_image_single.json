@@ -1,0 +1,30 @@
+{
+  "__typename": "Tweet",
+  "id_str": "1546621080298835970",
+  "text": "👀 Sneak a peek at the deepest &amp; sharpest infrared image of the early universe ever taken — all in a day’s work for the Webb telescope. (Literally, capturing it took less than a day!) This is Webb’s first image released as we begin to #UnfoldTheUniverse: https://t.co/tlougFWg8B https://t.co/Y7ebmQwT7j",
+  "created_at": "2022-07-11T22:22:55.000Z",
+  "favorite_count": 316525,
+  "lang": "en",
+  "possibly_sensitive": false,
+  "user": {
+    "id_str": "29472803",
+    "name": "NASA Webb Telescope",
+    "screen_name": "NASAWebb"
+  },
+  "mediaDetails": [
+    {
+      "type": "photo",
+      "media_url_https": "https://pbs.twimg.com/media/FXazrAmWAAEP0Xe.jpg",
+      "expanded_url": "https://x.com/NASAWebb/status/1546621080298835970/photo/1",
+      "display_url": "pic.x.com/Y7ebmQwT7j",
+      "url": "https://t.co/Y7ebmQwT7j",
+      "original_info": {
+        "width": 1386,
+        "height": 1415
+      },
+      "ext_media_availability": {
+        "status": "Available"
+      }
+    }
+  ]
+}

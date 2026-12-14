@@ -1,0 +1,749 @@
+{
+  "components": {
+    "schemas": {
+      "ApiErrorBody": {
+        "description": "Corpo padrão de erro de toda a API v1.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "CreateDownloadRequest": {
+        "description": "Corpo de criação de um download via `POST /v1/downloads`.",
+        "properties": {
+          "concurrency": {
+            "description": "Concorrência de downloads solicitada (opcional).",
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "format": {
+            "description": "Política de seleção de formato opcional (ex: `\"best\"`, `\"worst\"`).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output_dir": {
+            "description": "Diretório de saída opcional; quando ausente, usa o base da configuração.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "urls": {
+            "description": "Uma ou mais URLs a baixar. Pelo menos uma é obrigatória.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "urls"
+        ],
+        "type": "object"
+      },
+      "CreateDownloadResponse": {
+        "description": "Resposta do `POST /v1/downloads` (202 Accepted).",
+        "properties": {
+          "downloads": {
+            "description": "Lista de jobs/estados aceitos (um por URL).",
+            "items": {
+              "$ref": "#/components/schemas/DownloadView"
+            },
+            "type": "array"
+          },
+          "request_id": {
+            "description": "Identificador do request aceito.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "downloads"
+        ],
+        "type": "object"
+      },
+      "DownloadDetailView": {
+        "description": "Visão detalhada de um download (`GET /v1/downloads/{id}`).",
+        "properties": {
+          "created_at": {
+            "description": "Timestamps ISO-8601.",
+            "type": "string"
+          },
+          "error_message": {
+            "description": "Mensagem de erro/block, se houver.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "Identificador do job (estável após criação).",
+            "type": "string"
+          },
+          "plan_id": {
+            "description": "Identificador do plano associado ao job.",
+            "type": "string"
+          },
+          "priority": {
+            "description": "Prioridade na fila.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "request_id": {
+            "description": "Identificador do request pai.",
+            "type": "string"
+          },
+          "retry_count": {
+            "description": "Contagem de tentativas já realizadas.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "status": {
+            "description": "Estados de máquina de estados ex: `queued`, `downloading`, `completed`.",
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "url": {
+            "description": "Url primária do download.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "request_id",
+          "plan_id",
+          "url",
+          "status",
+          "priority",
+          "retry_count",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "DownloadErrorKind": {
+        "description": "Tipos de erro retornados pela API de downloads (stable codes).",
+        "enum": [
+          "InvalidBody",
+          "InvalidUrl",
+          "OutputPathDenied",
+          "NotFound",
+          "Conflict",
+          "TooLarge"
+        ],
+        "type": "string"
+      },
+      "DownloadListResponse": {
+        "description": "Lista de downloads paginada.",
+        "properties": {
+          "downloads": {
+            "items": {
+              "$ref": "#/components/schemas/DownloadView"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "offset": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "downloads",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      },
+      "DownloadView": {
+        "description": "Visão curta de um download criado (por URL).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "description": "Detalhe de erro único com código estável e mensagem redigida.",
+        "properties": {
+          "code": {
+            "description": "Código estável do erro (ex: `INVALID_BODY`).",
+            "type": "string"
+          },
+          "context": {
+            "description": "Contexto adicional opcional (ex.: nome do campo inválido).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "description": "Mensagem legível, sem segredos.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "EventEnvelope": {
+        "description": "Evento de domínio serializado de forma estável para o SSE.\n\nOs campos espelham `SavorEvent` do domínio, porém sem dependência de crate:\nidentifiers viram strings.",
+        "properties": {
+          "event_id": {
+            "description": "Identificador do evento (UUID v4 em texto).",
+            "type": "string"
+          },
+          "job_id": {
+            "description": "Job associado (opcional para eventos de request/plan).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payload": {
+            "description": "Payload do evento (JSON opaco, estável por versão de schema).",
+            "type": "object"
+          },
+          "schema_version": {
+            "description": "Versão do schema de serialização.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sequence_number": {
+            "description": "Sequência monotônica por job.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "timestamp": {
+            "description": "Timestamp ISO 8601.",
+            "type": "string"
+          },
+          "type": {
+            "description": "Tipo do payload (snake_case, ex: `job_state_changed`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "sequence_number",
+          "timestamp",
+          "schema_version",
+          "type",
+          "payload"
+        ],
+        "type": "object"
+      },
+      "EventStreamHello": {
+        "description": "Mensagem de saudação inicial de `/v1/events`.",
+        "properties": {
+          "api_version": {
+            "type": "string"
+          },
+          "last_seq": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "api_version",
+          "last_seq"
+        ],
+        "type": "object"
+      },
+      "ExtractorView": {
+        "description": "Visão de um extractor registrado (`GET /v1/extractors`).",
+        "properties": {
+          "description": {
+            "description": "Descrição opcional e créditos.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "Identificador do extrator (ex.: `direct_url`).",
+            "type": "string"
+          },
+          "name": {
+            "description": "Nome legível.",
+            "type": "string"
+          },
+          "platform": {
+            "description": "Plataforma atendida.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "platform"
+        ],
+        "type": "object"
+      },
+      "HealthResponse": {
+        "description": "Resposta de `GET /v1/health`.",
+        "properties": {
+          "api_version": {
+            "description": "Versão da API.",
+            "type": "string"
+          },
+          "database": {
+            "description": "Estado do banco: `ok` ou `error`.",
+            "type": "string"
+          },
+          "status": {
+            "description": "`ok`, `degraded` ou `down`.",
+            "type": "string"
+          },
+          "version": {
+            "description": "Versão do build.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "api_version",
+          "database"
+        ],
+        "type": "object"
+      },
+      "JobActionResponse": {
+        "description": "Resultado de uma ação de controle (pause/resume/cancel/retry).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "status": {
+            "description": "Estado resultante (se aplicável).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ok",
+          "status"
+        ],
+        "type": "object"
+      },
+      "LastEventCursor": {
+        "description": "Cursor global do log de eventos do daemon.\n\nO `Last-Event-ID` do SSE usa `last_seq`: cada evento publicado recebe um\nseq global monotônico persistido, permitindo replay sem perda na reconexão.",
+        "properties": {
+          "last_seq": {
+            "description": "Próximo evento a emitir (sequência global).",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "last_seq"
+        ],
+        "type": "object"
+      },
+      "VersionResponse": {
+        "description": "Resposta de `GET /v1/version`.",
+        "properties": {
+          "api_version": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revision": {
+            "description": "Revisão de controle de versão (vazia em builds de desenvolvimento).",
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "api_version",
+          "revision"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/downloads": {
+      "get": {
+        "operationId": "list_downloads",
+        "parameters": [
+          {
+            "description": "Max items to return",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pagination offset",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadListResponse"
+                }
+              }
+            },
+            "description": "List of downloads"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Missing or wrong bearer token (only when a token is configured)"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Server error"
+          }
+        },
+        "tags": []
+      },
+      "post": {
+        "operationId": "create_download",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDownloadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateDownloadResponse"
+                }
+              }
+            },
+            "description": "Download request accepted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Missing or wrong bearer token (only when a token is configured)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Rate limited"
+          }
+        },
+        "tags": []
+      }
+    },
+    "/v1/downloads/{id}": {
+      "get": {
+        "operationId": "get_download",
+        "parameters": [
+          {
+            "description": "Download ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadDetailView"
+                }
+              }
+            },
+            "description": "Download details"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Missing or wrong bearer token (only when a token is configured)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "tags": []
+      }
+    },
+    "/v1/downloads/{id}/{action}": {
+      "post": {
+        "operationId": "job_action",
+        "parameters": [
+          {
+            "description": "Download ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Action to perform: pause, resume, cancel, retry",
+            "in": "path",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobActionResponse"
+                }
+              }
+            },
+            "description": "Action result"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Missing or wrong bearer token (only when a token is configured)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Not found or invalid action"
+          }
+        },
+        "tags": []
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "operationId": "events_sse",
+        "responses": {
+          "200": {
+            "description": "Server Sent Events stream of EventEnvelope"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Missing or wrong bearer token (only when a token is configured)"
+          }
+        },
+        "summary": "SSE: primeiro o replay (Last-Event-ID), depois o fluxo ao vivo.",
+        "tags": []
+      }
+    },
+    "/v1/extractors": {
+      "get": {
+        "operationId": "extractors",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExtractorView"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "List of registered extractors"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Missing or wrong bearer token (only when a token is configured)"
+          }
+        },
+        "tags": []
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Daemon health status"
+          }
+        },
+        "tags": []
+      }
+    },
+    "/v1/version": {
+      "get": {
+        "operationId": "version",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionResponse"
+                }
+              }
+            },
+            "description": "Daemon version information"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Missing or wrong bearer token (only when a token is configured)"
+          }
+        },
+        "tags": []
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Savor Daemon API v1",
+      "name": "savor"
+    }
+  ]
+}
