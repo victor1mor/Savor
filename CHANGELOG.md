@@ -1,5 +1,9 @@
 # Histórico de mudanças do Savor
 
+## [0.3.0]
+
+- O Savor agora baixa fotos e vídeos originais de links públicos individuais do OneDrive pessoal. Se o visualizador recusar o acesso direto, o Savor usa o botão oficial em um navegador isolado, sem login. Veja [como preparar o navegador](docs/extractors/onedrive-publico.md).
+
 ## [0.2.0]
 
 - O Savor agora baixa fotos e vídeos de publicações públicas individuais do VSCO na maior qualidade oferecida pela página.

@@ -72,6 +72,9 @@ impl MediaFormat {
     /// Retorna uma cópia do formato com cabeçalhos sensíveis (`Cookie`, `Authorization`, etc.) redigidos.
     pub fn redacted(&self) -> Self {
         let mut cloned = self.clone();
+        if cloned.url.as_ref().and_then(|u| u.as_url().host_str()) == Some("1drv.ms") {
+            cloned.url = None;
+        }
         if let Some(ref mut headers) = cloned.http_headers {
             for (k, v) in headers.iter_mut() {
                 let lower = k.to_ascii_lowercase();

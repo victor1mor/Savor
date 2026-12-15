@@ -19,6 +19,7 @@ pub async fn execute(url_str: String, json: bool) {
         }
     };
 
+    let display_url = savor_domain::redaction::redact_url(resource.canonical_url.as_str());
     let incomplete = resource
         .extra_metadata
         .get(savor_extractors::youtube::PLAYLIST_INCOMPLETE_KEY)
@@ -30,7 +31,7 @@ pub async fn execute(url_str: String, json: bool) {
     if json {
         let j = serde_json::json!({
             "title": resource.title,
-            "url": resource.canonical_url.to_string(),
+            "url": display_url,
             "formats_count": resource.formats.len(),
             "children_count": resource.children.len(),
             "playlist_incomplete": incomplete,
@@ -41,7 +42,7 @@ pub async fn execute(url_str: String, json: bool) {
     } else {
         println!("Inspeção da URL");
         println!("  Título: {}", resource.title);
-        println!("  URL Original: {}", resource.canonical_url);
+        println!("  URL Original: {display_url}");
         println!("  Extrator: {}", resource.identity.extractor_id);
         println!("  Formatos Encontrados: {}", resource.formats.len());
         if !resource.children.is_empty() {

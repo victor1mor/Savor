@@ -145,7 +145,7 @@ pub async fn execute(action: ExtractorAction, json: bool) {
                 Ok((extractor_id, formats_found)) => {
                     let payload = serde_json::json!({
                         "extractor": extractor_id,
-                        "url": url,
+                        "url": savor_domain::redaction::redact_url(&url),
                         "state": published_state(&extractor_id),
                         "formats_found": formats_found
                     });
@@ -153,7 +153,7 @@ pub async fn execute(action: ExtractorAction, json: bool) {
                 }
                 Err(err) => {
                     exit_codes::exit_with_error(
-                        exit_codes::NETWORK_FAILURE,
+                        exit_codes::exit_code_for_error(&err),
                         &format!("Teste do extrator falhou: {err}"),
                     );
                 }
@@ -180,13 +180,15 @@ fn published_state(id: &str) -> String {
 async fn check_url(
     config: &savor_config::Config,
     raw_url: &str,
-) -> Result<(String, usize), String> {
-    let url = CanonicalUrl::parse(raw_url).map_err(|e| e.to_string())?;
-    let resource = savor_core::resolve_resource(&url, config)
-        .await
-        .map_err(|e| e.to_string())?;
+) -> savor_domain::errors::SavorResult<(String, usize)> {
+    let url = CanonicalUrl::parse(raw_url)
+        .map_err(|_| savor_domain::errors::SavorError::input("INVALID_URL", "URL inválida"))?;
+    let resource = savor_core::resolve_resource(&url, config).await?;
     if resource.formats.is_empty() && resource.children.is_empty() {
-        return Err("Extrator retornou zero formatos e zero filhos".to_string());
+        return Err(savor_domain::errors::ExtractError::ExtractionFailed(
+            "Extrator retornou zero formatos e zero filhos".into(),
+        )
+        .into());
     }
     Ok((
         resource.identity.extractor_id.to_string(),

@@ -1161,6 +1161,27 @@ fn test_cli_exit_code_4_cookies_file_dropbox() {
 }
 
 #[test]
+fn onedrive_cli_rejects_unsupported_routes_before_generic_extractors() {
+    Command::cargo_bin("savor-cli")
+        .unwrap()
+        .args(["extractor", "show", "onedrive_publico"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("\"state\":\"stable\""));
+    for command in [&["inspect"][..], &["formats"], &["extractor", "test"]] {
+        for path in ["w/c/amostra", "f/c/amostra.mp4", "f/c/amostra.m3u8"] {
+            Command::cargo_bin("savor-cli")
+                .unwrap()
+                .args(command)
+                .arg(format!("https://1drv.ms/{path}"))
+                .assert()
+                .code(2)
+                .stderr(predicate::str::contains("amostra").not());
+        }
+    }
+}
+
+#[test]
 fn vsco_cli_publishes_the_extractor_and_rejects_non_post_routes() {
     Command::cargo_bin("savor-cli")
         .unwrap()

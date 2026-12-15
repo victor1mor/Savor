@@ -1,124 +1,135 @@
-# Extractor Spec: OneDrive (Compartilhamento Público)
+# OneDrive pessoal — compartilhamento público
 
-Documento de especificação técnica formal do extrator nativo do OneDrive para compartilhamentos públicos no Savor, em conformidade com o template soberano `31_TEMPLATE_DE_EXTRACTOR.md` e o roadmap `30_ROADMAP_100_SITES.md`.
+O extrator `onedrive_publico` busca o arquivo original de um compartilhamento
+público individual com download permitido. Consulte os [resultados dos testes
+ao vivo](../provas/onedrive_publico.md) para saber quais formatos foram verificados.
 
----
+## URLs Suportadas
 
-## 1. Identidade
+O link HTTPS deve ter o domínio exato
+`1drv.ms`, a rota `/i/c/`, `/v/c/` ou `/u/c/` e os dois identificadores
+de um compartilhamento pessoal. Use o link curto sem fragmento.
+Documentos, pastas, links empresariais e endereços do visualizador ficam de fora.
 
-- **ID do Extrator**: `onedrive_publico`
-- **Plataforma**: `OneDrive-publico`
-- **Domínios Oficiais Suportados**:
-  - `onedrive.live.com`
-  - `1drv.ms`
-  - `sharepoint.com`
-- **Responsável**: Equipe Core Savor
-- **Versão do Contrato**: `v1`
-- **Estado de Maturidade**: `stable` (especificado, implementado, integrado e validado nas sessões S0466, S0467 e S0468)
+| Conteúdo | Tipo | Formato |
+| --- | --- | --- |
+| Imagem | `MediaKind::Image` | JPEG ou PNG |
+| Vídeo | `MediaKind::Video` | MP4 |
 
----
+## Instalação opcional para o OneDrive
 
-## 2. URLs Suportadas e Normalização
+Se o visualizador recusar o pedido direto, o Savor precisa de **Python 3.11
+ou superior**, **Playwright para Python** e **Edge, Chrome ou Chromium**.
+Esses componentes ficam fora do pacote do Savor.
+Os outros sites não precisam deles.
+O navegador fica desativado quando há proxy ou filtros de rede personalizados
+na configuração do Savor, pois ele não aplica essas regras.
 
-| Tipo de Recurso | Padrão / Expressão Regular | Exemplo Sanitizado | Resultado Esperado |
-|---|---|---|---|
-| Arquivo de Mídia / Download | `^https?://(?:onedrive\.live\.com|1drv\.ms)/(?:embed|view|redir|download)\?(?:.*&)?(?:cid|resid|id)=([a-zA-Z0-9!_-]+)(?:&.*)?$` | `https://onedrive.live.com/?cid=1234567890ABCDEF&id=1234567890ABCDEF!123` | `MediaKind::Video` / `MediaKind::Image` / `MediaKind::Audio` / `MediaKind::Direct` (Download direto de arquivo compartilhado) |
-| Link Curto 1drv.ms | `^https?://1drv\.ms/(?:[a-z]/)?([a-zA-Z0-9!_-]+)(?:\?.*)?$` | `https://1drv.ms/v/s!Abcdef123456` | `MediaKind::Video` / `MediaKind::Direct` (Resolvido para URL canônica correspondente) |
-| Pasta Pública Compartilhada | `^https?://onedrive\.live\.com/\?id=([a-zA-Z0-9!_-]+)&cid=([a-zA-Z0-9]+)(?:&.*)?$` | `https://onedrive.live.com/?id=FOLDER_ID&cid=CID_ID` | `MediaKind::Playlist` (Pasta pública desdobrada em jobs) |
+Deixe o Python no `PATH`. Se usar um ambiente virtual, ative-o antes de
+instalar o Playwright e mantenha-o ativo ao executar o Savor.
 
-### Regras de Normalização Canônica
-1. **Conversão de Links de Visualização para Download Direto**: Parâmetros como `download=1` ou API `download.aspx` são gerados a partir do `resid` / `cid`.
-2. **Resolução de Links Curtos `1drv.ms`**: Links curtos são normalizados para `onedrive.live.com`.
+### Windows
 
----
+No PowerShell, instale o Playwright.
 
-## 3. Tipos de Recurso
-
-- **`MediaKind::Direct`**: Download direto do arquivo original (vídeo, foto, áudio ou documento).
-- **`MediaKind::Video`**: Vídeos com stream direto MP4/MKV.
-- **`MediaKind::Image`**: Fotos em alta definição.
-- **`MediaKind::Audio`**: Músicas e faixas de áudio.
-- **`MediaKind::Playlist`**: Pastas compartilhadas.
-
----
-
-## 4. Autenticação e Gestão de Sessão
-
-### 4.1 Modo AnonymousAuth (Padrão)
-- Utiliza a API pública de itens compartilhados do OneDrive (`/Items(id)?select=...`, download direto via `resid`).
-- Opera sem login para arquivos configurados como públicos.
-
-### 4.2 Modo Netscape CookieJar (Autenticado)
-- Utilizado para arquivos corporativos SharePoint ou itens que exigem autenticação Microsoft.
-- **Cookies Gerenciados**: `FedAuth`, `rtFa`, `WLSSC`.
-- **Escopo Estrito**: `.live.com`, `.sharepoint.com`.
-
----
-
-## 5. Fluxo de Resolução e Sandbox
-
-```mermaid
-flowchart TD
-    A[URL OneDrive / 1drv.ms] --> B{Match & Extração de ResId/CId}
-    B -->|Link Curto 1drv.ms| C[Resolver Redirecionamento Canônico]
-    B -->|Arquivo Compartilhado| D[Consultar Endpoint de Download Direto / API]
-    B -->|Pasta Compartilhada| E[Consultar Lista de Itens da Pasta]
-    
-    D --> F[Montar ResolvedResource Direct / Video / Image]
-    E --> G[Montar ResolvedResource Playlist com Filhos]
-    
-    F --> H[ResolvedResource]
-    G --> H
+```powershell
+python -m pip install playwright
 ```
 
-### Execução de JavaScript Sandbox (QuickJS / JsSandbox)
-- Utilizado para processar configurações embutidas na página web do OneDrive quando necessário.
+Se não tiver Edge nem Chrome, instale também o Chromium.
 
----
+```powershell
+python -m playwright install chromium
+```
 
-## 6. Formatos, Qualidades e DRM
+### Linux e macOS
 
-### 6.1 Mapeamento de Formatos
-- **Direct Raw Download**: `format_id`: `direct-raw`, Protocolo: `Protocol::Direct`.
-- **Direct Video MP4**: `format_id`: `video-mp4`, Extensão: `mp4`, Protocolo: `Protocol::Direct`.
+Recomendamos instalar o Playwright em um ambiente virtual.
 
-### 6.2 Política de DRM
-- Arquivos protegidos por DRM emitem `ExtractError::UnsupportedDrm`.
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install playwright
+```
 
----
+Se não tiver Edge nem Chrome, instale também o Chromium.
 
-## 7. Identidade Canônica
+```sh
+python3 -m playwright install chromium
+```
 
-- **Plataforma**: `PlatformId::parse("onedrive_publico")`
-- **Extrator**: `ExtractorId::parse("onedrive_publico")`
-- **ContentId**: `file_<resid>`, `folder_<resid>`
-- **CanonicalUrl**: `https://onedrive.live.com/?id=<resid>&cid=<cid>`
+O Savor procura primeiro o Edge, depois o Chrome e por último o Chromium
+instalado pelo Playwright. O ambiente testado usou Windows, Edge e Playwright
+1.58.0. Consulte a [documentação de navegadores do Playwright](https://playwright.dev/python/docs/browsers)
+para os requisitos de cada sistema.
 
----
+## Resolução
 
-## 8. Erros Conhecidos e Mapeamento
+### Pedido direto
 
-| Condição Remota | Resposta / Código | Erro Savor | Ação |
-|---|---|---|---|
-| Arquivo inexistente | 404 Not Found | `ExtractError::NotFound` | Falha definitiva |
-| Acesso negado | 403 Forbidden / Login required | `ExtractError::AuthenticationRequired` | Importar cookies Netscape |
-| Rate Limit | 429 Too Many Requests | `ExtractError::RateLimited` | Aplicar backoff |
+O pedido usa acesso anônimo (`AnonymousAuth`) e a identificação `Savor/1.0`.
+Não usa sessão Netscape, chave de aplicativo nem execução via QuickJS.
+O extrator solicita os 16 primeiros bytes com a opção de download, preserva os demais
+parâmetros do link e descarta o fragmento.
 
----
+Para aceitar o arquivo como candidato, o extrator exige uma resposta parcial com
+o tamanho total, um anexo, tipo de mídia e assinatura compatíveis.
+O destino HTTPS precisa ser a rota de download de `onedrive.live.com`
+ou um subdomínio de `files.1drv.com`. A resposta final de uma página
+HTML não é um arquivo de mídia.
 
-## 9. Fixtures e Testes
+### Visualizador oficial
 
-- `fixtures/extractors/onedrive_publico/`:
-  - `file_shared_link.json`: Arquivo compartilhado com link direto e metadados.
-  - `folder_shared_listing.json`: Pasta compartilhada com múltiplos arquivos.
-  - `error_not_found.json`: Erro 404.
+Somente o OneDrive pode acionar o navegador. Isso ocorre quando a página
+inicial de `onedrive.live.com` responde HTTP 403 com indicação de bloqueio
+do pedido. Um 403 genérico, uma exigência de login, uma recusa de permissão
+ou a indicação de DRM encerram a tentativa.
 
----
+O núcleo inicia o Playwright em um subprocesso com uma sessão descartável
+do navegador. O Savor não importa o perfil pessoal, não entra em conta,
+não copia cabeçalhos do navegador e não chama uma API privada diretamente.
 
-## 10. Critérios de Aceite
+1. Na consulta, o Savor verifica se o botão **Baixar** está disponível e lê
+   o tipo e o tamanho em bytes informados pelo visualizador. A consulta tem
+   limite de 90 segundos e não aciona o botão.
+2. Na transferência, uma nova sessão abre o mesmo compartilhamento e aciona
+   o botão oficial. O limite do subprocesso é de uma hora. Uma transferência
+   interrompida pelo navegador precisa recomeçar do zero.
+3. Antes de publicar o arquivo na pasta de saída, o Savor confere o tamanho
+   exato e a assinatura dos primeiros 16 bytes com o formato planejado.
+   O Savor recusa divergências e não converte a mídia.
 
-1. `docs/extractors/onedrive-publico.md` existe e passa nos testes de `extractor_specs_test.rs`.
-2. Matching de links diretos, `1drv.ms` e pastas.
-3. Resolução offline de fixtures para golden resource.
-4. Download direto de arquivos e desdobramento de pastas.
-5. Scoping estrito de cookies e maturidade stable.
+O botão precisa estar habilitado. Caso o compartilhamento seja removido
+ou o visualizador deixe de informar o tamanho e o tipo, o download pode falhar.
+
+O extrator não atribui dimensões que a fonte não informou.
+O plano do navegador guarda o link curto do compartilhamento, sem persistir
+o endereço temporário do servidor de mídia. A `CanonicalUrl` identifica
+o compartilhamento. O identificador interno usa um resumo do caminho.
+As saídas de diagnóstico ocultam o caminho e os parâmetros do link.
+
+## Erros
+
+| Condição | Resultado | Saída |
+| --- | --- | --- |
+| Rota incompatível | `ExtractError::UnsupportedUrl` | 2 |
+| Falta de um componente do navegador | `ONEDRIVE_BROWSER_UNAVAILABLE` | 2 |
+| Login, HTTP 401 ou permissão explicitamente negada | Autorização necessária | 4 |
+| DRM | Recusa sem contorno | 5 |
+| HTTP 404 ou 410 | Arquivo ausente | 6 |
+| HTTP 403 sem causa declarada | Solicitação recusada | 6 |
+| HTTP 429 | Limite de pedidos, com `Retry-After` quando válido | 6 |
+| HTTP 5xx | Falha no servidor | 6 |
+
+## Testes e Critérios de Aceite
+
+Em `fixtures/extractors/onedrive_publico/`, os erros 401 e 404 preservam
+somente o campo de erro de respostas reais da API do OneDrive pessoal.
+Os testes sem rede simulam respostas de arquivo e DRM. Também verificam
+quais recusas podem acionar o navegador e rejeitam arquivos com assinatura
+ou tamanho incompatível.
+
+A promoção a estável exige que o Savor baixe a mídia por um link público,
+sem conta. É preciso conferir o SHA-256 de todos os bytes com o original
+e repetir o download no teste ao vivo. A resposta a um pedido parcial,
+por si só, não comprova que a mídia pode ser baixada.

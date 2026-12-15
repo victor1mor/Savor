@@ -227,7 +227,15 @@ impl HttpClient for NativeHttpClient {
         let mut body = Vec::new();
         // ponytail: buffered callers are capped at 16 MiB; media downloads use send_stream.
         while let Some(chunk) = stream.next().await {
-            let chunk = chunk.map_err(network_error)?;
+            let chunk = match chunk {
+                Ok(bytes) => bytes,
+                // O status e Retry-After ainda valem, mas a página de erro ficou incompleta.
+                Err(_) if (400..600).contains(&status) => {
+                    body.clear();
+                    break;
+                }
+                Err(error) => return Err(network_error(error)),
+            };
             if body.len() + chunk.len() > 16 * 1024 * 1024 {
                 return Err(SavorError::network(
                     "BODY_LIMIT",

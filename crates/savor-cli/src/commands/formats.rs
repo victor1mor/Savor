@@ -11,13 +11,14 @@ pub async fn execute(url_str: String, json: bool) {
     let resource = match savor_core::resolve_resource(&url, &super::load_config()).await {
         Ok(r) => r,
         Err(e) => exit_codes::exit_with_error(
-            exit_codes::NETWORK_FAILURE,
+            exit_codes::exit_code_for_error(&e),
             &format!("Erro ao resolver formatos: {e}"),
         ),
     };
 
     if json {
-        let j = serde_json::to_string(&resource.formats).unwrap_or_else(|_| "[]".to_string());
+        let formats: Vec<_> = resource.formats.iter().map(|f| f.redacted()).collect();
+        let j = serde_json::to_string(&formats).unwrap_or_else(|_| "[]".to_string());
         println!("{j}");
         return;
     }
