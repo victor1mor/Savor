@@ -1,10 +1,26 @@
 //! Servidor HTTP mock leve para testes de rede e download.
 
-use std::io::{Read, Write};
-use std::net::{SocketAddr, TcpListener};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
+
+fn read_request_head(stream: &mut TcpStream) -> std::io::Result<bool> {
+    // No macOS o socket aceito pode herdar o modo não bloqueante do listener.
+    stream.set_nonblocking(false)?;
+    // O servidor atende um cliente por vez. Limite a espera de um cliente ocioso.
+    stream.set_read_timeout(Some(std::time::Duration::from_millis(500)))?;
+    let mut reader = BufReader::new(stream.take(8192));
+    let mut line = Vec::new();
+    while reader.read_until(b'\n', &mut line)? != 0 {
+        if line == b"\r\n" {
+            return Ok(true);
+        }
+        line.clear();
+    }
+    Ok(false)
+}
 
 /// Resposta HTTP mock configurável.
 #[derive(Debug, Clone)]
@@ -55,8 +71,9 @@ impl MockHttpServer {
             while !shutdown_clone.load(Ordering::Relaxed) {
                 match listener.accept() {
                     Ok((mut stream, _)) => {
-                        let mut buffer = [0u8; 2048];
-                        let _ = stream.read(&mut buffer);
+                        if !matches!(read_request_head(&mut stream), Ok(true)) {
+                            continue;
+                        }
 
                         let mut resp_bytes = format!(
                             "HTTP/1.1 {} {}\r\n",

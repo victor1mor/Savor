@@ -43,8 +43,8 @@ fn test_mock_http_server_response() -> Result<(), std::io::Error> {
     let server = MockHttpServer::start_with_response(custom_response)?;
     let mut stream = TcpStream::connect(server.addr())?;
 
+    stream.set_read_timeout(Some(Duration::from_secs(3)))?;
     stream.write_all(b"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")?;
-    stream.shutdown(Shutdown::Write)?;
 
     let mut response_buf = Vec::new();
     stream.read_to_end(&mut response_buf)?;
@@ -53,5 +53,18 @@ fn test_mock_http_server_response() -> Result<(), std::io::Error> {
     assert!(response_str.contains("HTTP/1.1 200 OK"));
     assert!(response_str.contains("hello savor testkit"));
 
+    Ok(())
+}
+
+#[test]
+fn test_mock_http_rejects_incomplete_headers() -> std::io::Result<()> {
+    let server = MockHttpServer::start()?;
+    let mut stream = TcpStream::connect(server.addr())?;
+    stream.set_read_timeout(Some(Duration::from_secs(3)))?;
+    stream.write_all(b"GET / HTTP/1.1\r\nHost: localhost\r\n")?;
+    stream.shutdown(Shutdown::Write)?;
+
+    // Sem a linha em branco final, o servidor deve fechar sem responder.
+    assert_eq!(stream.read(&mut [0; 1])?, 0);
     Ok(())
 }
