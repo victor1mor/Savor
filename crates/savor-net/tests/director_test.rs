@@ -38,7 +38,7 @@ async fn test_director_executes_request_with_default_policy() {
     assert_eq!(recorded[0].method, HttpMethod::Get);
     assert_eq!(
         recorded[0].headers.get("user-agent"),
-        Some("SavorEngine/0.1.0")
+        Some(concat!("SavorEngine/", env!("CARGO_PKG_VERSION")))
     );
     assert_eq!(recorded[0].timeout, Some(Duration::from_secs(30)));
 }

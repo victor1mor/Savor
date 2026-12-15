@@ -32,11 +32,16 @@ savor-cli download "https://cdn.discordapp.com/emojis/1000632669622767686.png" -
 Troque o link por outro que você tenha autorização para baixar.
 Use `savor-cli download --help` para ver as opções de formato e de saída.
 
+Use `--format worst` para baixar em qualidade menor ou `--format audio` para salvar só o áudio.
+Quando o site oferece imagem e som separados, o Savor usa o FFmpeg para juntá-los.
+Sem as ferramentas necessárias, ele procura um arquivo com as duas faixas.
+Se a junção for indispensável, o comando retorna código 8 e informa o que falta.
+
 Ao concluir, o Savor remove os temporários do download.
 A pasta `.savor-staging` desaparece quando fica vazia.
 Se o download falhar, guarde os arquivos parciais para uma possível retomada.
 
-## Sites da versão 0.1.0
+## Sites suportados
 
 O Savor aceita mídia pública nos 22 sites abaixo.
 A disponibilidade depende da região, do conteúdo e de mudanças em cada site.

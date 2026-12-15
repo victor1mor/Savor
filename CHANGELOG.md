@@ -1,9 +1,16 @@
 # Histórico de mudanças do Savor
 
+## [0.1.1]
+
+- O Savor combina as faixas de vídeo e áudio ao usar `--format worst` em uma fonte que as fornece separadamente.
+- Sem `ffmpeg` ou `ffprobe`, o Savor procura um arquivo com imagem e som integrados. Quando a junção é indispensável, informa o que falta e retorna código 8.
+- Transmissões com listas HLS separadas seguem a mesma regra. A opção `--format audio` continua disponível para baixar apenas o som.
+- O CI voltou a validar o Windows ARM64 e o macOS em processadores Intel e Apple Silicon. O servidor HTTP de testes aguarda os cabeçalhos completos antes de responder.
+
 ## [0.1.0]
 
 - Downloads de mídia por link direto, HLS e DASH sem DRM.
-- Download de mídia pública em 22 sites, incluindo YouTube, X, Snapchat, Apple Podcasts e SoundCloud. Consulte a [lista completa](README.md#sites-da-versão-010).
+- Download de mídia pública em 22 sites, incluindo YouTube, X, Snapchat, Apple Podcasts e SoundCloud. Consulte a [lista completa](README.md#sites-suportados).
 - O Snapchat reconhece stories ativas no novo formato de página e mantém a leitura do formato anterior. O vídeo de referência do X voltou a responder e o teste de recusa do Apple Podcasts usa um episódio exclusivo de assinantes.
 - A verificação de vídeos DASH do Facebook compara o codec do arquivo com o formato selecionado, inclusive quando um Reel passa de VP9 para AV1.
 - A conexão com as páginas públicas em `www.tumblr.com` exige TLS 1.3 para evitar o encerramento antes da resposta HTTP.

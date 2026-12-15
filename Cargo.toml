@@ -21,7 +21,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.99"
 license = "MIT OR Apache-2.0"
@@ -62,20 +62,20 @@ utoipa-swagger-ui = { version = "10.0", features = ["axum", "vendored"] }
 
 
 
-savor-api-types = { path = "crates/savor-api-types", version = "0.1.0" }
-savor-domain = { path = "crates/savor-domain", version = "0.1.0" }
-savor-core = { path = "crates/savor-core", version = "0.1.0" }
-savor-config = { path = "crates/savor-config", version = "0.1.0" }
-savor-net = { path = "crates/savor-net", version = "0.1.0" }
-savor-auth = { path = "crates/savor-auth", version = "0.1.0" }
-savor-extractor-sdk = { path = "crates/savor-extractor-sdk", version = "0.1.0" }
-savor-extractors = { path = "crates/savor-extractors", version = "0.1.0" }
-savor-download = { path = "crates/savor-download", version = "0.1.0" }
-savor-storage = { path = "crates/savor-storage", version = "0.1.0" }
-savor-media = { path = "crates/savor-media", version = "0.1.0" }
-savor-js = { path = "crates/savor-js", version = "0.1.0" }
-savor-plugin-host = { path = "crates/savor-plugin-host", version = "0.1.0" }
-savor-cli = { path = "crates/savor-cli", version = "0.1.0" }
-savor-daemon = { path = "crates/savor-daemon", version = "0.1.0" }
-savor-testkit = { path = "crates/savor-testkit", version = "0.1.0" }
-savor = { path = "crates/savor", version = "0.1.0" }
+savor-api-types = { path = "crates/savor-api-types", version = "0.1.1" }
+savor-domain = { path = "crates/savor-domain", version = "0.1.1" }
+savor-core = { path = "crates/savor-core", version = "0.1.1" }
+savor-config = { path = "crates/savor-config", version = "0.1.1" }
+savor-net = { path = "crates/savor-net", version = "0.1.1" }
+savor-auth = { path = "crates/savor-auth", version = "0.1.1" }
+savor-extractor-sdk = { path = "crates/savor-extractor-sdk", version = "0.1.1" }
+savor-extractors = { path = "crates/savor-extractors", version = "0.1.1" }
+savor-download = { path = "crates/savor-download", version = "0.1.1" }
+savor-storage = { path = "crates/savor-storage", version = "0.1.1" }
+savor-media = { path = "crates/savor-media", version = "0.1.1" }
+savor-js = { path = "crates/savor-js", version = "0.1.1" }
+savor-plugin-host = { path = "crates/savor-plugin-host", version = "0.1.1" }
+savor-cli = { path = "crates/savor-cli", version = "0.1.1" }
+savor-daemon = { path = "crates/savor-daemon", version = "0.1.1" }
+savor-testkit = { path = "crates/savor-testkit", version = "0.1.1" }
+savor = { path = "crates/savor", version = "0.1.1" }

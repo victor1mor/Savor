@@ -320,87 +320,8 @@ fn merged_container_ext(video: &MediaFormat, audio: &MediaFormat) -> &'static st
     }
 }
 
-fn select_best_direct_plan(
-    formats: &[MediaFormat],
-    ffmpeg_available: bool,
-) -> Option<(Vec<MediaFormat>, Vec<PostProcessingStep>)> {
-    let direct: Vec<&MediaFormat> = formats
-        .iter()
-        .filter(|format| format.protocol == Protocol::Direct && format.url.is_some())
-        .collect();
-
-    let best_muxed = direct
-        .iter()
-        .copied()
-        .filter(|format| format.vcodec.is_some() && format.acodec.is_some())
-        .max_by_key(|format| {
-            (
-                format_height(format),
-                format_bitrate(format),
-                format.quality_score,
-            )
-        });
-
-    if ffmpeg_available {
-        let best_video = direct
-            .iter()
-            .copied()
-            .filter(|format| {
-                format.media_kind == MediaKind::Video
-                    && format.vcodec.is_some()
-                    && format.acodec.is_none()
-            })
-            .max_by_key(|format| {
-                (
-                    format_height(format),
-                    u8::from(format.ext.eq_ignore_ascii_case("mp4")),
-                    format_bitrate(format),
-                    format.quality_score,
-                )
-            });
-
-        let adaptive_audios: Vec<&MediaFormat> = direct
-            .iter()
-            .copied()
-            .filter(|format| {
-                format.media_kind == MediaKind::Audio
-                    || (format.acodec.is_some() && format.vcodec.is_none())
-            })
-            .collect();
-
-        if let Some(video) = best_video {
-            let prefer_m4a = video.ext.eq_ignore_ascii_case("mp4");
-            let best_audio = adaptive_audios.iter().copied().max_by_key(|format| {
-                (
-                    u8::from(prefer_m4a && format.ext.eq_ignore_ascii_case("m4a")),
-                    format_bitrate(format),
-                    format.quality_score,
-                )
-            });
-
-            let muxed_height = best_muxed.map_or(0, format_height);
-            if let Some(audio) = best_audio {
-                if format_height(video) > muxed_height {
-                    return Some((
-                        vec![video.clone(), audio.clone()],
-                        vec![PostProcessingStep::MergeVideoAudio],
-                    ));
-                }
-            }
-        }
-    }
-
-    best_muxed
-        .or_else(|| {
-            direct.iter().copied().max_by_key(|format| {
-                (
-                    format_height(format),
-                    format_bitrate(format),
-                    format.quality_score,
-                )
-            })
-        })
-        .map(|format| (vec![format.clone()], Vec::new()))
+fn is_direct(format: &MediaFormat) -> bool {
+    format.protocol == Protocol::Direct && format.url.is_some()
 }
 
 fn is_supported_format_policy(policy: &FormatPolicy) -> bool {
@@ -413,48 +334,90 @@ fn select_direct_plan(
     policy: &FormatPolicy,
     ffmpeg_available: bool,
 ) -> Option<(Vec<MediaFormat>, Vec<PostProcessingStep>)> {
-    let direct: Vec<&MediaFormat> = formats
-        .iter()
-        .filter(|format| format.protocol == Protocol::Direct && format.url.is_some())
-        .collect();
+    let direct = formats.iter().filter(|f| is_direct(f));
+    let audios = direct
+        .clone()
+        .filter(|f| f.media_kind == MediaKind::Audio || (f.acodec.is_some() && f.vcodec.is_none()));
+    let audio_key = |f: &&MediaFormat| (format_bitrate(f), f.quality_score);
+    let single = |f: &MediaFormat| (vec![f.clone()], Vec::new());
+    let worst = match policy {
+        FormatPolicy::AudioOnly => return audios.max_by_key(audio_key).map(single),
+        FormatPolicy::BestQuality => false,
+        FormatPolicy::CustomSelector(s) if s.eq_ignore_ascii_case("worst") => true,
+        _ => return None,
+    };
 
-    match policy {
-        FormatPolicy::BestQuality => select_best_direct_plan(formats, ffmpeg_available),
-        FormatPolicy::AudioOnly => direct
-            .iter()
-            .copied()
-            .filter(|format| {
-                format.media_kind == MediaKind::Audio
-                    || (format.acodec.is_some() && format.vcodec.is_none())
+    let quality = |f: &&MediaFormat| (format_height(f), format_bitrate(f), f.quality_score);
+    let muxed = direct
+        .clone()
+        .filter(|f| f.vcodec.is_some() && f.acodec.is_some());
+    let videos = direct
+        .clone()
+        .filter(|f| f.media_kind == MediaKind::Video && f.vcodec.is_some() && f.acodec.is_none());
+    let (muxed, video) = if worst {
+        (muxed.min_by_key(quality), videos.min_by_key(quality))
+    } else {
+        let video = videos.max_by_key(|f| {
+            (
+                format_height(f),
+                f.ext.eq_ignore_ascii_case("mp4"),
+                format_bitrate(f),
+                f.quality_score,
+            )
+        });
+        (muxed.max_by_key(quality), video)
+    };
+
+    if let Some(video) = video {
+        let audio = if worst {
+            audios.min_by_key(audio_key)
+        } else {
+            let prefer_m4a = video.ext.eq_ignore_ascii_case("mp4");
+            audios.max_by_key(|f| {
+                (
+                    prefer_m4a && f.ext.eq_ignore_ascii_case("m4a"),
+                    audio_key(f),
+                )
             })
-            .max_by_key(|format| (format_bitrate(format), format.quality_score))
-            .map(|format| (vec![format.clone()], Vec::new())),
-        FormatPolicy::CustomSelector(selector) if selector.eq_ignore_ascii_case("worst") => {
-            let worst_muxed = direct
-                .iter()
-                .copied()
-                .filter(|format| format.vcodec.is_some() && format.acodec.is_some())
-                .min_by_key(|format| {
-                    (
-                        format_height(format),
-                        format_bitrate(format),
-                        format.quality_score,
-                    )
-                });
-            worst_muxed
-                .or_else(|| {
-                    direct.iter().copied().min_by_key(|format| {
-                        (
-                            format_height(format),
-                            format_bitrate(format),
-                            format.quality_score,
-                        )
-                    })
-                })
-                .map(|format| (vec![format.clone()], Vec::new()))
+        };
+        if let Some(audio) = audio {
+            // Uma faixa isolada não substitui o vídeo completo.
+            if let Some(combined) = muxed {
+                let prefer_split = if worst {
+                    format_height(video) < format_height(combined)
+                } else {
+                    format_height(video) > format_height(combined)
+                };
+                if !ffmpeg_available || !prefer_split {
+                    return Some(single(combined));
+                }
+            }
+            return ffmpeg_available.then(|| {
+                (
+                    vec![video.clone(), audio.clone()],
+                    vec![PostProcessingStep::MergeVideoAudio],
+                )
+            });
         }
-        _ => None,
     }
+
+    // Sem par de faixas, ainda aceitamos imagens, áudio, vídeos mudos e URLs sem codecs.
+    muxed
+        .or_else(|| {
+            if worst {
+                direct.min_by_key(quality)
+            } else {
+                direct.max_by_key(quality)
+            }
+        })
+        .map(single)
+}
+
+fn muxed_fallback(formats: &[MediaFormat], policy: &FormatPolicy) -> Option<MediaFormat> {
+    let (selected, _) = select_direct_plan(formats, policy, false)?;
+    selected
+        .into_iter()
+        .find(|f| f.vcodec.is_some() && f.acodec.is_some())
 }
 
 fn select_manifest_plan(
@@ -486,28 +449,13 @@ fn is_hls_audio_only(format: &MediaFormat) -> bool {
             || (format.acodec.is_some() && format.vcodec.is_none()))
 }
 
-/// O site entrega vídeo e áudio SÓ em listas HLS de mídia separadas (ex.: Vimeo): nenhum
-/// formato direto, ao menos um vídeo HLS sem áudio e um áudio HLS.
-fn has_separate_hls_pair(formats: &[MediaFormat]) -> bool {
-    !formats
-        .iter()
-        .any(|f| f.protocol == Protocol::Direct && f.url.is_some())
-        && formats.iter().any(is_hls_video_only)
-        && formats.iter().any(is_hls_audio_only)
-}
-
-/// Vídeo HLS + áudio HLS separados, baixados cada um no seu arquivo e juntados com
-/// `MergeVideoAudio`. Só vale para recurso SEM nenhum formato direto: quem tem formato direto
-/// segue exatamente o caminho de antes. Cada formato aponta para uma lista HLS de MÍDIA (não a
-/// master; o caminho master do `savor-download` grava o áudio por cima do vídeo).
+/// Duas listas HLS de mídia explícitas exigem junção. Manifestos master são
+/// resolvidos pelo próprio downloader, que também verifica o backend de mídia.
 fn select_hls_pair_plan(
     formats: &[MediaFormat],
     policy: &FormatPolicy,
     ffmpeg_available: bool,
 ) -> Option<(Vec<MediaFormat>, Vec<PostProcessingStep>)> {
-    if !has_separate_hls_pair(formats) {
-        return None;
-    }
     let videos: Vec<&MediaFormat> = formats.iter().filter(|f| is_hls_video_only(f)).collect();
     let audios: Vec<&MediaFormat> = formats.iter().filter(|f| is_hls_audio_only(f)).collect();
     let video_key = |f: &&MediaFormat| (format_height(f), format_bitrate(f), f.quality_score);
@@ -545,21 +493,27 @@ pub fn select_plan_for_resource(
     policy: &FormatPolicy,
     ffmpeg_available: bool,
 ) -> Option<(Vec<MediaFormat>, Vec<PostProcessingStep>)> {
-    if resource.kind == MediaKind::LiveStream {
-        return select_manifest_plan(&resource.formats)
-            .or_else(|| select_direct_plan(&resource.formats, policy, ffmpeg_available));
+    let formats = &resource.formats;
+    let live = resource.kind == MediaKind::LiveStream;
+    let has_direct = formats.iter().any(is_direct);
+    if (live || !has_direct)
+        && formats.iter().any(is_hls_video_only)
+        && formats.iter().any(is_hls_audio_only)
+    {
+        return select_hls_pair_plan(formats, policy, ffmpeg_available)
+            .or_else(|| muxed_fallback(formats, policy).map(|f| (vec![f], Vec::new())));
     }
-    select_direct_plan(&resource.formats, policy, ffmpeg_available)
-        .or_else(|| select_hls_pair_plan(&resource.formats, policy, ffmpeg_available))
-        .or_else(|| {
-            // Com vídeo e áudio HLS separados e sem ffmpeg para juntar, baixar só uma das
-            // listas daria vídeo mudo ou áudio sem imagem: melhor recusar.
-            if has_separate_hls_pair(&resource.formats) {
-                None
-            } else {
-                select_manifest_plan(&resource.formats)
-            }
-        })
+    if live {
+        return select_manifest_plan(formats)
+            .or_else(|| select_direct_plan(formats, policy, ffmpeg_available));
+    }
+
+    let direct = select_direct_plan(formats, policy, ffmpeg_available);
+    // Se o par direto exige FFmpeg, não desviar para um manifesto sem garantia de áudio.
+    if has_direct && !matches!(policy, FormatPolicy::AudioOnly) {
+        return direct;
+    }
+    direct.or_else(|| select_manifest_plan(formats))
 }
 
 pub async fn prepare_download(
@@ -625,10 +579,20 @@ pub async fn prepare_plan_for_resource(
             "Use HTTP(S) without embedded credentials",
         ));
     }
-    let ffmpeg_available = FFmpegBackend::discover().await.is_ok();
+    let backend = FFmpegBackend::discover().await;
     let (selected_formats, post_processing_steps) =
-        select_plan_for_resource(resource, &request.format_policy, ffmpeg_available).ok_or_else(
+        select_plan_for_resource(resource, &request.format_policy, backend.is_ok()).ok_or_else(
             || {
+                if let Err(error) = backend {
+                    if select_plan_for_resource(resource, &request.format_policy, true)
+                        .is_some_and(|(_, steps)| steps.contains(&PostProcessingStep::MergeVideoAudio))
+                    {
+                        return SavorError::media(
+                            "MEDIA_BACKEND_NOT_FOUND",
+                            format!("{error}. Para juntar vídeo e áudio, instale o FFmpeg e deixe ffmpeg e ffprobe no PATH."),
+                        );
+                    }
+                }
                 SavorError::unsupported(
                     "PROTOCOL_NOT_CONNECTED",
                     "No downloadable format matched the requested format policy",
@@ -1072,12 +1036,13 @@ impl DownloadProcessor {
             SavorError::input("INVALID_URL", "Original request has no URL for fallback")
         })?;
         let resource = resolve_resource(url, &self.config).await?;
-        let (formats, _) = select_best_direct_plan(&resource.formats, false).ok_or_else(|| {
-            SavorError::unsupported("FALLBACK_UNAVAILABLE", "No muxed fallback format available")
-        })?;
-        let muxed = formats.into_iter().next().ok_or_else(|| {
-            SavorError::unsupported("FALLBACK_UNAVAILABLE", "No muxed fallback format available")
-        })?;
+        let muxed =
+            muxed_fallback(&resource.formats, &FormatPolicy::BestQuality).ok_or_else(|| {
+                SavorError::unsupported(
+                    "FALLBACK_UNAVAILABLE",
+                    "No muxed fallback format available",
+                )
+            })?;
         let fallback_filename = format!("{}.{}", job.id, muxed.ext);
         let report = self
             .download_staged_direct(stage_target, &muxed, artifact_id, fallback_filename)
@@ -1729,13 +1694,23 @@ mod direct_file_tests {
 
         let formats = vec![muxed, video_hd, audio];
 
-        let (selected, steps) = super::select_best_direct_plan(&formats, true).unwrap();
+        let (selected, steps) = super::select_direct_plan(
+            &formats,
+            &savor_domain::policies::FormatPolicy::BestQuality,
+            true,
+        )
+        .unwrap();
         assert_eq!(selected.len(), 2);
         assert_eq!(selected[0].format_id, "136");
         assert_eq!(selected[1].format_id, "140");
         assert_eq!(steps, vec![PostProcessingStep::MergeVideoAudio]);
 
-        let (fallback, fallback_steps) = super::select_best_direct_plan(&formats, false).unwrap();
+        let (fallback, fallback_steps) = super::select_direct_plan(
+            &formats,
+            &savor_domain::policies::FormatPolicy::BestQuality,
+            false,
+        )
+        .unwrap();
         assert_eq!(fallback.len(), 1);
         assert_eq!(fallback[0].format_id, "18");
         assert!(fallback_steps.is_empty());
@@ -1822,6 +1797,130 @@ mod direct_file_tests {
         );
         resource.formats = formats;
         resource
+    }
+
+    fn separate_direct_tracks() -> ResolvedResource {
+        use savor_domain::value_objects::Resolution;
+
+        let video = |id: &str, height| {
+            let mut f = MediaFormat::new(id, "mp4", MediaKind::Video, Protocol::Direct);
+            f.url = Some(MediaUrl::parse(&format!("https://cdn.example.com/{id}.mp4")).unwrap());
+            f.vcodec = Some("avc1".into());
+            f.resolution = Some(Resolution::new(height * 16 / 9, height));
+            f
+        };
+        let audio = |id: &str, bps| {
+            let mut f = MediaFormat::new(id, "m4a", MediaKind::Audio, Protocol::Direct);
+            f.url = Some(MediaUrl::parse(&format!("https://cdn.example.com/{id}.m4a")).unwrap());
+            f.acodec = Some("mp4a".into());
+            f.bitrate = Some(Bitrate::from_bps(bps));
+            f
+        };
+        resource_with(vec![
+            video("hd", 720),
+            audio("low", 48_000),
+            video("sd", 144),
+            audio("high", 128_000),
+        ])
+    }
+
+    #[test]
+    fn direct_tracks_worst_merges_lowest_video_and_audio() {
+        use savor_domain::policies::FormatPolicy;
+
+        let resource = separate_direct_tracks();
+        let policy = FormatPolicy::CustomSelector("worst".into());
+        let (formats, steps) = super::select_plan_for_resource(&resource, &policy, true).unwrap();
+        let ids: Vec<_> = formats.iter().map(|f| f.format_id.as_str()).collect();
+        assert_eq!(ids, ["sd", "low"]);
+        assert_eq!(steps, [PostProcessingStep::MergeVideoAudio]);
+    }
+
+    #[test]
+    fn direct_tracks_need_ffmpeg_except_for_audio_only() {
+        use savor_domain::policies::FormatPolicy;
+
+        let resource = separate_direct_tracks();
+        let mut manifest = MediaFormat::new("auto", "m3u8", MediaKind::Video, Protocol::Hls);
+        manifest.url = Some(MediaUrl::parse("https://cdn.example.com/master.m3u8").unwrap());
+        let mut mixed = separate_direct_tracks();
+        mixed.formats.push(manifest);
+        for resource in [&resource, &mixed] {
+            for policy in [
+                FormatPolicy::BestQuality,
+                FormatPolicy::CustomSelector("worst".into()),
+            ] {
+                assert!(super::select_plan_for_resource(resource, &policy, false).is_none());
+            }
+            let (audio, steps) =
+                super::select_plan_for_resource(resource, &FormatPolicy::AudioOnly, false).unwrap();
+            assert_eq!(audio[0].format_id, "high");
+            assert!(steps.is_empty());
+        }
+    }
+
+    #[test]
+    fn direct_tracks_keep_complete_or_standalone_formats_without_ffmpeg() {
+        use savor_domain::policies::FormatPolicy;
+
+        let mut resource = separate_direct_tracks();
+        let mut complete = resource.formats[0].clone();
+        complete.format_id = "combined".into();
+        complete.acodec = Some("mp4a".into());
+        resource.formats.push(complete);
+        for policy in [
+            FormatPolicy::BestQuality,
+            FormatPolicy::CustomSelector("worst".into()),
+        ] {
+            let (formats, steps) =
+                super::select_plan_for_resource(&resource, &policy, false).unwrap();
+            assert_eq!(formats[0].format_id, "combined");
+            assert!(steps.is_empty());
+            for single in &resource.formats[..2] {
+                let (formats, steps) =
+                    super::select_direct_plan(std::slice::from_ref(single), &policy, false)
+                        .unwrap();
+                assert_eq!(formats[0].format_id, single.format_id);
+                assert!(steps.is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn live_separate_hls_tracks_must_not_pick_the_first_playlist() {
+        use savor_domain::policies::FormatPolicy;
+
+        let mut resource = resource_with(hls_pair_formats());
+        resource.kind = MediaKind::LiveStream;
+        for policy in [
+            FormatPolicy::BestQuality,
+            FormatPolicy::CustomSelector("worst".into()),
+        ] {
+            assert!(super::select_plan_for_resource(&resource, &policy, false).is_none());
+            let (formats, steps) =
+                super::select_plan_for_resource(&resource, &policy, true).unwrap();
+            assert_eq!(formats.len(), 2);
+            assert_eq!(steps, [PostProcessingStep::MergeVideoAudio]);
+        }
+    }
+
+    #[test]
+    fn live_uses_complete_file_when_hls_cannot_be_merged() {
+        use savor_domain::policies::FormatPolicy;
+
+        let mut resource = resource_with(hls_pair_formats());
+        resource.kind = MediaKind::LiveStream;
+        let mut combined = resource.formats[0].clone();
+        combined.protocol = Protocol::Direct;
+        combined.format_id = "combined".into();
+        combined.url = Some(MediaUrl::parse("https://cdn.example.com/complete.mp4").unwrap());
+        combined.acodec = Some("mp4a".into());
+        resource.formats.push(combined);
+
+        let (formats, steps) =
+            super::select_plan_for_resource(&resource, &FormatPolicy::BestQuality, false).unwrap();
+        assert_eq!(formats[0].format_id, "combined");
+        assert!(steps.is_empty());
     }
 
     #[test]

@@ -69,7 +69,9 @@ pub struct RequestPolicy {
 impl Default for RequestPolicy {
     fn default() -> Self {
         Self {
-            default_user_agent: Some("SavorEngine/0.1.0".to_string()),
+            default_user_agent: Some(
+                concat!("SavorEngine/", env!("CARGO_PKG_VERSION")).to_string(),
+            ),
             default_timeout: Some(Duration::from_secs(30)),
             max_request_body_bytes: Some(10 * 1024 * 1024), // 10 MB
             redirect_policy: RedirectPolicy::default(),
