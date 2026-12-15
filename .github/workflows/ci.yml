@@ -175,14 +175,14 @@ jobs:
           targets: aarch64-pc-windows-msvc
 
       - name: Check Windows ARM64 target compilation
-        run: cargo check --workspace --all-targets --all-features --target aarch64-pc-windows-msvc
+        run: cargo check --locked --workspace --all-targets --all-features --target aarch64-pc-windows-msvc
 
       - name: Run Windows ARM64 Test Suite
         run: cargo test --workspace --all-targets --all-features --test e2e_windows_arm64
 
   e2e-macos-x86_64:
     name: E2E Validation (macOS x86_64)
-    runs-on: macos-13
+    runs-on: macos-26-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -206,7 +206,7 @@ jobs:
 
   e2e-macos-aarch64:
     name: E2E Validation (macOS Apple Silicon)
-    runs-on: macos-14
+    runs-on: macos-26
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
