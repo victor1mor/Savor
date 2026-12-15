@@ -173,6 +173,17 @@ impl Redactor {
             if url.host_str() == Some("1drv.ms") {
                 return format!("https://1drv.ms/{REDACTED_PLACEHOLDER}");
             }
+            // O CDN do Dailymotion pode assinar o próprio caminho da mídia.
+            if let Some(host) = url.host_str() {
+                if host.ends_with(".dmcdn.net")
+                    || (host.ends_with(".dailymotion.com")
+                        && !(host == "www.dailymotion.com"
+                            && (url.path().starts_with("/video/")
+                                || url.path().starts_with("/embed/video/"))))
+                {
+                    return format!("https://{host}/{REDACTED_PLACEHOLDER}");
+                }
+            }
             // 1. Redigir user / password do authority (proxy ou http auth)
             if !url.username().is_empty() || url.password().is_some() {
                 let username = if url.username().is_empty() {
@@ -322,6 +333,15 @@ pub fn redact_cookie_header(cookie_str: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dailymotion_hides_temporary_media_paths() {
+        for host in ["stream.dailymotion.com", "media.dmcdn.net"] {
+            let redacted =
+                Redactor::redact_url(&format!("https://{host}/temporary/sample.ts?part=3"));
+            assert_eq!(redacted, format!("https://{host}/{REDACTED_PLACEHOLDER}"));
+        }
+    }
 
     #[test]
     fn test_redact_url_query_secrets() {

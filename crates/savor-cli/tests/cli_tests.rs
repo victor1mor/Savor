@@ -1161,6 +1161,38 @@ fn test_cli_exit_code_4_cookies_file_dropbox() {
 }
 
 #[test]
+fn live_duration_rejects_zero_before_resolving_the_url() {
+    Command::cargo_bin("savor-cli")
+        .unwrap()
+        .args(["download", "invalid", "--live-duration", "0"])
+        .assert()
+        .code(2)
+        .stderr(predicate::str::contains("--live-duration"));
+}
+
+#[test]
+fn dailymotion_cli_identifies_site_and_rejects_non_video_links() {
+    Command::cargo_bin("savor-cli")
+        .unwrap()
+        .args(["extractor", "show", "dailymotion"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("\"state\":\"stable\""))
+        .stdout(predicate::str::contains("dailymotion.com"));
+    for url in [
+        "https://www.dailymotion.com/playlist/example",
+        "https://www.dailymotion.com/channel/example.mp4",
+        "https://dai.ly/other/example.m3u8",
+    ] {
+        Command::cargo_bin("savor-cli")
+            .unwrap()
+            .args(["inspect", url])
+            .assert()
+            .code(2);
+    }
+}
+
+#[test]
 fn onedrive_cli_rejects_unsupported_routes_before_generic_extractors() {
     Command::cargo_bin("savor-cli")
         .unwrap()

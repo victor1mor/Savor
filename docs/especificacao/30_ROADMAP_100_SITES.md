@@ -12,7 +12,7 @@ Esta é uma fila curada de plataformas relevantes para mídia e alcance global; 
 - cada extractor possui fixtures, golden tests e health state.
 - sites adultos usam os mesmos critérios técnicos.
 
-## Estado dos sites da versão 0.3.0
+## Estado dos sites da versão 0.4.0
 
 O [quadro de compatibilidade](../extractors/HEALTH.md) distingue downloads verificados, limitações e recusas por DRM. Itens planejados ficam fora do suporte. Cada novo site terá sua própria versão.
 
@@ -28,7 +28,7 @@ O [quadro de compatibilidade](../extractors/HEALTH.md) distingue downloads verif
 | 8 | Fase inicial | Twitch | `stable` só sem login (provado em 30/11/2026) | Ao vivo com propaganda e salto de tempo; [prova](../provas/twitch.md) |
 | 9 | Fase inicial | Vimeo | `stable` só sem login (provado em 30/11/2026) | DRM e verificação de conexão recusados; [prova](../provas/vimeo.md) |
 | 10 | Fase inicial | SoundCloud | `stable` só sem login (provado em 30/11/2026) | Go+ recusado; [prova](../provas/soundcloud.md) |
-| 11 | Vídeo/live | Dailymotion | Planejado | Especificar antes de implementar |
+| 11 | Vídeo/live | Dailymotion | `stable` Vídeos, lives e playlists públicas (15/12/2026) | [Prova e limites](../provas/dailymotion.md) |
 | 12 | Vídeo/live | Rumble | Planejado | Especificar antes de implementar |
 | 13 | Vídeo/live | Odysee | Planejado | Especificar antes de implementar |
 | 14 | Vídeo/live | Bilibili | Planejado | Especificar antes de implementar |

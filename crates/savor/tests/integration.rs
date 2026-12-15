@@ -2352,6 +2352,94 @@ fn probe_bytes(bytes: &[u8], name: &str) -> (u64, u64, String, Option<String>) {
     probe_facebook_streams(&probe_copy.to_string_lossy())
 }
 
+#[tokio::test]
+#[ignore = "acessa um vídeo público do Dailymotion e requer ffprobe"]
+async fn dailymotion_live_best_video_with_audio() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut cfg = config(&dir);
+    cfg.network.ssrf_allow_private_ips = false;
+    let url = savor_domain::urls::CanonicalUrl::parse("https://www.dailymotion.com/video/x84sh87")
+        .unwrap();
+    let res = savor_core::resolve_resource(&url, &cfg)
+        .await
+        .map_err(|e| e.code)
+        .unwrap();
+    assert_eq!(res.identity.extractor_id.as_str(), "dailymotion");
+    let bytes = run_pinterest_live_download(&res, cfg).await;
+    let (width, height, video, audio) = probe_bytes(&bytes, "dailymotion.ts");
+    assert_eq!((width, height), (1920, 1080));
+    assert_eq!(video, "h264");
+    assert_eq!(audio.as_deref(), Some("aac"));
+    assert_eq!(
+        sha256_hex(&bytes),
+        "d92df0273fbff18ca439c1f196ca7240350b71a7a66b03c1b420791f8268aaea"
+    );
+}
+
+#[tokio::test]
+#[ignore = "baixa dois vídeos públicos do Dailymotion e requer ffprobe"]
+async fn dailymotion_live_public_playlist_in_order() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut cfg = config(&dir);
+    cfg.network.ssrf_allow_private_ips = false;
+    let url =
+        savor_domain::urls::CanonicalUrl::parse("https://www.dailymotion.com/playlist/x30ugd")
+            .unwrap();
+    let list = savor_core::resolve_resource(&url, &cfg)
+        .await
+        .map_err(|e| e.code)
+        .unwrap();
+    assert_eq!(list.kind, savor_domain::media::MediaKind::Playlist);
+    let originals = [
+        (
+            "x26yi83",
+            "878f399e4d87f5f1ea05988f1faded8966d3edeb83fde86e9165b8bd117e42c1",
+        ),
+        (
+            "x26xyup",
+            "0a088fcddccc0d2f020b110e9be70be2a7794c733fd656f5ad956d75bf100f40",
+        ),
+    ];
+    assert_eq!(list.children.len(), originals.len());
+    for (child, (id, hash)) in list.children.iter().zip(originals) {
+        assert_eq!(child.identity.content_id.as_str(), id);
+        let video = savor_core::resolve_resource(&child.canonical_url, &cfg)
+            .await
+            .map_err(|e| e.code)
+            .unwrap();
+        let bytes = run_pinterest_live_download(&video, cfg.clone()).await;
+        assert_eq!(sha256_hex(&bytes), hash);
+        let (width, height, _, audio) = probe_bytes(&bytes, "dailymotion.ts");
+        assert_eq!((width, height), (1280, 720));
+        assert_eq!(audio.as_deref(), Some("aac"));
+    }
+}
+
+#[tokio::test]
+#[ignore = "grava uma live pública do Dailymotion e requer ffmpeg e ffprobe"]
+async fn dailymotion_live_broadcast_with_audio() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut cfg = config(&dir);
+    cfg.network.ssrf_allow_private_ips = false;
+    cfg.download.live_duration_seconds = Some(15);
+    let url = savor_domain::urls::CanonicalUrl::parse("https://www.dailymotion.com/video/x9rji6o")
+        .unwrap();
+    let live = savor_core::resolve_resource(&url, &cfg)
+        .await
+        .map_err(|e| e.code)
+        .unwrap();
+    assert_eq!(live.kind, savor_domain::media::MediaKind::LiveStream);
+    let best = live.formats[0].resolution.unwrap();
+    let bytes = run_pinterest_live_download(&live, cfg).await;
+    let (width, height, _, audio) = probe_bytes(&bytes, "dailymotion.mp4");
+    assert_eq!(
+        (width, height),
+        (u64::from(best.width), u64::from(best.height))
+    );
+    assert_eq!((width, height), (1920, 1080));
+    assert!(audio.is_some());
+}
+
 /// Pin de imagem: baixa o arquivo original (960x960), não a prévia 736x.
 #[tokio::test]
 #[ignore = "acessa o Pinterest real"]

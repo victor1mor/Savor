@@ -1,0 +1,16 @@
+{
+  "id": "x123abc",
+  "title": "Vídeo de exemplo",
+  "duration": 25,
+  "mode": "vod",
+  "stream_type": "recorded",
+  "private": false,
+  "qualities": {
+    "auto": [
+      {
+        "type": "application/x-mpegURL",
+        "url": "https://example.dmcdn.net/video/master.m3u8"
+      }
+    ]
+  }
+}

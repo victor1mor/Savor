@@ -19,6 +19,9 @@ Tabela com tipo, regex/normalização, exemplo sanitizado e resultado esperado.
 
 Vídeo, imagem, galeria, playlist, perfil, canal, story, live, áudio e embed.
 
+Verifique na primeira análise se a plataforma oferece lives e playlists públicas.
+Inclua cada modalidade disponível na implementação e nos testes da mesma versão.
+
 ## Autenticação
 
 Anônimo ou Netscape; cookies obrigatórios/opcionais; domínios de envio; comportamento expirado.
@@ -53,3 +56,7 @@ Região, rate limit, indisponível, privado, removido, age gate e mudanças freq
 ## Critérios de aceite
 
 Lista objetiva; não usar “funciona” sem evidência.
+
+- Em lives, comprove a maior qualidade disponível, a presença de áudio e a duração da gravação.
+- Em playlists, confira a ordem, a paginação e a melhor qualidade de cada item.
+- Documente na prova os limites de acesso, os formatos indisponíveis e os casos sem validação.

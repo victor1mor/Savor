@@ -1,5 +1,5 @@
 use crate::exit_codes;
-use savor::{DownloadRequest, Savor};
+use savor::{DownloadRequest, JobHandle, Savor};
 use savor_core::traits::JobRepository;
 use savor_domain::job::JobState;
 use savor_domain::policies::FormatPolicy;
@@ -61,9 +61,10 @@ pub async fn execute(
     config
         .validate()
         .unwrap_or_else(|e| exit_codes::exit_with_error(exit_codes::INVALID_USAGE, &e.to_string()));
-    // Validate every request before opening the queue, including in dry-run mode.
+    // Valida os links antes da fila. Os vídeos do Dailymotion recebem URLs temporárias ao entrar nela.
     // Playlists e galerias/carrosséis são expandidos nos seus itens filhos.
     let mut planned_jobs = Vec::new();
+    let mut dailymotion_playlists = Vec::new();
     for url in urls {
         let canonical = savor_domain::urls::CanonicalUrl::parse(&url).unwrap_or_else(|_| {
             exit_codes::exit_with_error(exit_codes::INVALID_USAGE, "Invalid URL")
@@ -158,6 +159,10 @@ pub async fn execute(
                     resource.children.len()
                 );
             }
+            if resource.identity.extractor_id.as_str() == "dailymotion" {
+                dailymotion_playlists.push(resource);
+                continue;
+            }
             for child in resource.children {
                 let request = build_download_request(
                     &child.canonical_url.to_string(),
@@ -194,56 +199,143 @@ pub async fn execute(
             planned_jobs.push((request, plan));
         }
     }
-    if dry_run {
-        return;
-    }
-    let client = Savor::builder()
-        .config(config)
-        .build()
-        .await
-        .unwrap_or_else(|e| exit_codes::exit_with_error(exit_codes::STORAGE_ERROR, &e.to_string()));
-    let mut handles = Vec::new();
-    for (request, plan) in planned_jobs {
-        handles.push(
-            client
-                .submit_with_plan(request, plan)
+    let client = if dry_run {
+        None
+    } else {
+        Some(
+            Savor::builder()
+                .config(config.clone())
+                .build()
                 .await
                 .unwrap_or_else(|e| {
                     exit_codes::exit_with_error(exit_codes::STORAGE_ERROR, &e.to_string())
                 }),
-        );
-    }
+        )
+    };
     let mut failed = false;
-    for handle in handles {
-        let job = handle.wait().await.unwrap_or_else(|e| {
-            exit_codes::exit_with_error(exit_codes::STORAGE_ERROR, &e.to_string())
-        });
-        let checkpoint = client
-            .storage
-            .get_checkpoint(&job.id)
-            .await
-            .unwrap_or_else(|e| {
-                exit_codes::exit_with_error(exit_codes::STORAGE_ERROR, &e.to_string())
-            });
-        failed |= job.state != JobState::Completed;
-        if json {
-            crate::json_out::print_object(
-                serde_json::json!({"job_id": job.id, "state": job.state, "checkpoint": checkpoint, "error": job.error_message}),
-            );
-        } else if job.state == JobState::Failed {
-            let reason = job.error_message.as_deref().unwrap_or("erro desconhecido");
-            eprintln!("{}: {} — {}", job.id, job.state, reason);
-        } else {
-            println!(
-                "{}: {} — {:?}",
-                job.id,
-                job.state,
-                checkpoint.and_then(|c| c.data)
+    let mut handles = Vec::new();
+    if let Some(client) = &client {
+        for (request, plan) in planned_jobs {
+            handles.push(
+                client
+                    .submit_with_plan(request, plan)
+                    .await
+                    .unwrap_or_else(|e| {
+                        exit_codes::exit_with_error(exit_codes::STORAGE_ERROR, &e.to_string())
+                    }),
             );
         }
     }
-    client.shutdown().await;
+    let mut empty_playlist_error = None;
+    for list in dailymotion_playlists {
+        let mut pending = std::collections::VecDeque::new();
+        let mut ready = false;
+        let mut first_error = None;
+        for (index, child) in list.children.iter().enumerate() {
+            let position = child
+                .collection
+                .as_ref()
+                .and_then(|c| c.index)
+                .unwrap_or(index as u64 + 1);
+            let item = format!(
+                "{} #{position} ({})",
+                list.identity.content_id.as_str(),
+                child.identity.content_id.as_str()
+            );
+            let request = build_download_request(
+                child.canonical_url.as_str(),
+                &format_policy,
+                output.as_deref(),
+            );
+            let plan = match savor_core::prepare_download(&request, &config).await {
+                Ok(plan) => plan,
+                Err(error) => {
+                    use savor_domain::errors::ErrorCategory;
+                    let code = exit_codes::exit_code_for_error(&error);
+                    first_error.get_or_insert(code);
+                    if matches!(
+                        error.category,
+                        ErrorCategory::Auth | ErrorCategory::Drm | ErrorCategory::Unsupported
+                    ) {
+                        eprintln!("Aviso: item indisponível {item} — {}", error.code);
+                    } else {
+                        failed = true;
+                        eprintln!("Falha ao consultar {item} — {}", error.code);
+                    }
+                    continue;
+                }
+            };
+            ready = true;
+            let Some(client) = client.as_ref() else {
+                crate::json_out::print_object(
+                    serde_json::json!({"dry_run": true, "plan": plan.redacted()}),
+                );
+                continue;
+            };
+            // Evita deixar endereços temporários expirarem na fila de listas grandes.
+            let handle = client
+                .submit_with_plan(request, plan)
+                .await
+                .unwrap_or_else(|e| {
+                    exit_codes::exit_with_error(exit_codes::STORAGE_ERROR, &e.to_string())
+                });
+            pending.push_back((handle, item));
+            if pending.len() >= config.download.concurrency as usize {
+                if let Some((handle, item)) = pending.pop_front() {
+                    failed |= !finish_job(client, handle, json, Some(&item)).await;
+                }
+            }
+        }
+        if let Some(client) = client.as_ref() {
+            for (handle, item) in pending {
+                failed |= !finish_job(client, handle, json, Some(&item)).await;
+            }
+        }
+        if !ready {
+            empty_playlist_error = Some(first_error.unwrap_or(exit_codes::NETWORK_FAILURE));
+        }
+    }
+    if let Some(client) = client {
+        for handle in handles {
+            failed |= !finish_job(&client, handle, json, None).await;
+        }
+        client.shutdown().await;
+    }
+    if let Some(code) = empty_playlist_error {
+        std::process::exit(code);
+    }
     if failed {
         std::process::exit(exit_codes::NETWORK_FAILURE);
     }
+}
+
+async fn finish_job(client: &Savor, handle: JobHandle, json: bool, item: Option<&str>) -> bool {
+    let job = handle
+        .wait()
+        .await
+        .unwrap_or_else(|e| exit_codes::exit_with_error(exit_codes::STORAGE_ERROR, &e.to_string()));
+    let checkpoint = client
+        .storage
+        .get_checkpoint(&job.id)
+        .await
+        .unwrap_or_else(|e| exit_codes::exit_with_error(exit_codes::STORAGE_ERROR, &e.to_string()));
+    if let Some(item) = item.filter(|_| job.state != JobState::Completed) {
+        eprintln!("Falha ao baixar {item} — {}", job.state);
+    }
+    if json {
+        crate::json_out::print_object(
+            serde_json::json!({"job_id": job.id, "state": job.state, "checkpoint": checkpoint, "error": job.error_message}),
+        );
+    } else if job.state == JobState::Failed {
+        let reason = job.error_message.as_deref().unwrap_or("erro desconhecido");
+        eprintln!("{}: {} — {}", job.id, job.state, reason);
+    } else {
+        println!(
+            "{}: {} — {:?}",
+            job.id,
+            job.state,
+            checkpoint.and_then(|c| c.data)
+        );
+    }
+    job.state == JobState::Completed
 }

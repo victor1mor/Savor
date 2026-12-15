@@ -226,6 +226,30 @@ async fn f2_live_refresh_error_keeps_downloaded_segments() {
 }
 
 #[tokio::test]
+async fn hls_missing_segment_reports_status_without_temporary_address() {
+    let client = Arc::new(Script::default());
+    let manifest = u("vod.m3u8");
+    let segment = "https://media.dmcdn.net/temporary/video.ts";
+    client.ok(
+        &manifest,
+        format!("#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:2,\n{segment}\n#EXT-X-ENDLIST\n"),
+    );
+    client.push(segment, HttpResponse::new(404, segment, Vec::new()));
+    let temp = tempdir().unwrap();
+    let err = downloader(&client)
+        .transfer(
+            TransferContext::new(temp.path(), temp.path()),
+            artifact(&manifest),
+        )
+        .await
+        .unwrap_err()
+        .to_savor_error();
+    assert_eq!(err.code.as_str(), "HLS_SEGMENT_FETCH_FAILED");
+    assert_eq!(err.technical_context.as_deref(), Some("404"));
+    assert!(!err.user_message.contains("temporary"));
+}
+
+#[tokio::test]
 async fn f2_live_refresh_error_with_nothing_downloaded_is_still_error() {
     let client = Arc::new(Script::default());
     // Janela inicial vazia, depois a playlist some.
@@ -936,6 +960,35 @@ fn served_master_with_audio(client: &Script) {
     client.ok(&u("ai.mp4"), "AI_");
     client.ok(&u("a0.m4s"), "A0_");
     client.ok(&u("a1.m4s"), "A1_");
+}
+
+#[tokio::test]
+async fn live_audio_rounding_does_not_append_an_extra_segment() {
+    let client = Arc::new(Script::default());
+    client.ok(&u("master.m3u8"), MASTER_WITH_AUDIO);
+    for (track, duration) in [("v", "3"), ("a", "2.995374")] {
+        let mut body = String::from("#EXTM3U\n#EXT-X-TARGETDURATION:3\n");
+        for i in 0..4 {
+            let file = format!("{track}{i}.ts");
+            body.push_str(&format!("#EXTINF:{duration},\n{file}\n"));
+            client.ok(&u(&file), track);
+        }
+        client.ok(&u(&format!("{track}.m3u8")), &body);
+    }
+    let merge = Arc::new(FakeMerge::writing(b"MERGED"));
+    let temp = tempdir().unwrap();
+    downloader(&client)
+        .with_max_live_duration(Duration::from_secs(6))
+        .with_media_backend(merge.clone())
+        .transfer(
+            TransferContext::new(temp.path(), temp.path()),
+            artifact(&u("master.m3u8")),
+        )
+        .await
+        .unwrap();
+    let (video, audio, _) = merge.seen.lock().unwrap().clone().unwrap();
+    assert_eq!(video, b"vv");
+    assert_eq!(audio, b"aa");
 }
 
 #[tokio::test]

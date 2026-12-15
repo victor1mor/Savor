@@ -1,0 +1,17 @@
+{
+  "id": "x123abc",
+  "title": "Transmissão de exemplo",
+  "duration": 0,
+  "mode": "live",
+  "stream_type": "live",
+  "live_public_status": "on_air",
+  "private": false,
+  "qualities": {
+    "auto": [
+      {
+        "type": "application/x-mpegURL",
+        "url": "https://example.dmcdn.net/video/master.m3u8"
+      }
+    ]
+  }
+}

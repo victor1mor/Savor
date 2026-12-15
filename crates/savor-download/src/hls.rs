@@ -538,15 +538,18 @@ impl HlsDownloader {
         })?;
 
         if !retried.response.is_success() {
-            return Err(DownloadError::Core(SavorError::network(
-                "HLS_MANIFEST_FETCH_FAILED",
-                format!(
-                    "Status HTTP {} ao obter manifest HLS {} ({})",
-                    retried.response.status_code,
-                    manifest_url,
-                    retried.failure_detail(self.retry.max_retry_after)
-                ),
-            )));
+            return Err(DownloadError::Core(
+                SavorError::network(
+                    "HLS_MANIFEST_FETCH_FAILED",
+                    format!(
+                        "Status HTTP {} ao obter manifest HLS {} ({})",
+                        retried.response.status_code,
+                        savor_domain::redaction::redact_url(manifest_url),
+                        retried.failure_detail(self.retry.max_retry_after)
+                    ),
+                )
+                .with_context(retried.response.status_code.to_string()),
+            ));
         }
         let resp = retried.response;
         let final_url = if Url::parse(&resp.final_url).is_ok() {
@@ -1085,7 +1088,14 @@ impl HlsDownloader {
 
             if live {
                 if let Some(max_dur) = self.max_live_duration {
-                    if state.queued_media_secs >= max_dur.as_secs_f64() {
+                    // ponytail: aceite até um quadro AAC (1024 amostras a 44,1 kHz)
+                    // de diferença para não anexar outro segmento inteiro de áudio.
+                    let tolerance = if state.track == AUDIO_TRACK {
+                        1024.0 / 44_100.0
+                    } else {
+                        0.0
+                    };
+                    if state.queued_media_secs + tolerance >= max_dur.as_secs_f64() {
                         limit_reached = true;
                         break;
                     }
@@ -1483,16 +1493,19 @@ async fn download_fragment(job: FragmentJob) -> Result<FragOutcome, DownloadErro
     })?;
 
     if !retried.response.is_success() {
-        return Err(DownloadError::Core(SavorError::network(
-            "HLS_SEGMENT_FETCH_FAILED",
-            format!(
-                "Status HTTP {} ao baixar fragmento HLS ({}) na URL {} ({})",
-                retried.response.status_code,
-                task.label,
-                task.url,
-                retried.failure_detail(retry.max_retry_after)
-            ),
-        )));
+        return Err(DownloadError::Core(
+            SavorError::network(
+                "HLS_SEGMENT_FETCH_FAILED",
+                format!(
+                    "Status HTTP {} ao baixar fragmento HLS ({}) na URL {} ({})",
+                    retried.response.status_code,
+                    task.label,
+                    savor_domain::redaction::redact_url(&task.url),
+                    retried.failure_detail(retry.max_retry_after)
+                ),
+            )
+            .with_context(retried.response.status_code.to_string()),
+        ));
     }
     let attempts = retried.attempts;
     let status = retried.response.status_code;

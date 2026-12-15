@@ -3,7 +3,7 @@
 Veja a [política de compatibilidade](../especificacao/32_POLITICA_DE_COMPATIBILIDADE.md).
 Em 14/12/2026, os testes cobriram o CDN público do Discord. O caso opcional de anexo assinado não foi repetido. As provas individuais preservam medições anteriores.
 
-O Savor possui 24 extratores de sites com download verificado e aceita URLs diretas. Spotify e Deezer aparecem apenas para documentar a recusa por DRM.
+O Savor possui 25 extratores de sites com download verificado e aceita URLs diretas. Spotify e Deezer aparecem apenas para documentar a recusa por DRM.
 
 | Extractor | Estado | Última verificação real | Provado contra o site real | Limitações conhecidas | Evidência / Canary |
 |---|---|---|---|---|---|
@@ -34,6 +34,7 @@ O Savor possui 24 extratores de sites com download verificado e aceita URLs dire
 | `snapchat_stories_publicos` | `stable` | 2026-12-14 | Spotlight, story ativa de perfil público e snap individual | Stories expiram em 24 horas. O Savor recusa perfis pessoais. | [Prova](../provas/snapchat.md) |
 | `vsco` | `stable` | 2026-12-15 | Foto JPEG de 1537 × 1537 e vídeo MP4 de 360 × 640, com SHA-256 igual ao arquivo do CDN em ambos os casos. | Uma publicação pública por vez. Verificações de acesso podem causar HTTP 403. | [Prova e canário](../provas/vsco.md) |
 | `onedrive_publico` | `stable` | 2026-12-15 | A CLI baixou um PNG e um MP4 com vídeo H.264 e áudio AAC do OneDrive pessoal. Os dois SHA-256 coincidiram com os dos originais obtidos pelo botão oficial. | Links públicos individuais com download permitido. O visualizador recusou o pedido direto com HTTP 403. A prova usou Edge isolado com Python e Playwright no Windows, sem login. | [Prova e canário](../provas/onedrive_publico.md) |
+| `dailymotion` | `stable` | 2026-12-15 | Vídeo e live em 1080p com áudio AAC. Playlist com dois vídeos em 720p. Em mais quatro listas, 863 downloads com áudio e 218 hashes conferidos com o CDN. | O site pode omitir IDs. Um vídeo retornou HTTP 503. Faixas separadas exigem FFmpeg e ffprobe. Sem login ou DRM. | [Prova](../provas/dailymotion.md) |
 
 Demais extratores em `crates/savor-extractors/src` permanecem fora do worker de produção (`planned` / não verificados online) até receberem prova real individual.
 

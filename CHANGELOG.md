@@ -1,5 +1,9 @@
 # Histórico de mudanças do Savor
 
+## [0.4.0]
+
+- O Savor agora baixa vídeos e playlists públicas do Dailymotion e grava lives na maior qualidade disponível. As playlists seguem até a última página, com aviso sobre vídeos indisponíveis. Use `--live-duration` para definir a duração em segundos.
+
 ## [0.3.0]
 
 - O Savor agora baixa fotos e vídeos originais de links públicos individuais do OneDrive pessoal. Se o visualizador recusar o acesso direto, o Savor usa o botão oficial em um navegador isolado, sem login. Veja [como preparar o navegador](docs/extractors/onedrive-publico.md).

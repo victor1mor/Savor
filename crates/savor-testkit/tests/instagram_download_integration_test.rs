@@ -451,7 +451,7 @@ async fn test_resolve_resource_routes_instagram_and_keeps_other_sites_unavailabl
     let cfg = savor_config::Config::default();
 
     // Outro site não ligado continua retornando ONLINE_EXTRACTOR_UNAVAILABLE
-    let other_url = CanonicalUrl::parse("https://www.dailymotion.com/video/x8savor").unwrap();
+    let other_url = CanonicalUrl::parse("https://unsupported.invalid/video/x8savor").unwrap();
     let other_err = savor_core::resolve_resource(&other_url, &cfg)
         .await
         .expect_err("Site não ligado deve falhar");

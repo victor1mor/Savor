@@ -3,6 +3,7 @@
 //! Extractors oficiais internos embutidos no Savor.
 
 pub mod apple_podcasts;
+pub mod dailymotion;
 pub mod dash_direct;
 pub mod deezer;
 pub mod direct_url;
@@ -47,6 +48,7 @@ pub mod youporn;
 pub mod youtube;
 
 pub use apple_podcasts::ApplePodcastsExtractor;
+pub use dailymotion::DailymotionExtractor;
 pub use dash_direct::DashDirectExtractor;
 pub use deezer::DeezerExtractor;
 pub use direct_url::DirectUrlExtractor;

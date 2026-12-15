@@ -48,7 +48,7 @@ Se o download falhar, guarde os arquivos parciais para uma possível retomada.
 
 ## Sites suportados
 
-O Savor aceita mídia pública nos 24 sites abaixo.
+O Savor aceita mídia pública nos 25 sites abaixo.
 A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 
 | Tipo de conteúdo | Sites com download verificado |
@@ -56,6 +56,7 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 | Vídeos e transmissões | YouTube, TikTok, Twitch, Vimeo e Kwai |
 | Publicações e galerias | Instagram, Facebook, Pinterest, Tumblr e Reddit |
 | Fotos e GIFs | Flickr, Imgur e Giphy |
+| Vídeos, lives e playlists públicas | Dailymotion |
 | Fotos e vídeos de publicações individuais | VSCO |
 | Áudio | SoundCloud e episódios públicos do Apple Podcasts |
 | Vídeos do Spotlight e stories ativas de perfis públicos | Snapchat |
@@ -64,6 +65,22 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 | Mensagens e mídia pública | Telegram em canais públicos e Discord por link de mídia |
 | Arquivos de mídia compartilhados por link público | Google Drive e Dropbox |
 | Fotos e vídeos originais por link público individual | OneDrive pessoal |
+
+No **Dailymotion**, cole o link do vídeo, da live ou da playlist pública.
+O Savor escolhe a maior qualidade disponível para cada item.
+Nas playlists, percorre todas as páginas e avisa quais vídeos ficaram indisponíveis.
+Se o site omitir os identificadores, o aviso mostra quantos vídeos ficaram de fora.
+Também aceita links de vídeo `dai.ly` e de incorporação.
+
+```powershell
+savor-cli download https://www.dailymotion.com/playlist/x30ugd -o saida
+savor-cli download https://www.dailymotion.com/video/x9rji6o -o saida --live-duration 60
+```
+
+Para gravar até pressionar Ctrl+C, omita `--live-duration`.
+A duração pode variar porque a gravação usa segmentos inteiros.
+Instale FFmpeg e ffprobe para juntar áudio e vídeo separados.
+[Veja a prova e os limites](docs/provas/dailymotion.md).
 
 **Reddit** exigiu uma sessão legítima da própria conta no ambiente testado.
 Links para pastas, perfis inteiros ou canais completos ficam fora desta lista.

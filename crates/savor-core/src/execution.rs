@@ -27,13 +27,13 @@ use savor_extractor_sdk::{
     ExtractorHttpResponse,
 };
 use savor_extractors::{
-    ApplePodcastsExtractor, DashDirectExtractor, DeezerExtractor, DirectUrlExtractor,
-    DiscordMidiaPublicaExtractor, DropboxPublicoExtractor, FacebookExtractor, FlickrExtractor,
-    GiphyExtractor, GoogleDrivePublicoExtractor, HlsDirectExtractor, ImgurExtractor,
-    InstagramExtractor, KwaiExtractor, OneDrivePublicoExtractor, PinterestExtractor,
-    RedditExtractor, SnapchatStoriesPublicosExtractor, SoundCloudExtractor, SpotifyExtractor,
-    SteamExtractor, TelegramPublicoExtractor, TikTokExtractor, TumblrExtractor, TwitchExtractor,
-    VimeoExtractor, VscoExtractor, XTwitterExtractor, YouTubeExtractor,
+    ApplePodcastsExtractor, DailymotionExtractor, DashDirectExtractor, DeezerExtractor,
+    DirectUrlExtractor, DiscordMidiaPublicaExtractor, DropboxPublicoExtractor, FacebookExtractor,
+    FlickrExtractor, GiphyExtractor, GoogleDrivePublicoExtractor, HlsDirectExtractor,
+    ImgurExtractor, InstagramExtractor, KwaiExtractor, OneDrivePublicoExtractor,
+    PinterestExtractor, RedditExtractor, SnapchatStoriesPublicosExtractor, SoundCloudExtractor,
+    SpotifyExtractor, SteamExtractor, TelegramPublicoExtractor, TikTokExtractor, TumblrExtractor,
+    TwitchExtractor, VimeoExtractor, VscoExtractor, XTwitterExtractor, YouTubeExtractor,
 };
 use savor_media::dash::selector::DashSelectionCriteria;
 use savor_media::hls::selector::HlsSelectionCriteria;
@@ -77,6 +77,7 @@ pub fn online_descriptors() -> Vec<savor_extractor_sdk::ExtractorDescriptor> {
         ApplePodcastsExtractor::new().descriptor().clone(),
         DiscordMidiaPublicaExtractor::new().descriptor().clone(),
         SnapchatStoriesPublicosExtractor::new().descriptor().clone(),
+        DailymotionExtractor::new().descriptor().clone(),
         VscoExtractor::new().descriptor().clone(),
         OneDrivePublicoExtractor::new().descriptor().clone(),
         HlsDirectExtractor::new().descriptor().clone(),
@@ -305,6 +306,7 @@ fn uses_direct_url_extractor(url: &CanonicalUrl) -> bool {
         && !is_discord_cdn_url(url)
         && !url.as_url().host_str().is_some_and(|host| {
             VscoExtractor::is_supported_host(host)
+                || DailymotionExtractor::is_supported_host(host)
                 || OneDrivePublicoExtractor::is_supported_host(host)
         })
 }
@@ -633,7 +635,7 @@ pub async fn resolve_resource(
             .await
             .map_err(savor_domain::errors::SavorError::from)
     } else {
-        let extractors: [Box<dyn Extractor>; 28] = [
+        let extractors: [Box<dyn Extractor>; 29] = [
             Box::new(YouTubeExtractor::try_new()?),
             Box::new(InstagramExtractor::try_new()?),
             Box::new(TikTokExtractor::try_new()?),
@@ -658,6 +660,7 @@ pub async fn resolve_resource(
             Box::new(ApplePodcastsExtractor::try_new()?),
             Box::new(DiscordMidiaPublicaExtractor::try_new()?),
             Box::new(SnapchatStoriesPublicosExtractor::try_new()?),
+            Box::new(DailymotionExtractor::try_new()?),
             Box::new(VscoExtractor::try_new()?),
             Box::new(OneDrivePublicoExtractor::try_new()?),
             // Link direto de manifesto (`.m3u8`, `.mpd`): existiam e não estavam ligados à CLI.
@@ -1275,7 +1278,7 @@ impl DownloadProcessor {
             (partial.clone(), Some(hash), len)
         } else {
             let format = &plan.selected_formats[0];
-            let result = match format.protocol {
+            let mut result = match format.protocol {
                 Protocol::Hls | Protocol::Dash => {
                     self.download_staged_manifest(
                         &stage_target,
@@ -1295,6 +1298,40 @@ impl DownloadProcessor {
                     .await
                 }
             };
+            // A URL do CDN pode expirar entre a leitura da playlist e a transferência.
+            // Consulte o player público uma única vez, preservando o vídeo e a qualidade.
+            if plan.resource_identity.extractor_id.as_str() == "dailymotion"
+                && format.media_kind == MediaKind::Video
+                && result
+                    .as_ref()
+                    .is_err_and(|e| e.technical_context.as_deref() == Some("HLS_URL_STALE"))
+                && self.state(&job.id).await?.state == JobState::Downloading
+            {
+                if let Some(request) = self
+                    .storage
+                    .get_request(&plan.request_id)
+                    .await
+                    .map_err(storage_error)?
+                {
+                    let fresh = prepare_download(&request, &self.config).await?;
+                    if let [replacement] = fresh.selected_formats.as_slice() {
+                        if fresh.resource_identity == plan.resource_identity
+                            && replacement.protocol == Protocol::Hls
+                            && replacement.media_kind == MediaKind::Video
+                            && visual_quality(replacement) >= visual_quality(format)
+                        {
+                            result = self
+                                .download_staged_manifest(
+                                    &stage_target,
+                                    replacement,
+                                    artifact_id,
+                                    filename.clone(),
+                                )
+                                .await;
+                        }
+                    }
+                }
+            }
             match result {
                 Ok(report) => {
                     let partial = staging.staged_artifact_path(artifact_id);
@@ -1466,6 +1503,21 @@ fn hash_file_blake3(path: &std::path::Path) -> SavorResult<(String, u64)> {
 /// de propósito) é `JOB_INTERRUPTED`, como no download direto; não é falha de transferência.
 fn manifest_transfer_error(error: savor_domain::errors::DownloadError) -> SavorError {
     match error {
+        savor_domain::errors::DownloadError::Core(err)
+            if matches!(
+                err.code.as_str(),
+                "HLS_MANIFEST_FETCH_FAILED" | "HLS_SEGMENT_FETCH_FAILED"
+            ) && matches!(
+                err.technical_context.as_deref(),
+                Some("403" | "404" | "410")
+            ) =>
+        {
+            SavorError::network(
+                "TRANSFER_FAILED",
+                savor_config::redact_sensitive_info(&err.to_string()),
+            )
+            .with_context("HLS_URL_STALE")
+        }
         savor_domain::errors::DownloadError::Paused(_)
         | savor_domain::errors::DownloadError::Cancelled(_) => {
             SavorError::internal("JOB_INTERRUPTED", "Transfer paused or cancelled")
@@ -2277,6 +2329,25 @@ mod staging_tests {
         }
     }
     use savor_domain::errors::DownloadError;
+
+    #[test]
+    fn hls_refresh_only_for_rejected_media_urls() {
+        for (code, status, expected) in [
+            ("HLS_SEGMENT_FETCH_FAILED", "404", true),
+            ("HLS_MANIFEST_FETCH_FAILED", "403", true),
+            ("HLS_MANIFEST_FETCH_FAILED", "410", true),
+            ("HLS_MANIFEST_FETCH_FAILED", "429", false),
+            ("HLS_DRM_UNSUPPORTED", "403", false),
+        ] {
+            let error = savor_domain::errors::SavorError::network(code, "HLS").with_context(status);
+            let mapped = manifest_transfer_error(DownloadError::Core(error));
+            assert_eq!(mapped.code.as_str(), "TRANSFER_FAILED");
+            assert_eq!(
+                mapped.technical_context.as_deref() == Some("HLS_URL_STALE"),
+                expected
+            );
+        }
+    }
 
     /// Pausa/cancelamento do HLS ou DASH é job interrompido, não falha de transferência.
     #[test]

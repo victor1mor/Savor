@@ -36,8 +36,8 @@ pub enum Commands {
         #[arg(long)]
         cookies: Option<String>,
 
-        /// Duração máxima em segundos para gravação de lives (sem esta flag, grava até Ctrl+C)
-        #[arg(long)]
+        /// Duração em segundos para gravar uma live, em segmentos inteiros (sem limite, use Ctrl+C)
+        #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
         live_duration: Option<u64>,
 
         /// Número máximo de downloads simultâneos

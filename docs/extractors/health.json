@@ -735,6 +735,32 @@
         "isolated_browser_download"
       ],
       "proof": "docs/provas/onedrive_publico.md"
+    },
+    {
+      "id": "dailymotion",
+      "state": "stable",
+      "verified_at": "2026-12-15",
+      "canary_urls": [
+        "https://www.dailymotion.com/video/x84sh87",
+        "https://www.dailymotion.com/playlist/x30ugd",
+        "https://www.dailymotion.com/video/x9rji6o"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored dailymotion",
+      "cli_health_command": "savor-cli extractor health --json",
+      "capabilities": [
+        "public_video_hls_1080p_h264_aac",
+        "public_live_hls_1080p_separate_aac",
+        "public_playlist_ordered_pagination",
+        "playlist_unavailable_items_reported",
+        "playlist_items_cdn_sha256_verified",
+        "best_variant_cdn_sha256_verified"
+      ],
+      "known_limitations": [
+        "A live precisa estar no ar. Faixas separadas exigem FFmpeg e ffprobe.",
+        "O site pode omitir vídeos da listagem pública. Nesse caso, só é possível informar quantos faltaram.",
+        "Sem canais, perfis, login ou DRM."
+      ],
+      "proof": "docs/provas/dailymotion.md"
     }
   ]
 }
