@@ -2525,6 +2525,7 @@ name = "savor-extractors"
 version = "0.2.0"
 dependencies = [
  "async-trait",
+ "blake3",
  "savor-api-types",
  "savor-domain",
  "savor-extractor-sdk",

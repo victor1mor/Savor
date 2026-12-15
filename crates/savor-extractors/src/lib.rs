@@ -89,3 +89,35 @@ pub use xhamster::XHamsterExtractor;
 pub use xvideos::XVideosExtractor;
 pub use youporn::YouPornExtractor;
 pub use youtube::YouTubeExtractor;
+
+fn retry_after(value: &str) -> Option<String> {
+    let value = value.trim();
+    if let Ok(seconds) = value.parse::<u64>() {
+        return Some(format!("{seconds} segundos"));
+    }
+    // Só reproduza datas HTTP no formato padrão, nunca texto arbitrário do servidor.
+    if value.len() != 29 || !value.is_ascii() {
+        return None;
+    }
+    let weekdays = ["Mon,", "Tue,", "Wed,", "Thu,", "Fri,", "Sat,", "Sun,"];
+    let months = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let fields: Vec<_> = value.split(' ').collect();
+    let [weekday, day, month, year, time, "GMT"] = fields[..] else {
+        return None;
+    };
+    let number = |s: &str| s.len() == 2 && s.bytes().all(|c| c.is_ascii_digit());
+    (weekdays.contains(&weekday)
+        && months.contains(&month)
+        && number(day)
+        && ("01"..="31").contains(&day)
+        && year.len() == 4
+        && year.bytes().all(|c| c.is_ascii_digit())
+        && time.len() == 8
+        && time.split(':').all(number)
+        && &time[..2] <= "23"
+        && &time[3..5] <= "59"
+        && &time[6..] <= "60")
+        .then(|| value.to_string())
+}

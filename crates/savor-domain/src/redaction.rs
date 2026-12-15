@@ -170,6 +170,9 @@ impl Redactor {
     /// Redigir especificamente URLs com query secrets ou credenciais de autorização no authority.
     pub fn redact_url(url_str: &str) -> String {
         if let Ok(mut url) = Url::parse(url_str) {
+            if url.host_str() == Some("1drv.ms") {
+                return format!("https://1drv.ms/{REDACTED_PLACEHOLDER}");
+            }
             // 1. Redigir user / password do authority (proxy ou http auth)
             if !url.username().is_empty() || url.password().is_some() {
                 let username = if url.username().is_empty() {

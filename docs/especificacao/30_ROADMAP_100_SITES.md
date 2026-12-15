@@ -117,7 +117,7 @@ O [quadro de compatibilidade](../extractors/HEALTH.md) distingue downloads verif
 | 97 | Adulto | Eporner | Planejado | Especificar antes de implementar |
 | 98 | Arquivos públicos | Google Drive — compartilhamento público | `stable` só links públicos de arquivo (provado em 02/12/2026) | [prova](../provas/google-drive-publico.md) |
 | 99 | Arquivos públicos | Dropbox — compartilhamento público | `stable` só links públicos (provado em 01/12/2026) | [prova](../provas/dropbox-publico.md) |
-| 100 | Arquivos públicos | OneDrive — compartilhamento público | Planejado | Especificar antes de implementar |
+| 100 | Arquivos públicos | OneDrive — compartilhamento público | `experimental` | O serviço recusou o acesso anônimo do Savor. [Download ainda sem comprovação](../provas/onedrive_publico.md). |
 
 ## Generic resolvers fora da contagem
 

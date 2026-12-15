@@ -30,10 +30,10 @@ use savor_extractors::{
     ApplePodcastsExtractor, DashDirectExtractor, DeezerExtractor, DirectUrlExtractor,
     DiscordMidiaPublicaExtractor, DropboxPublicoExtractor, FacebookExtractor, FlickrExtractor,
     GiphyExtractor, GoogleDrivePublicoExtractor, HlsDirectExtractor, ImgurExtractor,
-    InstagramExtractor, KwaiExtractor, PinterestExtractor, RedditExtractor,
-    SnapchatStoriesPublicosExtractor, SoundCloudExtractor, SpotifyExtractor, SteamExtractor,
-    TelegramPublicoExtractor, TikTokExtractor, TumblrExtractor, TwitchExtractor, VimeoExtractor,
-    VscoExtractor, XTwitterExtractor, YouTubeExtractor,
+    InstagramExtractor, KwaiExtractor, OneDrivePublicoExtractor, PinterestExtractor,
+    RedditExtractor, SnapchatStoriesPublicosExtractor, SoundCloudExtractor, SpotifyExtractor,
+    SteamExtractor, TelegramPublicoExtractor, TikTokExtractor, TumblrExtractor, TwitchExtractor,
+    VimeoExtractor, VscoExtractor, XTwitterExtractor, YouTubeExtractor,
 };
 use savor_media::dash::selector::DashSelectionCriteria;
 use savor_media::hls::selector::HlsSelectionCriteria;
@@ -78,6 +78,7 @@ pub fn online_descriptors() -> Vec<savor_extractor_sdk::ExtractorDescriptor> {
         DiscordMidiaPublicaExtractor::new().descriptor().clone(),
         SnapchatStoriesPublicosExtractor::new().descriptor().clone(),
         VscoExtractor::new().descriptor().clone(),
+        OneDrivePublicoExtractor::new().descriptor().clone(),
         HlsDirectExtractor::new().descriptor().clone(),
         DashDirectExtractor::new().descriptor().clone(),
     ]
@@ -302,10 +303,10 @@ fn uses_direct_url_extractor(url: &CanonicalUrl) -> bool {
         && !is_imgur_cdn_url(url)
         && !is_dropbox_share_url(url)
         && !is_discord_cdn_url(url)
-        && !url
-            .as_url()
-            .host_str()
-            .is_some_and(VscoExtractor::is_supported_host)
+        && !url.as_url().host_str().is_some_and(|host| {
+            VscoExtractor::is_supported_host(host)
+                || OneDrivePublicoExtractor::is_supported_host(host)
+        })
 }
 
 fn merged_container_ext(video: &MediaFormat, audio: &MediaFormat) -> &'static str {
@@ -632,7 +633,7 @@ pub async fn resolve_resource(
             .await
             .map_err(savor_domain::errors::SavorError::from)
     } else {
-        let extractors: [Box<dyn Extractor>; 27] = [
+        let extractors: [Box<dyn Extractor>; 28] = [
             Box::new(YouTubeExtractor::try_new()?),
             Box::new(InstagramExtractor::try_new()?),
             Box::new(TikTokExtractor::try_new()?),
@@ -658,6 +659,7 @@ pub async fn resolve_resource(
             Box::new(DiscordMidiaPublicaExtractor::try_new()?),
             Box::new(SnapchatStoriesPublicosExtractor::try_new()?),
             Box::new(VscoExtractor::try_new()?),
+            Box::new(OneDrivePublicoExtractor::try_new()?),
             // Link direto de manifesto (`.m3u8`, `.mpd`): existiam e não estavam ligados à CLI.
             // Pontuação baixa: o extrator do site, quando reconhece a URL, ganha.
             Box::new(HlsDirectExtractor::new()),

@@ -16,6 +16,7 @@ savor-domain = { workspace = true }
 savor-api-types = { workspace = true }
 savor-media = { workspace = true }
 async-trait = { workspace = true }
+blake3 = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

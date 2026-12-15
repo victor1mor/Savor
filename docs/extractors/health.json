@@ -724,6 +724,15 @@
         "public_post_direct_mp4"
       ],
       "proof": "docs/provas/vsco.md"
+    },
+    {
+      "id": "onedrive_publico",
+      "state": "experimental",
+      "verified_at": "2026-12-15",
+      "capabilities": [
+        "public_share_probe"
+      ],
+      "proof": "docs/provas/onedrive_publico.md"
     }
   ]
 }

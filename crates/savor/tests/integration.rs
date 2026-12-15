@@ -5246,6 +5246,35 @@ async fn discord_midia_publica_live_signed_attachment_download() {
 }
 
 // ============================================================================
+#[tokio::test]
+#[ignore = "requer um link público de foto do OneDrive e o SHA-256 do arquivo original"]
+async fn onedrive_publico_live_original() -> Result<(), String> {
+    let input =
+        std::env::var("SAVOR_ONEDRIVE_PHOTO_URL").map_err(|_| "Falta SAVOR_ONEDRIVE_PHOTO_URL")?;
+    let url = savor_domain::urls::CanonicalUrl::parse(&input).map_err(|_| "Link inválido")?;
+    if url.as_url().host_str() != Some("1drv.ms") || !url.as_url().path().starts_with("/i/c/") {
+        return Err("Use um link público de foto do OneDrive".into());
+    }
+    let dir = tempfile::tempdir().map_err(|_| "Falha na pasta de teste")?;
+    let res = savor_core::resolve_resource(&url, &config(&dir))
+        .await
+        .map_err(|e| e.code.to_string())?;
+    assert_eq!(res.identity.extractor_id.as_str(), "onedrive_publico");
+    assert_eq!(res.kind, savor_domain::media::MediaKind::Image);
+    let expected =
+        std::env::var("SAVOR_ONEDRIVE_SHA256").map_err(|_| "Falta SAVOR_ONEDRIVE_SHA256")?;
+    let bytes = run_pinterest_live_download(&res, config(&dir)).await;
+    assert_eq!(
+        bytes.len() as u64,
+        res.formats[0].byte_count.unwrap().as_u64()
+    );
+    assert!(
+        sha256_hex(&bytes).eq_ignore_ascii_case(expected.trim()),
+        "SHA-256 difere do original"
+    );
+    Ok(())
+}
+
 // VSCO — os endereços incluem o perfil. O canário recebe os links fora do repositório.
 #[tokio::test]
 #[ignore = "requer dois links públicos do VSCO e ffprobe"]

@@ -119,6 +119,7 @@ async fn sequential_requests_to_the_same_host_reuse_one_connection() {
         .await
         .unwrap();
     assert_eq!(first.status_code, 403);
+    assert_eq!(first.body, b"blocked");
     let second = client
         .send(request(&format!("{base}/second")))
         .await
@@ -126,6 +127,31 @@ async fn sequential_requests_to_the_same_host_reuse_one_connection() {
     assert_eq!(second.status_code, 200);
     assert_eq!(second.body, b"ok");
     server.join().unwrap();
+}
+
+#[tokio::test]
+async fn truncated_error_body_preserves_status_but_never_becomes_media() {
+    let client = client();
+    for code in [403, 429, 503, 200, 206] {
+        let listener = TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let url = format!("http://{}/file", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let (mut socket, _) = listener.accept().unwrap();
+            read_request_head(&mut socket);
+            write!(socket, "HTTP/1.1 {code} Test\r\nContent-Length: 10\r\nRetry-After: 35\r\nConnection: close\r\n\r\nabc").unwrap();
+        });
+        let result = client.send(request(&url)).await;
+        server.join().unwrap();
+        if code < 400 {
+            assert_eq!(result.unwrap_err().code.as_str(), "HTTP_TRANSPORT");
+        } else {
+            let response = result.unwrap();
+            assert_eq!(response.status_code, code);
+            assert_eq!(response.headers.get("retry-after"), Some("35"));
+            assert_eq!(response.final_url, url);
+            assert!(response.body.is_empty());
+        }
+    }
 }
 
 #[tokio::test]
