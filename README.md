@@ -32,8 +32,13 @@ savor-cli download "https://cdn.discordapp.com/emojis/1000632669622767686.png" -
 Troque o link por outro que você tenha autorização para baixar.
 Use `savor-cli download --help` para ver as opções de formato e de saída.
 
+Por padrão, o Savor busca a maior qualidade disponível para download.
+Ele compara a resolução das imagens e dos vídeos pela quantidade de pixels.
+Entre vídeos de mesma resolução e entre faixas de áudio, prioriza a maior taxa de bits informada.
 Use `--format worst` para baixar em qualidade menor ou `--format audio` para salvar só o áudio.
+
 Quando o site oferece imagem e som separados, o Savor usa o FFmpeg para juntá-los.
+Se as melhores faixas vierem em formatos diferentes, o resultado pode ser um MKV sem recompressão.
 Sem as ferramentas necessárias, ele procura um arquivo com as duas faixas.
 Se a junção for indispensável, o comando retorna código 8 e informa o que falta.
 
@@ -43,7 +48,7 @@ Se o download falhar, guarde os arquivos parciais para uma possível retomada.
 
 ## Sites suportados
 
-O Savor aceita mídia pública nos 22 sites abaixo.
+O Savor aceita mídia pública nos 23 sites abaixo.
 A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 
 | Tipo de conteúdo | Sites com download verificado |
@@ -51,6 +56,7 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 | Vídeos e transmissões | YouTube, TikTok, Twitch, Vimeo e Kwai |
 | Publicações e galerias | Instagram, Facebook, Pinterest, Tumblr e Reddit |
 | Fotos e GIFs | Flickr, Imgur e Giphy |
+| Fotos e vídeos de publicações individuais | VSCO |
 | Áudio | SoundCloud e episódios públicos do Apple Podcasts |
 | Vídeos do Spotlight e stories ativas de perfis públicos | Snapchat |
 | Vídeos, fotos, galerias e GIFs de publicações públicas | X (Twitter) |
@@ -61,6 +67,7 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 **Reddit** exigiu uma sessão legítima da própria conta no ambiente testado.
 Links para pastas, perfis inteiros ou canais completos ficam fora desta lista.
 
+No VSCO, use o link de uma publicação pública. O site pode exigir uma verificação de acesso e recusar o pedido.
 As stories do Snapchat expiram em 24 horas.
 O Savor recusa episódios exclusivos de assinantes do Apple Podcasts com código 4.
 

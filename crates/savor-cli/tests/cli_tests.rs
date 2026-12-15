@@ -1161,6 +1161,30 @@ fn test_cli_exit_code_4_cookies_file_dropbox() {
 }
 
 #[test]
+fn vsco_cli_publishes_the_extractor_and_rejects_non_post_routes() {
+    Command::cargo_bin("savor-cli")
+        .unwrap()
+        .args(["extractor", "show", "vsco"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("\"state\":\"stable\""))
+        .stdout(predicate::str::contains("\"vsco.co\""));
+
+    for url in [
+        "https://vsco.co/",
+        "https://vsco.co/sample/gallery",
+        "https://vsco.co/sample/media/invalid.jpg",
+    ] {
+        Command::cargo_bin("savor-cli")
+            .unwrap()
+            .args(["inspect", url])
+            .assert()
+            .failure()
+            .code(2);
+    }
+}
+
+#[test]
 fn test_cli_extractor_list_includes_google_drive_publico() {
     Command::cargo_bin("savor-cli")
         .unwrap()

@@ -133,13 +133,22 @@ async fn test_youtube_regular_video_download_flow_and_adaptive_merge() {
     );
 
     // 3. Construção do DownloadPlan com passo de merge
+    let (selected, steps) = savor_core::execution::select_plan_for_resource(
+        &resource,
+        &FormatPolicy::BestQuality,
+        true,
+    )
+    .expect("Plano adaptativo da CLI");
+    assert_eq!(selected[0].format_id, best_video.format_id);
+    assert_eq!(selected[1].format_id, best_audio.format_id);
     let request_id = RequestId::new();
     let mut plan_builder = DownloadPlan::builder(request_id, resource.identity.clone());
     plan_builder
         .effective_format_policy(FormatPolicy::BestQuality)
-        .add_selected_format(best_video.clone())
-        .add_selected_format(best_audio.clone())
-        .add_post_processing_step(PostProcessingStep::MergeVideoAudio);
+        .selected_formats(selected);
+    for step in steps {
+        plan_builder.add_post_processing_step(step);
+    }
 
     let plan = plan_builder.build().expect("Plano de download válido");
     assert_eq!(plan.selected_formats.len(), 2);

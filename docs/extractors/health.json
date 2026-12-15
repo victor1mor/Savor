@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-14",
+  "updated_at": "2026-12-15",
   "policy": "docs/especificacao/32_POLITICA_DE_COMPATIBILIDADE.md",
   "extractors": [
     {
@@ -714,6 +714,16 @@
         "HTTP 429, 5xx, 401/403 e DRM só com casos sintéticos. O juiz yt-dlp 2026.05.16 instalado falha no Spotlight atual (Unable to extract next.js data) e não tem extrator de story; comparação feita com o arquivo baixado direto do CDN. Medido a partir do Brasil em 03/12/2026."
       ],
       "proof": "docs/provas/snapchat.md"
+    },
+    {
+      "id": "vsco",
+      "state": "stable",
+      "verified_at": "2026-12-15",
+      "capabilities": [
+        "public_post_full_image",
+        "public_post_direct_mp4"
+      ],
+      "proof": "docs/provas/vsco.md"
     }
   ]
 }

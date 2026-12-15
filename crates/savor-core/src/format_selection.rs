@@ -1,7 +1,22 @@
-use std::cmp::Ordering;
+use std::cmp::Reverse;
 
 use savor_domain::format_dsl::{Filter, Operator};
 use savor_domain::formats::MediaFormat;
+
+/// A classificação e o plano de download usam os mesmos critérios.
+pub(crate) fn visual_quality(f: &MediaFormat) -> (u64, u64, i32) {
+    let pixels = f.resolution.map_or(0, |r| r.total_pixels());
+    let size = if f.media_kind == savor_domain::media::MediaKind::Image {
+        f.byte_count.map_or(0, |b| b.as_u64())
+    } else {
+        f.bitrate.map_or(0, |b| b.as_bps())
+    };
+    (pixels, size, f.quality_score)
+}
+
+pub(crate) fn audio_quality(f: &MediaFormat) -> (u64, i32) {
+    (f.bitrate.map_or(0, |b| b.as_bps()), f.quality_score)
+}
 
 /// Retorna a melhor imagem de uma lista de formatos de acordo com os critérios (S0079).
 /// Critérios de desempate:
@@ -14,31 +29,7 @@ pub fn rank_images(formats: &[MediaFormat]) -> Vec<&MediaFormat> {
         .filter(|f| f.media_kind == savor_domain::media::MediaKind::Image)
         .collect();
 
-    images.sort_by(|a, b| {
-        // 1. Resolução (Área)
-        let area_a = a.resolution.map(|r| r.total_pixels()).unwrap_or(0);
-        let area_b = b.resolution.map(|r| r.total_pixels()).unwrap_or(0);
-        let cmp_area = area_b.cmp(&area_a); // Descendente
-        if cmp_area != Ordering::Equal {
-            return cmp_area;
-        }
-
-        // 2. Tamanho (Bytes)
-        let bytes_a = a.byte_count.map(|b| b.as_u64()).unwrap_or(0);
-        let bytes_b = b.byte_count.map(|b| b.as_u64()).unwrap_or(0);
-        let cmp_bytes = bytes_b.cmp(&bytes_a); // Descendente
-        if cmp_bytes != Ordering::Equal {
-            return cmp_bytes;
-        }
-
-        // 3. Pontuação de qualidade
-        let cmp_quality = b.quality_score.cmp(&a.quality_score);
-        if cmp_quality != Ordering::Equal {
-            return cmp_quality;
-        }
-
-        Ordering::Equal
-    });
+    images.sort_by_key(|f| Reverse(visual_quality(f)));
 
     images
 }
@@ -116,31 +107,7 @@ pub fn rank_videos<'a>(formats: &'a [MediaFormat], filters: &[Filter]) -> Vec<&'
         .filter(|f| apply_filters(f, filters))
         .collect();
 
-    videos.sort_by(|a, b| {
-        // 1. Resolução (Área)
-        let area_a = a.resolution.map(|r| r.total_pixels()).unwrap_or(0);
-        let area_b = b.resolution.map(|r| r.total_pixels()).unwrap_or(0);
-        let cmp_area = area_b.cmp(&area_a);
-        if cmp_area != Ordering::Equal {
-            return cmp_area;
-        }
-
-        // 2. Bitrate
-        let br_a = a.bitrate.map(|b| b.as_bps()).unwrap_or(0);
-        let br_b = b.bitrate.map(|b| b.as_bps()).unwrap_or(0);
-        let cmp_br = br_b.cmp(&br_a);
-        if cmp_br != Ordering::Equal {
-            return cmp_br;
-        }
-
-        // 3. Pontuação de qualidade
-        let cmp_quality = b.quality_score.cmp(&a.quality_score);
-        if cmp_quality != Ordering::Equal {
-            return cmp_quality;
-        }
-
-        Ordering::Equal
-    });
+    videos.sort_by_key(|f| Reverse(visual_quality(f)));
 
     videos
 }
@@ -153,23 +120,7 @@ pub fn rank_audios<'a>(formats: &'a [MediaFormat], filters: &[Filter]) -> Vec<&'
         .filter(|f| apply_filters(f, filters))
         .collect();
 
-    audios.sort_by(|a, b| {
-        // 1. Bitrate
-        let br_a = a.bitrate.map(|b| b.as_bps()).unwrap_or(0);
-        let br_b = b.bitrate.map(|b| b.as_bps()).unwrap_or(0);
-        let cmp_br = br_b.cmp(&br_a);
-        if cmp_br != Ordering::Equal {
-            return cmp_br;
-        }
-
-        // 2. Pontuação de qualidade
-        let cmp_quality = b.quality_score.cmp(&a.quality_score);
-        if cmp_quality != Ordering::Equal {
-            return cmp_quality;
-        }
-
-        Ordering::Equal
-    });
+    audios.sort_by_key(|f| Reverse(audio_quality(f)));
 
     audios
 }

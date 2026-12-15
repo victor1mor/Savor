@@ -5246,6 +5246,42 @@ async fn discord_midia_publica_live_signed_attachment_download() {
 }
 
 // ============================================================================
+// VSCO — os endereços incluem o perfil. O canário recebe os links fora do repositório.
+#[tokio::test]
+#[ignore = "requer dois links públicos do VSCO e ffprobe"]
+async fn vsco_live_public_originals() -> Result<(), String> {
+    use savor_domain::media::MediaKind;
+
+    for (var, kind, name) in [
+        ("SAVOR_VSCO_PHOTO_URL", MediaKind::Image, "photo.jpg"),
+        ("SAVOR_VSCO_VIDEO_URL", MediaKind::Video, "video.mp4"),
+    ] {
+        let input = std::env::var(var).map_err(|_| format!("Defina {var} para a prova"))?;
+        let url = savor_domain::urls::CanonicalUrl::parse(&input).unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let res = savor_core::resolve_resource(&url, &config(&dir))
+            .await
+            .unwrap();
+        assert_eq!(res.identity.extractor_id.as_str(), "vsco");
+        assert_eq!(res.kind, kind);
+        let bytes = run_pinterest_live_download(&res, config(&dir)).await;
+        if kind == MediaKind::Video {
+            assert_eq!(bytes.get(4..8), Some(b"ftyp".as_slice()));
+        } else {
+            assert!(bytes.starts_with(&[0xff, 0xd8, 0xff]));
+        }
+        let (width, height, _, _) = probe_bytes(&bytes, name);
+        let size = res.formats[0].resolution.unwrap();
+        assert_eq!(
+            (width, height),
+            (u64::from(size.width), u64::from(size.height))
+        );
+        eprintln!("{name} {width}x{height} SHA-256 {}", sha256_hex(&bytes));
+    }
+    Ok(())
+}
+
+// ============================================================================
 // Snapchat-stories-publicos (S0369) — testes ao vivo
 // ============================================================================
 //

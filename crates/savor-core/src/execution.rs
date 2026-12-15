@@ -33,7 +33,7 @@ use savor_extractors::{
     InstagramExtractor, KwaiExtractor, PinterestExtractor, RedditExtractor,
     SnapchatStoriesPublicosExtractor, SoundCloudExtractor, SpotifyExtractor, SteamExtractor,
     TelegramPublicoExtractor, TikTokExtractor, TumblrExtractor, TwitchExtractor, VimeoExtractor,
-    XTwitterExtractor, YouTubeExtractor,
+    VscoExtractor, XTwitterExtractor, YouTubeExtractor,
 };
 use savor_media::dash::selector::DashSelectionCriteria;
 use savor_media::hls::selector::HlsSelectionCriteria;
@@ -43,6 +43,7 @@ use savor_storage::{
     JobRepository, OutboxRepository, PlanRepository, RequestRepository, SqliteStorage,
 };
 
+use crate::format_selection::{audio_quality, visual_quality};
 use crate::JobProcessor;
 
 pub fn direct_descriptor() -> savor_extractor_sdk::ExtractorDescriptor {
@@ -76,6 +77,7 @@ pub fn online_descriptors() -> Vec<savor_extractor_sdk::ExtractorDescriptor> {
         ApplePodcastsExtractor::new().descriptor().clone(),
         DiscordMidiaPublicaExtractor::new().descriptor().clone(),
         SnapchatStoriesPublicosExtractor::new().descriptor().clone(),
+        VscoExtractor::new().descriptor().clone(),
         HlsDirectExtractor::new().descriptor().clone(),
         DashDirectExtractor::new().descriptor().clone(),
     ]
@@ -294,20 +296,16 @@ fn is_discord_cdn_url(url: &CanonicalUrl) -> bool {
 
 /// Direct file links go to `DirectUrlExtractor`, except the Imgur CDN (see `is_imgur_cdn_url`),
 /// Dropbox share links (see `is_dropbox_share_url`) and the Discord CDN (see
-/// `is_discord_cdn_url`).
+/// `is_discord_cdn_url`). A VSCO profile can contain a dot and still be an HTML page.
 fn uses_direct_url_extractor(url: &CanonicalUrl) -> bool {
     is_direct_file_url(url.as_str())
         && !is_imgur_cdn_url(url)
         && !is_dropbox_share_url(url)
         && !is_discord_cdn_url(url)
-}
-
-fn format_height(format: &MediaFormat) -> u32 {
-    format.resolution.map_or(0, |r| r.height)
-}
-
-fn format_bitrate(format: &MediaFormat) -> u64 {
-    format.bitrate.map_or(0, |b| b.as_bps())
+        && !url
+            .as_url()
+            .host_str()
+            .is_some_and(VscoExtractor::is_supported_host)
 }
 
 fn merged_container_ext(video: &MediaFormat, audio: &MediaFormat) -> &'static str {
@@ -338,7 +336,7 @@ fn select_direct_plan(
     let audios = direct
         .clone()
         .filter(|f| f.media_kind == MediaKind::Audio || (f.acodec.is_some() && f.vcodec.is_none()));
-    let audio_key = |f: &&MediaFormat| (format_bitrate(f), f.quality_score);
+    let audio_key = |f: &&MediaFormat| audio_quality(f);
     let single = |f: &MediaFormat| (vec![f.clone()], Vec::new());
     let worst = match policy {
         FormatPolicy::AudioOnly => return audios.max_by_key(audio_key).map(single),
@@ -347,7 +345,7 @@ fn select_direct_plan(
         _ => return None,
     };
 
-    let quality = |f: &&MediaFormat| (format_height(f), format_bitrate(f), f.quality_score);
+    let quality = |f: &&MediaFormat| visual_quality(f);
     let muxed = direct
         .clone()
         .filter(|f| f.vcodec.is_some() && f.acodec.is_some());
@@ -357,14 +355,7 @@ fn select_direct_plan(
     let (muxed, video) = if worst {
         (muxed.min_by_key(quality), videos.min_by_key(quality))
     } else {
-        let video = videos.max_by_key(|f| {
-            (
-                format_height(f),
-                f.ext.eq_ignore_ascii_case("mp4"),
-                format_bitrate(f),
-                f.quality_score,
-            )
-        });
+        let video = videos.max_by_key(|f| (visual_quality(f), f.ext.eq_ignore_ascii_case("mp4")));
         (muxed.max_by_key(quality), video)
     };
 
@@ -375,8 +366,8 @@ fn select_direct_plan(
             let prefer_m4a = video.ext.eq_ignore_ascii_case("mp4");
             audios.max_by_key(|f| {
                 (
-                    prefer_m4a && f.ext.eq_ignore_ascii_case("m4a"),
                     audio_key(f),
+                    prefer_m4a && f.ext.eq_ignore_ascii_case("m4a"),
                 )
             })
         };
@@ -384,9 +375,9 @@ fn select_direct_plan(
             // Uma faixa isolada não substitui o vídeo completo.
             if let Some(combined) = muxed {
                 let prefer_split = if worst {
-                    format_height(video) < format_height(combined)
+                    visual_quality(video) < visual_quality(combined)
                 } else {
-                    format_height(video) > format_height(combined)
+                    visual_quality(video) > visual_quality(combined)
                 };
                 if !ffmpeg_available || !prefer_split {
                     return Some(single(combined));
@@ -458,8 +449,8 @@ fn select_hls_pair_plan(
 ) -> Option<(Vec<MediaFormat>, Vec<PostProcessingStep>)> {
     let videos: Vec<&MediaFormat> = formats.iter().filter(|f| is_hls_video_only(f)).collect();
     let audios: Vec<&MediaFormat> = formats.iter().filter(|f| is_hls_audio_only(f)).collect();
-    let video_key = |f: &&MediaFormat| (format_height(f), format_bitrate(f), f.quality_score);
-    let audio_key = |f: &&MediaFormat| (format_bitrate(f), f.quality_score);
+    let video_key = |f: &&MediaFormat| visual_quality(f);
+    let audio_key = |f: &&MediaFormat| audio_quality(f);
     match policy {
         FormatPolicy::AudioOnly => audios
             .iter()
@@ -496,10 +487,8 @@ pub fn select_plan_for_resource(
     let formats = &resource.formats;
     let live = resource.kind == MediaKind::LiveStream;
     let has_direct = formats.iter().any(is_direct);
-    if (live || !has_direct)
-        && formats.iter().any(is_hls_video_only)
-        && formats.iter().any(is_hls_audio_only)
-    {
+    let hls_pair = formats.iter().any(is_hls_video_only) && formats.iter().any(is_hls_audio_only);
+    if (live || !has_direct) && hls_pair {
         return select_hls_pair_plan(formats, policy, ffmpeg_available)
             .or_else(|| muxed_fallback(formats, policy).map(|f| (vec![f], Vec::new())));
     }
@@ -509,6 +498,18 @@ pub fn select_plan_for_resource(
     }
 
     let direct = select_direct_plan(formats, policy, ffmpeg_available);
+    if hls_pair && ffmpeg_available && matches!(policy, FormatPolicy::BestQuality) {
+        // Áudio desempata vídeos equivalentes. Em empate completo, preferir o direto.
+        return select_hls_pair_plan(formats, policy, ffmpeg_available)
+            .into_iter()
+            .chain(direct)
+            .max_by_key(|(selected, _)| {
+                (
+                    visual_quality(&selected[0]),
+                    selected.get(1).map(audio_quality).unwrap_or_default(),
+                )
+            });
+    }
     // Se o par direto exige FFmpeg, não desviar para um manifesto sem garantia de áudio.
     if has_direct && !matches!(policy, FormatPolicy::AudioOnly) {
         return direct;
@@ -631,7 +632,7 @@ pub async fn resolve_resource(
             .await
             .map_err(savor_domain::errors::SavorError::from)
     } else {
-        let extractors: [Box<dyn Extractor>; 26] = [
+        let extractors: [Box<dyn Extractor>; 27] = [
             Box::new(YouTubeExtractor::try_new()?),
             Box::new(InstagramExtractor::try_new()?),
             Box::new(TikTokExtractor::try_new()?),
@@ -656,6 +657,7 @@ pub async fn resolve_resource(
             Box::new(ApplePodcastsExtractor::try_new()?),
             Box::new(DiscordMidiaPublicaExtractor::try_new()?),
             Box::new(SnapchatStoriesPublicosExtractor::try_new()?),
+            Box::new(VscoExtractor::try_new()?),
             // Link direto de manifesto (`.m3u8`, `.mpd`): existiam e não estavam ligados à CLI.
             // Pontuação baixa: o extrator do site, quando reconhece a URL, ganha.
             Box::new(HlsDirectExtractor::new()),
@@ -1555,6 +1557,26 @@ mod direct_file_tests {
     }
 
     #[test]
+    fn vsco_pages_are_resolved_by_the_site_extractor() {
+        use savor_domain::urls::CanonicalUrl;
+
+        assert!(super::online_descriptors()
+            .iter()
+            .any(|desc| desc.id.as_str() == "vsco"));
+        // Rotas do site com extensão podem ser páginas HTML, não o arquivo.
+        for link in [
+            "https://vsco.co/sample/media/invalid.jpg",
+            "https://www.vsco.co/profile.jpg",
+        ] {
+            assert!(!super::uses_direct_url_extractor(
+                &CanonicalUrl::parse(link).unwrap()
+            ));
+        }
+        let cdn = CanonicalUrl::parse("https://im.vsco.co/photo.jpg").unwrap();
+        assert!(super::uses_direct_url_extractor(&cdn));
+    }
+
+    #[test]
     fn imgur_cdn_goes_to_the_imgur_extractor_not_direct_url() {
         use savor_domain::urls::CanonicalUrl;
 
@@ -1958,7 +1980,75 @@ mod direct_file_tests {
     }
 
     #[test]
-    fn direct_formats_keep_priority_over_separate_hls() {
+    fn best_uses_bitrate_before_container_at_equal_resolution() {
+        use savor_domain::policies::FormatPolicy;
+        let mut resource = separate_direct_tracks();
+        let mut video = resource.formats[0].clone();
+        video.format_id = "higher-rate".into();
+        video.ext = "webm".into();
+        video.vcodec = Some("vp9".into());
+        video.bitrate = Some(Bitrate::from_bps(3_000_000));
+        let mut combined = resource.formats[0].clone();
+        combined.acodec = Some("mp4a".into());
+        combined.bitrate = Some(Bitrate::from_bps(1_000_000));
+        resource.formats.extend([video, combined]);
+        let (formats, steps) =
+            super::select_plan_for_resource(&resource, &FormatPolicy::BestQuality, true).unwrap();
+        assert_eq!(formats[0].format_id, "higher-rate");
+        assert_eq!(formats[1].format_id, "high");
+        assert_eq!(steps, [PostProcessingStep::MergeVideoAudio]);
+        assert_eq!(super::merged_container_ext(&formats[0], &formats[1]), "mkv");
+    }
+
+    #[test]
+    fn best_uses_full_image_area_then_file_size() {
+        use savor_domain::policies::FormatPolicy;
+        use savor_domain::value_objects::Resolution;
+        let image = |id: &str, width, height, bytes: u64| {
+            let mut f = MediaFormat::new(id, "jpg", MediaKind::Image, Protocol::Direct);
+            f.url = Some(MediaUrl::parse("https://example.com/image.jpg").unwrap());
+            f.resolution = Some(Resolution::new(width, height));
+            f.byte_count = Some(bytes.into());
+            f
+        };
+        let mut resource = resource_with(vec![
+            image("original", 2000, 1200, 800_000),
+            image("compressed", 2000, 1200, 200_000),
+            image("preview", 800, 1400, 100_000),
+        ]);
+        resource.kind = MediaKind::Image;
+        let (formats, _) =
+            super::select_plan_for_resource(&resource, &FormatPolicy::BestQuality, false).unwrap();
+        assert_eq!(formats[0].format_id, "original");
+    }
+
+    #[test]
+    fn best_breaks_equal_video_ties_by_audio_then_direct() {
+        use savor_domain::policies::FormatPolicy;
+        let mut formats = hls_pair_formats();
+        let mut video = formats[1].clone();
+        video.protocol = Protocol::Direct;
+        let mut audio = formats[4].clone();
+        audio.protocol = Protocol::Direct;
+        audio.bitrate = Some(Bitrate::from_bps(128_000));
+        formats.extend([video, audio]);
+        for (bps, expected) in [
+            (192_000, Protocol::Hls),
+            (128_000, Protocol::Direct),
+            (96_000, Protocol::Direct),
+        ] {
+            formats[4].bitrate = Some(Bitrate::from_bps(bps));
+            let resource = resource_with(formats.clone());
+            let (chosen, _) =
+                super::select_plan_for_resource(&resource, &FormatPolicy::BestQuality, true)
+                    .unwrap();
+            assert_eq!(chosen[0].protocol, expected);
+            assert_eq!(chosen[1].protocol, expected);
+        }
+    }
+
+    #[test]
+    fn best_compares_direct_and_separate_hls_when_merge_is_possible() {
         use savor_domain::policies::FormatPolicy;
         let mut muxed = MediaFormat::new("18", "mp4", MediaKind::Video, Protocol::Direct);
         muxed.url = Some(MediaUrl::parse("https://cdn.example.com/18.mp4").unwrap());
@@ -1975,13 +2065,16 @@ mod direct_file_tests {
         let ids = |plan: Option<(Vec<MediaFormat>, Vec<PostProcessingStep>)>| {
             plan.map(|(f, s)| (f.into_iter().map(|x| x.format_id).collect::<Vec<_>>(), s))
         };
-        // Recurso com formato direto: a escolha é a MESMA da regra antiga (direto, senão a
-        // primeira lista HLS/DASH), mesmo havendo vídeo e áudio HLS separados.
-        for formats in [
-            vec![muxed.clone()],
-            with_hls_pair,
-            vec![muxed.clone(), manifest.clone()],
-            vec![manifest],
+        let mut higher_direct = hls_pair_formats();
+        let mut uhd = muxed.clone();
+        uhd.resolution = Some(savor_domain::value_objects::Resolution::new(7680, 4320));
+        higher_direct.push(uhd);
+        for (formats, hls_is_better) in [
+            (vec![muxed.clone()], false),
+            (with_hls_pair, true),
+            (higher_direct, false),
+            (vec![muxed.clone(), manifest.clone()], false),
+            (vec![manifest], false),
         ] {
             let resource = resource_with(formats);
             for policy in [
@@ -1990,11 +2083,21 @@ mod direct_file_tests {
                 FormatPolicy::CustomSelector("worst".to_string()),
             ] {
                 for ffmpeg in [true, false] {
-                    let old_rule = super::select_direct_plan(&resource.formats, &policy, ffmpeg)
-                        .or_else(|| super::select_manifest_plan(&resource.formats));
+                    let expected = if hls_is_better && ffmpeg && policy == FormatPolicy::BestQuality
+                    {
+                        Some((
+                            vec!["hls-2160".into(), "hls-audio-high".into()],
+                            vec![PostProcessingStep::MergeVideoAudio],
+                        ))
+                    } else {
+                        ids(
+                            super::select_direct_plan(&resource.formats, &policy, ffmpeg)
+                                .or_else(|| super::select_manifest_plan(&resource.formats)),
+                        )
+                    };
                     assert_eq!(
                         ids(super::select_plan_for_resource(&resource, &policy, ffmpeg)),
-                        ids(old_rule),
+                        expected,
                         "{policy:?} ffmpeg={ffmpeg}"
                     );
                 }

@@ -1,24 +1,24 @@
 #![deny(unsafe_code)]
-#![allow(clippy::empty_loop)]
 
-//! Extrator nativo oficial para VSCO.
+//! Publicações individuais e públicas do VSCO.
 
 use async_trait::async_trait;
 use serde_json::Value;
 
-use savor_domain::errors::ExtractError;
+use savor_domain::errors::{ExtractError, SavorError, SavorResult};
 use savor_domain::formats::MediaFormat;
 use savor_domain::identifiers::{ContentId, ExtractorId, PlatformId};
-use savor_domain::media::{CreatorInfo, MediaKind, Protocol, Thumbnail};
+use savor_domain::media::{MediaKind, Protocol};
 use savor_domain::resource::ResolvedResource;
 use savor_domain::urls::{CanonicalUrl, HostKey, MediaUrl};
 use savor_domain::value_objects::Resolution;
 use savor_extractor_sdk::{
-    ExtractContext, Extractor, ExtractorDescriptor, MatchScore, RefreshRequest, RefreshedMedia,
-    ResolvedResourceBuilder,
+    ExtractContext, Extractor, ExtractorDescriptor, ExtractorHttpRequest, ExtractorHttpResponse,
+    MatchScore, RefreshRequest, RefreshedMedia, ResolvedResourceBuilder,
 };
 
-/// Extrator oficial nativo de VSCO.
+const HOSTS: [&str; 2] = ["vsco.co", "www.vsco.co"];
+
 #[derive(Debug, Clone)]
 pub struct VscoExtractor {
     descriptor: ExtractorDescriptor,
@@ -31,129 +31,198 @@ impl Default for VscoExtractor {
 }
 
 impl VscoExtractor {
-    /// Cria uma nova instância de `VscoExtractor`.
+    pub fn try_new() -> SavorResult<Self> {
+        let hosts = HOSTS
+            .into_iter()
+            .map(HostKey::parse)
+            .collect::<SavorResult<_>>()?;
+        Ok(Self {
+            descriptor: ExtractorDescriptor::new(
+                ExtractorId::parse("vsco")?,
+                "VSCO",
+                "0.2.0",
+                hosts,
+            ),
+        })
+    }
+
     pub fn new() -> Self {
-        let extractor_id = ExtractorId::parse("vsco").unwrap_or_else(|_| loop {});
-
-        let supported_hosts = vec![
-            HostKey::parse("vsco.co").unwrap_or_else(|_| loop {}),
-            HostKey::parse("www.vsco.co").unwrap_or_else(|_| loop {}),
-            HostKey::parse("image.vsco.co").unwrap_or_else(|_| loop {}),
-            HostKey::parse("video.vsco.co").unwrap_or_else(|_| loop {}),
-        ];
-
-        let descriptor =
-            ExtractorDescriptor::new(extractor_id, "VSCO Extractor", "0.1.0", supported_hosts);
-
-        Self { descriptor }
+        Self::try_new().unwrap_or_else(|_| Self {
+            descriptor: ExtractorDescriptor::new(
+                ExtractorId::default(),
+                "VSCO",
+                "0.2.0",
+                Vec::new(),
+            ),
+        })
     }
 
-    /// Analisa se o host pertence a VSCO.
     pub fn is_supported_host(host: &str) -> bool {
-        host.eq_ignore_ascii_case("vsco.co")
-            || host.ends_with(".vsco.co")
-            || host.eq_ignore_ascii_case("www.vsco.co")
-            || host.eq_ignore_ascii_case("image.vsco.co")
-            || host.ends_with(".image.vsco.co")
-            || host.eq_ignore_ascii_case("video.vsco.co")
-            || host.ends_with(".video.vsco.co")
+        HOSTS.iter().any(|h| host.eq_ignore_ascii_case(h))
     }
+}
 
-    /// Faz o parsing a partir de payload JSON (usado em testes offline e resoluções).
-    pub fn parse_json(
-        &self,
-        json: &Value,
-        canonical_url: &CanonicalUrl,
-    ) -> Result<ResolvedResource, ExtractError> {
-        if json.get("drm").and_then(Value::as_bool).unwrap_or(false)
-            || json.get("error").and_then(Value::as_str) == Some("drm_protected")
-        {
-            return Err(ExtractError::DrmProtected(
-                "Conteúdo protegido por DRM detectado na plataforma VSCO".to_string(),
-            ));
-        }
-
-        if json.get("code").and_then(Value::as_i64) == Some(404)
-            || json.get("error").and_then(Value::as_str) == Some("not_found")
-        {
-            return Err(ExtractError::ExtractionFailed(
-                "Recurso não encontrado no VSCO".to_string(),
-            ));
-        }
-
-        if json.get("code").and_then(Value::as_i64) == Some(403)
-            || json.get("error").and_then(Value::as_str) == Some("auth_required")
-        {
-            return Err(ExtractError::AuthenticationRequired(
-                "Autenticação Netscape necessária para acessar o recurso no VSCO".to_string(),
-            ));
-        }
-
-        let raw_id = json.get("id").and_then(Value::as_str).unwrap_or("1");
-        let sanitized_id: String = raw_id
-            .chars()
-            .map(|c| {
-                if c.is_alphanumeric() || c == '-' || c == '_' || c == '.' {
-                    c
-                } else {
-                    '_'
-                }
-            })
-            .collect();
-        let title = json
-            .get("title")
-            .and_then(Value::as_str)
-            .unwrap_or("VSCO Content");
-        let media_url_str = json
-            .get("url")
-            .and_then(Value::as_str)
-            .unwrap_or(canonical_url.as_str());
-
-        let platform_id = PlatformId::parse("vsco").unwrap_or_else(|_| loop {});
-        let extractor_id = ExtractorId::parse("vsco").unwrap_or_else(|_| loop {});
-        let content_id =
-            ContentId::parse(&format!("{}_{}", "vsco", sanitized_id)).unwrap_or_else(|_| loop {});
-
-        let mut builder = ResolvedResourceBuilder::new()
-            .identity(platform_id, extractor_id, content_id)
-            .canonical_url(canonical_url.clone())
-            .kind(MediaKind::Image)
-            .title(title);
-
-        if let Some(author) = json.get("author").and_then(Value::as_str) {
-            let creator = CreatorInfo {
-                name: author.to_string(),
-                id: None,
-                url: None,
-            };
-            builder = builder.creator(creator);
-        }
-
-        if let Some(thumb) = json.get("thumbnail").and_then(Value::as_str) {
-            if let Ok(thumb_url) = MediaUrl::parse(thumb) {
-                builder = builder.add_thumbnail(Thumbnail {
-                    url: thumb_url,
-                    resolution: Some(Resolution {
-                        width: 1920,
-                        height: 1080,
-                    }),
-                    id: Some("thumb_main".to_string()),
-                });
-            }
-        }
-
-        let direct_url = MediaUrl::parse(media_url_str)
-            .map_err(|e| ExtractError::ExtractionFailed(e.to_string()))?;
-        let mut format = MediaFormat::new("default", "mp4", MediaKind::Image, Protocol::Direct);
-        format.url = Some(direct_url);
-        format.resolution = Some(Resolution {
-            width: 1920,
-            height: 1080,
-        });
-        builder = builder.add_format(format);
-
-        builder.build()
+fn post(url: &CanonicalUrl) -> Option<(&str, &str)> {
+    let url = url.as_url();
+    if !VscoExtractor::is_supported_host(url.host_str()?)
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.port().is_some()
+    {
+        return None;
     }
+    let path = url.path().strip_prefix('/')?;
+    let (profile, id) = path
+        .strip_suffix('/')
+        .unwrap_or(path)
+        .split_once("/media/")?;
+    (!profile.is_empty()
+        && profile
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"-_.".contains(&c))
+        && id.len() == 24
+        && id.bytes().all(|c| c.is_ascii_hexdigit()))
+    .then_some((profile, id))
+}
+
+fn missing() -> ExtractError {
+    ExtractError::ExtractionFailed("Publicação do VSCO ausente ou sem mídia válida".into())
+}
+
+fn denied() -> ExtractError {
+    ExtractError::AuthenticationRequired("O VSCO recusou o acesso público a esta publicação".into())
+}
+
+fn retry_after(value: &str) -> Option<String> {
+    let value = value.trim();
+    if let Ok(seconds) = value.parse::<u64>() {
+        return Some(format!("{seconds} segundos"));
+    }
+    // Só reproduza datas HTTP no formato padrão, nunca texto arbitrário do servidor.
+    if value.len() != 29 || !value.is_ascii() {
+        return None;
+    }
+    let weekdays = ["Mon,", "Tue,", "Wed,", "Thu,", "Fri,", "Sat,", "Sun,"];
+    let months = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let fields: Vec<_> = value.split(' ').collect();
+    let [weekday, day, month, year, time, "GMT"] = fields[..] else {
+        return None;
+    };
+    let number = |s: &str| s.len() == 2 && s.bytes().all(|c| c.is_ascii_digit());
+    (weekdays.contains(&weekday)
+        && months.contains(&month)
+        && number(day)
+        && ("01"..="31").contains(&day)
+        && year.len() == 4
+        && year.bytes().all(|c| c.is_ascii_digit())
+        && time.len() == 8
+        && time.split(':').all(number)
+        && &time[..2] <= "23"
+        && &time[3..5] <= "59"
+        && &time[6..] <= "60")
+        .then(|| value.to_string())
+}
+
+fn check_response(response: &ExtractorHttpResponse, id: &str) -> Result<(), ExtractError> {
+    match response.status_code {
+        200..=299 => {}
+        401 | 403 => return Err(denied()),
+        429 => {
+            let when = response
+                .header("retry-after")
+                .and_then(retry_after)
+                .map_or_else(|| "mais tarde".into(), |wait| format!("após {wait}"));
+            return Err(SavorError::rate_limit(
+                "VSCO_RATE_LIMITED",
+                format!("O VSCO limitou os pedidos (HTTP 429). Tente {when}"),
+            )
+            .into());
+        }
+        status @ 500..=599 => {
+            return Err(SavorError::network(
+                "VSCO_SERVER_ERROR",
+                format!("O VSCO respondeu com HTTP {status}"),
+            )
+            .into())
+        }
+        _ => return Err(missing()),
+    }
+    let target = CanonicalUrl::parse(&response.final_url).map_err(|_| missing())?;
+    match target.as_url().path().trim_end_matches('/') {
+        "/login" | "/user/login" | "/user/sign-in" | "/user/signin" => Err(denied()),
+        _ if post(&target).is_some_and(|(_, target_id)| target_id.eq_ignore_ascii_case(id)) => {
+            Ok(())
+        }
+        _ => Err(missing()),
+    }
+}
+
+fn medias(html: &str) -> Option<Value> {
+    // O script contém undefined fora de medias. Leia só o primeiro valor JSON desse campo.
+    let state = html
+        .split_once("window.__PRELOADED_STATE__")?
+        .1
+        .trim_start()
+        .strip_prefix('=')?;
+    let script = state.split_once("</script>")?.0;
+    let data = script
+        .split_once("\"medias\"")?
+        .1
+        .trim_start()
+        .strip_prefix(':')?;
+    serde_json::Deserializer::from_str(data)
+        .into_iter::<Value>()
+        .next()?
+        .ok()
+}
+
+fn resolution(media: &Value) -> Option<Resolution> {
+    let width = u32::try_from(media["width"].as_u64()?).ok()?;
+    let height = u32::try_from(media["height"].as_u64()?).ok()?;
+    (width > 0 && height > 0).then_some(Resolution::new(width, height))
+}
+
+fn media_format(media: &Value) -> Result<MediaFormat, ExtractError> {
+    let (field, host, kind, format_id) = match media["isVideo"].as_bool() {
+        Some(true) => ("videoUrl", "img.vsco.co", MediaKind::Video, "video-mp4"),
+        Some(false) => (
+            "responsiveUrl",
+            "im.vsco.co",
+            MediaKind::Image,
+            "image-full",
+        ),
+        None => return Err(missing()),
+    };
+    let raw = media[field].as_str().ok_or_else(missing)?;
+    let raw = raw
+        .strip_prefix("https://")
+        .or_else(|| raw.strip_prefix("//"))
+        .unwrap_or(raw);
+    let url = MediaUrl::parse(&format!("https://{raw}")).map_err(|_| missing())?;
+    let parsed = url.as_url();
+    if parsed.host_str() != Some(host)
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+        || parsed.port().is_some()
+    {
+        return Err(missing());
+    }
+    let ext = parsed
+        .path()
+        .rsplit_once('.')
+        .ok_or_else(missing)?
+        .1
+        .to_ascii_lowercase();
+    match (&kind, ext.as_str()) {
+        (MediaKind::Image, "jpg" | "jpeg" | "png" | "webp") | (MediaKind::Video, "mp4") => {}
+        _ => return Err(missing()),
+    }
+    let mut format = MediaFormat::new(format_id, ext, kind, Protocol::Direct);
+    format.url = Some(url);
+    format.resolution = resolution(media);
+    Ok(format)
 }
 
 #[async_trait]
@@ -163,53 +232,55 @@ impl Extractor for VscoExtractor {
     }
 
     fn matches(&self, url: &CanonicalUrl) -> MatchScore {
-        let url_str = url.as_str();
-        let host = match extract_host(url_str) {
-            Some(h) => h,
-            None => return MatchScore::None,
-        };
-
-        if !Self::is_supported_host(host) {
-            return MatchScore::None;
+        if post(url).is_some() {
+            MatchScore::Exact(100)
+        } else {
+            MatchScore::None
         }
-
-        MatchScore::Exact(100)
     }
 
     async fn resolve(
         &self,
-        _ctx: ExtractContext<'_>,
+        ctx: ExtractContext<'_>,
         url: CanonicalUrl,
     ) -> Result<ResolvedResource, ExtractError> {
-        let url_str = url.as_str();
-        let host = extract_host(url_str).ok_or_else(|| {
-            ExtractError::UnsupportedUrl(format!("URL inválida para VSCO: {url_str}"))
+        let (profile, id) = post(&url).ok_or_else(|| {
+            ExtractError::UnsupportedUrl("Use uma publicação individual do VSCO".into())
         })?;
-
-        if !Self::is_supported_host(host) {
-            return Err(ExtractError::UnsupportedUrl(format!(
-                "Host não suportado por VSCO: {host}"
-            )));
+        let id = id.to_ascii_lowercase();
+        let canonical = CanonicalUrl::parse(&format!("https://vsco.co/{profile}/media/{id}"))?;
+        let mut request =
+            ExtractorHttpRequest::get(canonical.as_str()).with_header("user-agent", "Savor/1.0");
+        request.timeout = ctx.timeout;
+        let response = ctx.http.get(request).await?;
+        check_response(&response, &id)?;
+        let html = std::str::from_utf8(&response.body).map_err(|_| missing())?;
+        let data = medias(html).ok_or_else(missing)?;
+        let entry = &data["byId"][&id];
+        let media = &entry["media"];
+        if media["isPrivate"] == true || media["error"] == "auth_required" {
+            return Err(denied());
         }
-
-        let platform_id = PlatformId::parse("vsco").unwrap_or_else(|_| loop {});
-        let extractor_id = ExtractorId::parse("vsco").unwrap_or_else(|_| loop {});
-        let content_id =
-            ContentId::parse(&format!("{}_default", "vsco")).unwrap_or_else(|_| loop {});
-
-        let direct_url =
-            MediaUrl::parse(url_str).map_err(|e| ExtractError::ExtractionFailed(e.to_string()))?;
-        let mut format = MediaFormat::new("direct", "mp4", MediaKind::Image, Protocol::Direct);
-        format.url = Some(direct_url);
-
-        let mut builder = ResolvedResourceBuilder::new()
-            .identity(platform_id, extractor_id, content_id)
-            .canonical_url(url)
-            .kind(MediaKind::Image)
-            .title(concat!("VSCO", " Item").to_string());
-
-        builder = builder.add_format(format);
-        builder.build()
+        if media["drm"] == true || media["error"] == "drm_protected" {
+            return Err(ExtractError::DrmProtected(
+                "Mídia do VSCO protegida por DRM".into(),
+            ));
+        }
+        if entry["fetchError"] == true || media["isDeleted"] == true || media["id"] != id {
+            return Err(missing());
+        }
+        let format = media_format(media)?;
+        ResolvedResourceBuilder::new()
+            .identity(
+                PlatformId::parse("vsco")?,
+                self.descriptor.id.clone(),
+                ContentId::parse(&format!("vsco_{id}"))?,
+            )
+            .canonical_url(canonical)
+            .kind(format.media_kind.clone())
+            .title(format!("VSCO {id}"))
+            .add_format(format)
+            .build()
     }
 
     async fn refresh_media_url(
@@ -219,11 +290,4 @@ impl Extractor for VscoExtractor {
     ) -> Result<RefreshedMedia, ExtractError> {
         Ok(RefreshedMedia::new(request.media_url))
     }
-}
-
-fn extract_host(url: &str) -> Option<&str> {
-    let without_proto = url.split("://").nth(1)?;
-    let host_and_rest = without_proto.split('/').next()?;
-    let host = host_and_rest.split(':').next()?;
-    Some(host)
 }

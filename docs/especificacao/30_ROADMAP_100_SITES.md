@@ -12,7 +12,7 @@ Esta é uma fila curada de plataformas relevantes para mídia e alcance global; 
 - cada extractor possui fixtures, golden tests e health state.
 - sites adultos usam os mesmos critérios técnicos.
 
-## Estado dos sites da versão 0.1.0
+## Estado dos sites da versão 0.2.0
 
 O [quadro de compatibilidade](../extractors/HEALTH.md) distingue downloads verificados, limitações e recusas por DRM. Itens planejados ficam fora do suporte. Cada novo site terá sua própria versão.
 
@@ -85,7 +85,7 @@ O [quadro de compatibilidade](../extractors/HEALTH.md) distingue downloads verif
 | 65 | Social | Telegram — canais públicos | `stable` só posts públicos de canais públicos (provado em 02/12/2026) | [prova](../provas/telegram-publico.md) |
 | 66 | Social | Discord — links públicos de mídia | `stable` emoji, avatar e ícone públicos do CDN e anexo com link assinado colado pela pessoa (provado em 03/12/2026) | [prova](../provas/discord.md) |
 | 67 | Social | Snapchat | `stable` Spotlight e story ativa de perfil público (14/12/2026) | [prova](../provas/snapchat.md) |
-| 68 | Imagem/arte | VSCO | Planejado | Especificar antes de implementar |
+| 68 | Imagem/arte | VSCO | `stable` Foto e vídeo de publicação pública individual (15/12/2026) | [Prova e limites](../provas/vsco.md) |
 | 69 | Imagem/arte | SmugMug | Planejado | Especificar antes de implementar |
 | 70 | Imagem/arte | Photobucket | Planejado | Especificar antes de implementar |
 | 71 | Áudio | Bandcamp | Planejado | Especificar antes de implementar |

@@ -1,5 +1,10 @@
 # Histórico de mudanças do Savor
 
+## [0.2.0]
+
+- O Savor agora baixa fotos e vídeos de publicações públicas individuais do VSCO na maior qualidade oferecida pela página.
+- A seleção padrão agora prioriza a resolução e a taxa de bits. Com FFmpeg, o Savor pode juntar vídeo e áudio HLS de qualidade superior à do arquivo direto.
+
 ## [0.1.1]
 
 - O Savor combina as faixas de vídeo e áudio ao usar `--format worst` em uma fonte que as fornece separadamente.
