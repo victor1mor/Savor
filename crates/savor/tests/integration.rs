@@ -2281,18 +2281,31 @@ async fn run_pinterest_live_download(
     let req = request(resource.canonical_url.as_str());
     let plan = savor_core::prepare_plan_for_resource(&req, resource, &cfg)
         .await
+        .map_err(|e| e.code)
         .unwrap();
-    let client = Savor::builder().config(cfg).build().await.unwrap();
-    let handle = client.submit_with_plan(req, plan).await.unwrap();
+    let client = Savor::builder()
+        .config(cfg)
+        .build()
+        .await
+        .map_err(|e| e.code)
+        .unwrap();
+    let handle = client
+        .submit_with_plan(req, plan)
+        .await
+        .map_err(|e| e.code)
+        .unwrap();
     let job = timeout(Duration::from_secs(180), handle.wait())
         .await
         .unwrap()
+        .map_err(|e| e.code)
         .unwrap();
-    assert_eq!(job.state, JobState::Completed, "{:?}", job.error_message);
+    // Mensagens de falha do serviço podem conter dados do compartilhamento.
+    assert_eq!(job.state, JobState::Completed);
     let checkpoint = client
         .storage
         .get_checkpoint(&job.id)
         .await
+        .map_err(|_| "Falha ao consultar o checkpoint")
         .unwrap()
         .unwrap();
     let file_path = checkpoint.data.unwrap()["file"]
@@ -5249,25 +5262,61 @@ async fn discord_midia_publica_live_signed_attachment_download() {
 #[tokio::test]
 #[ignore = "requer um link público de foto do OneDrive e o SHA-256 do arquivo original"]
 async fn onedrive_publico_live_original() -> Result<(), String> {
-    let input =
-        std::env::var("SAVOR_ONEDRIVE_PHOTO_URL").map_err(|_| "Falta SAVOR_ONEDRIVE_PHOTO_URL")?;
+    check_onedrive_original(
+        "SAVOR_ONEDRIVE_PHOTO_URL",
+        "SAVOR_ONEDRIVE_SHA256",
+        "/i/c/",
+        savor_domain::media::MediaKind::Image,
+    )
+    .await
+}
+
+#[tokio::test]
+#[ignore = "requer um link público de vídeo do OneDrive e o SHA-256 do arquivo original"]
+async fn onedrive_publico_live_video_original() -> Result<(), String> {
+    check_onedrive_original(
+        "SAVOR_ONEDRIVE_VIDEO_URL",
+        "SAVOR_ONEDRIVE_VIDEO_SHA256",
+        "/v/c/",
+        savor_domain::media::MediaKind::Video,
+    )
+    .await
+}
+
+async fn check_onedrive_original(
+    url_var: &str,
+    hash_var: &str,
+    route: &str,
+    kind: savor_domain::media::MediaKind,
+) -> Result<(), String> {
+    use savor_domain::media::MediaKind;
+
+    let input = std::env::var(url_var).map_err(|_| format!("Falta {url_var}"))?;
+    let expected = std::env::var(hash_var).map_err(|_| format!("Falta {hash_var}"))?;
     let url = savor_domain::urls::CanonicalUrl::parse(&input).map_err(|_| "Link inválido")?;
-    if url.as_url().host_str() != Some("1drv.ms") || !url.as_url().path().starts_with("/i/c/") {
-        return Err("Use um link público de foto do OneDrive".into());
+    if url.as_url().host_str() != Some("1drv.ms") || !url.as_url().path().starts_with(route) {
+        return Err("Use um link público do OneDrive para a mídia solicitada".into());
     }
     let dir = tempfile::tempdir().map_err(|_| "Falha na pasta de teste")?;
-    let res = savor_core::resolve_resource(&url, &config(&dir))
+    let mut cfg = config(&dir);
+    cfg.network.ssrf_allow_private_ips = false;
+    let res = savor_core::resolve_resource(&url, &cfg)
         .await
         .map_err(|e| e.code.to_string())?;
     assert_eq!(res.identity.extractor_id.as_str(), "onedrive_publico");
-    assert_eq!(res.kind, savor_domain::media::MediaKind::Image);
-    let expected =
-        std::env::var("SAVOR_ONEDRIVE_SHA256").map_err(|_| "Falta SAVOR_ONEDRIVE_SHA256")?;
-    let bytes = run_pinterest_live_download(&res, config(&dir)).await;
-    assert_eq!(
-        bytes.len() as u64,
-        res.formats[0].byte_count.unwrap().as_u64()
-    );
+    assert_eq!(res.kind, kind);
+    assert_eq!(res.formats.len(), 1);
+    let format = &res.formats[0];
+    assert_eq!(format.media_kind, kind);
+    let bytes = run_pinterest_live_download(&res, cfg).await;
+    assert_eq!(bytes.len() as u64, format.byte_count.unwrap().as_u64());
+    let valid = match (kind, format.ext.as_str()) {
+        (MediaKind::Image, "jpg") => bytes.starts_with(b"\xff\xd8\xff"),
+        (MediaKind::Image, "png") => bytes.starts_with(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR"),
+        (MediaKind::Video, "mp4") => bytes.get(4..8) == Some(b"ftyp".as_slice()),
+        _ => false,
+    };
+    assert!(valid, "Assinatura incompatível com a mídia do OneDrive");
     assert!(
         sha256_hex(&bytes).eq_ignore_ascii_case(expected.trim()),
         "SHA-256 difere do original"

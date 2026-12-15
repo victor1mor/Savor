@@ -685,7 +685,7 @@ pub async fn resolve_resource(
             Duration::from_secs(config.network.timeout_seconds),
         );
         let http = HostExtractorHttp { client: &client };
-        extractor
+        let result = extractor
             .resolve(
                 ExtractContext {
                     user_agent: Some("Savor/1.0"),
@@ -697,7 +697,17 @@ pub async fn resolve_resource(
                 url.clone(),
             )
             .await
-            .map_err(savor_domain::errors::SavorError::from)
+            .map_err(SavorError::from);
+        match result {
+            Err(error)
+                if error.code.as_str() == "ONEDRIVE_BROWSER_REQUIRED"
+                    && OneDrivePublicoExtractor::is_public_share(url) =>
+            {
+                let (mime, size) = crate::onedrive::browser(url, None, config).await?;
+                OneDrivePublicoExtractor::browser_resource(url.clone(), &mime, size)
+            }
+            other => other,
+        }
     }
 }
 
@@ -1236,6 +1246,33 @@ impl DownloadProcessor {
                 }
                 Err(err) => return Err(err),
             }
+        } else if plan.resource_identity.extractor_id.as_str() == "onedrive_publico"
+            && plan.selected_formats[0].format_id == "original-browser"
+        {
+            let format = &plan.selected_formats[0];
+            let share = format.url.as_ref().ok_or_else(|| {
+                SavorError::unsupported("UNRESOLVED_PLAN", "Falta o link público do OneDrive")
+            })?;
+            let url = CanonicalUrl::parse(share.as_str())?;
+            staging.create_dirs().map_err(storage_error)?;
+            let partial = staging
+                .staged_artifact_path(artifact_id)
+                .with_extension(format!("{}.part", uuid::Uuid::new_v4()));
+            let transfer = crate::onedrive::browser(&url, Some(&partial), &self.config);
+            tokio::pin!(transfer);
+            let mut tick = tokio::time::interval(Duration::from_millis(250));
+            loop {
+                tokio::select! {
+                    result = &mut transfer => { result?; break; }
+                    _ = tick.tick() => {
+                        if self.state(&job.id).await?.state != JobState::Downloading {
+                            return Err(SavorError::internal("JOB_INTERRUPTED", "Transfer paused or cancelled"));
+                        }
+                    }
+                }
+            }
+            let (hash, len) = verify_onedrive_file(&partial, format)?;
+            (partial.clone(), Some(hash), len)
         } else {
             let format = &plan.selected_formats[0];
             let result = match format.protocol {
@@ -1397,6 +1434,22 @@ fn storage_error(error: impl std::fmt::Display) -> SavorError {
 }
 fn io_error(error: std::io::Error) -> SavorError {
     SavorError::storage("IO_ERROR", error.to_string())
+}
+
+fn verify_onedrive_file(
+    path: &std::path::Path,
+    format: &MediaFormat,
+) -> SavorResult<(String, u64)> {
+    use std::io::Read;
+    let mut prefix = [0; 16];
+    let mut file = std::fs::File::open(path).map_err(io_error)?;
+    file.read_exact(&mut prefix).map_err(io_error)?;
+    OneDrivePublicoExtractor::validate_browser_file(
+        format,
+        &prefix,
+        file.metadata().map_err(io_error)?.len(),
+    )?;
+    hash_file_blake3(path)
 }
 
 fn hash_file_blake3(path: &std::path::Path) -> SavorResult<(String, u64)> {
@@ -2262,6 +2315,26 @@ mod staging_tests {
             part_artifact_id(plan, 1),
             part_artifact_id(PlanId::new(), 1)
         );
+    }
+
+    #[test]
+    fn onedrive_staged_original_requires_exact_size_and_signature() {
+        use super::{CanonicalUrl, OneDrivePublicoExtractor};
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("original.part");
+        let png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01";
+        let url = CanonicalUrl::parse("https://1drv.ms/i/c/0000000000000000/amostra").unwrap();
+        let resource =
+            OneDrivePublicoExtractor::browser_resource(url, "image/png", png.len() as u64).unwrap();
+        let format = &resource.formats[0];
+        std::fs::write(&file, png).unwrap();
+        let (hash, size) = super::verify_onedrive_file(&file, format).unwrap();
+        assert_eq!(size, png.len() as u64);
+        assert_eq!(hash, blake3::hash(png).to_hex().to_string());
+        for bad in [&png[..17], &[0; 20]] {
+            std::fs::write(&file, bad).unwrap();
+            assert!(super::verify_onedrive_file(&file, format).is_err());
+        }
     }
 
     /// Depois do job, some a pasta do plano e a `.savor-staging` vazia; a de outro job fica.

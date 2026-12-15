@@ -159,6 +159,47 @@ async fn onedrive_handles_http_and_access_errors() {
 }
 
 #[tokio::test]
+async fn onedrive_only_requests_a_browser_for_a_blocked_viewer() {
+    let viewer = "https://onedrive.live.com/?origem=omitido";
+    let blocked = "<html>The request is blocked.</html>";
+    for (target, body, header, expected) in [
+        (viewer, blocked, "", true),
+        (viewer, "", "x-msedge-ref", true),
+        ("https://onedrive.live.com/", "", "x-azure-ref", true),
+        (viewer, "", "", false),
+        (viewer, "Forbidden", "x-msedge-ref", false),
+        (viewer, AUTH, "x-msedge-ref", false),
+        (viewer, DRM, "x-msedge-ref", false),
+        (
+            viewer,
+            r#"{"message":"The request is blocked."}"#,
+            "",
+            false,
+        ),
+        (FILE, blocked, "", false),
+        (CDN, blocked, "", false),
+        ("http://onedrive.live.com/", blocked, "", false),
+        ("https://onedrive.live.com.invalid/", blocked, "", false),
+    ] {
+        let mut response = ExtractorHttpResponse {
+            status_code: 403,
+            body: body.as_bytes().to_vec(),
+            final_url: target.into(),
+            ..Default::default()
+        };
+        if !header.is_empty() {
+            response.headers.insert(header.into(), "exemplo".into());
+        }
+        let err = resolve(PHOTO, &format!("{PHOTO}?download=1"), response)
+            .await
+            .unwrap_err()
+            .to_savor_error();
+        assert_eq!(err.code.as_str() == "ONEDRIVE_BROWSER_REQUIRED", expected);
+        assert!(!err.user_message.contains("omitido"));
+    }
+}
+
+#[tokio::test]
 async fn onedrive_reports_safe_retry_after() {
     let date = "Wed, 02 Dec 2026 10:00:00 GMT";
     for (value, expected) in [("35", "35"), (date, date), ("omitido", "mais tarde")] {
@@ -173,6 +214,50 @@ async fn onedrive_reports_safe_retry_after() {
         assert!(err.retryable);
         assert!(err.user_message.contains(expected));
         assert!(!err.user_message.contains("omitido"));
+    }
+}
+
+#[test]
+fn onedrive_browser_checks_the_original_against_the_plan() {
+    for (route, mime, ext) in [
+        ("i", "image/png", "png"),
+        ("u", "image/jpeg", "jpg"),
+        ("v", "video/mp4", "mp4"),
+    ] {
+        let share = PHOTO.replace("/i/", &format!("/{route}/"));
+        let url = CanonicalUrl::parse(&share).unwrap();
+        assert!(OneDrivePublicoExtractor::is_public_share(&url));
+        let res = OneDrivePublicoExtractor::browser_resource(url, mime, 12345).unwrap();
+        let mut format = res.formats[0].clone();
+        assert_eq!(format.format_id, "original-browser");
+        assert_eq!(format.ext, ext);
+        assert_eq!(format.url.as_ref().unwrap().as_str(), share);
+        assert!(format.redacted().url.is_none());
+        let prefix = original(FILE, mime).body;
+        let check = OneDrivePublicoExtractor::validate_browser_file;
+        check(&format, &prefix, 12345).unwrap();
+        assert!(check(&format, &prefix, 12344).is_err());
+        assert!(check(&format, &prefix[..8], 12345).is_err());
+        assert!(check(&format, b"<html>err</html>", 12345).is_err());
+        format.ext = "html".into();
+        assert!(check(&format, &prefix, 12345).is_err());
+    }
+    let photo = CanonicalUrl::parse(PHOTO).unwrap();
+    let build = OneDrivePublicoExtractor::browser_resource;
+    assert!(build(photo.clone(), "video/mp4", 12345).is_err());
+    assert!(build(photo.clone(), "image/png", 16).is_err());
+    let png = build(photo, "image/png", 12345).unwrap();
+    let preview = original(CDN, "image/jpeg").body;
+    assert!(
+        OneDrivePublicoExtractor::validate_browser_file(&png.formats[0], &preview, 12345).is_err()
+    );
+    for raw in [
+        format!("{PHOTO}#fragmento"),
+        PHOTO.replace("1drv.ms", "example.org"),
+    ] {
+        let url = CanonicalUrl::parse(&raw).unwrap();
+        assert!(!OneDrivePublicoExtractor::is_public_share(&url));
+        assert!(build(url, "image/png", 12345).is_err());
     }
 }
 

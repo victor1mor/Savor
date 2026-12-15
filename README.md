@@ -48,7 +48,7 @@ Se o download falhar, guarde os arquivos parciais para uma possível retomada.
 
 ## Sites suportados
 
-O Savor aceita mídia pública nos 23 sites abaixo.
+O Savor aceita mídia pública nos 24 sites abaixo.
 A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 
 | Tipo de conteúdo | Sites com download verificado |
@@ -63,9 +63,17 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 | Trailers da loja | Steam |
 | Mensagens e mídia pública | Telegram em canais públicos e Discord por link de mídia |
 | Arquivos de mídia compartilhados por link público | Google Drive e Dropbox |
+| Fotos e vídeos originais por link público individual | OneDrive pessoal |
 
 **Reddit** exigiu uma sessão legítima da própria conta no ambiente testado.
 Links para pastas, perfis inteiros ou canais completos ficam fora desta lista.
+
+No **OneDrive pessoal**, use o link curto `1drv.ms` de uma foto ou de um vídeo com download permitido.
+Se o visualizador recusar o pedido direto com HTTP 403, o Savor abre um navegador em sessão isolada, sem login, e usa o botão oficial de download.
+Só o OneDrive precisa desse recurso.
+Para ativá-lo, tenha Python 3.11 ou superior no `PATH` e instale o Playwright com `python -m pip install playwright` no Windows ou `python3 -m pip install playwright` no Linux e no macOS.
+Use o Edge, o Chrome ou o Chromium instalado pelo Playwright.
+Veja as [instruções de instalação e os limites do OneDrive](docs/extractors/onedrive-publico.md).
 
 No VSCO, use o link de uma publicação pública. O site pode exigir uma verificação de acesso e recusar o pedido.
 As stories do Snapchat expiram em 24 horas.

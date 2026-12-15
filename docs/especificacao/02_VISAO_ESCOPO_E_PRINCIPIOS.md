@@ -20,7 +20,7 @@ Fornecer um motor único, previsível e auditável para downloads de mídia, uti
 ## Não objetivos da primeira versão
 
 - interface gráfica.
-- navegador headless.
+- navegador headless de uso geral. Somente o [OneDrive pessoal](../extractors/onedrive-publico.md) pode abrir um navegador real em sessão temporária e sem conta para acessar o download público oficial.
 - login por usuário/senha, OAuth ou importação direta de perfil de navegador.
 - bypass de DRM, paywall, CAPTCHA ou controle de acesso.
 - transcodificação automática sem solicitação.

@@ -25,7 +25,9 @@ Um adapter QuickJS embutido é candidato preferencial por portabilidade e footpr
 
 ## Web APIs
 
-Somente polyfills mínimos e versionados. DOM completo e navegador headless ficam fora da primeira versão.
+O runtime de JavaScript oferece apenas polyfills mínimos e versionados, sem DOM completo.
+
+O núcleo pode iniciar um navegador real em um processo separado para o [OneDrive pessoal](../extractors/onedrive-publico.md). Essa exceção usa uma sessão descartável sem conta. Ela não dá ao QuickJS nem aos plugins acesso ao navegador, à rede ou ao sistema de arquivos.
 
 ## Cache
 

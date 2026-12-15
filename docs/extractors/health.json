@@ -727,10 +727,12 @@
     },
     {
       "id": "onedrive_publico",
-      "state": "experimental",
+      "state": "stable",
       "verified_at": "2026-12-15",
       "capabilities": [
-        "public_share_probe"
+        "public_share_original_png",
+        "public_share_original_mp4",
+        "isolated_browser_download"
       ],
       "proof": "docs/provas/onedrive_publico.md"
     }

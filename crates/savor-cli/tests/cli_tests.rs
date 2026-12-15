@@ -1167,7 +1167,7 @@ fn onedrive_cli_rejects_unsupported_routes_before_generic_extractors() {
         .args(["extractor", "show", "onedrive_publico"])
         .assert()
         .success()
-        .stdout(predicate::str::contains("\"state\":\"experimental\""));
+        .stdout(predicate::str::contains("\"state\":\"stable\""));
     for command in [&["inspect"][..], &["formats"], &["extractor", "test"]] {
         for path in ["w/c/amostra", "f/c/amostra.mp4", "f/c/amostra.m3u8"] {
             Command::cargo_bin("savor-cli")

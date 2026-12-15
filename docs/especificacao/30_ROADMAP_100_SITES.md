@@ -12,7 +12,7 @@ Esta é uma fila curada de plataformas relevantes para mídia e alcance global; 
 - cada extractor possui fixtures, golden tests e health state.
 - sites adultos usam os mesmos critérios técnicos.
 
-## Estado dos sites da versão 0.2.0
+## Estado dos sites da versão 0.3.0
 
 O [quadro de compatibilidade](../extractors/HEALTH.md) distingue downloads verificados, limitações e recusas por DRM. Itens planejados ficam fora do suporte. Cada novo site terá sua própria versão.
 
@@ -117,7 +117,7 @@ O [quadro de compatibilidade](../extractors/HEALTH.md) distingue downloads verif
 | 97 | Adulto | Eporner | Planejado | Especificar antes de implementar |
 | 98 | Arquivos públicos | Google Drive — compartilhamento público | `stable` só links públicos de arquivo (provado em 02/12/2026) | [prova](../provas/google-drive-publico.md) |
 | 99 | Arquivos públicos | Dropbox — compartilhamento público | `stable` só links públicos (provado em 01/12/2026) | [prova](../provas/dropbox-publico.md) |
-| 100 | Arquivos públicos | OneDrive — compartilhamento público | `experimental` | O serviço recusou o acesso anônimo do Savor. [Download ainda sem comprovação](../provas/onedrive_publico.md). |
+| 100 | Arquivos públicos | OneDrive pessoal | `stable` Foto e vídeo originais por link público individual (15/12/2026) | [Prova e limites do navegador isolado](../provas/onedrive_publico.md) |
 
 ## Generic resolvers fora da contagem
 

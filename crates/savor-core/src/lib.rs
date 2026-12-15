@@ -36,6 +36,7 @@ pub mod observability {
 
 /// Módulo de diagnóstico (`savor doctor`) e geração de bundles sanitizados.
 pub mod doctor;
+mod onedrive;
 
 /// Pipeline orquestrador de download direto.
 pub mod pipeline;
