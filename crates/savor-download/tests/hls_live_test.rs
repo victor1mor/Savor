@@ -20,6 +20,227 @@ use savor_net::http_client::HttpResponse;
 use savor_net::mock_client::MockHttpClient;
 
 #[tokio::test]
+async fn live_ts_empty_first_window_keeps_fragments_on_interruption_or_track_loss() {
+    use savor_domain::errors::{DownloadError, MediaError};
+    use savor_download::{CancelMode, CancellationToken, PauseToken};
+    use savor_media::{MediaBackend, MediaOperation, MediaOutput, MediaProbe};
+
+    struct Remux {
+        pause: Option<PauseToken>,
+        stop: Option<CancellationToken>,
+    }
+
+    #[async_trait::async_trait]
+    impl MediaBackend for Remux {
+        async fn probe(&self, path: &std::path::Path) -> Result<MediaProbe, MediaError> {
+            let extra_audio =
+                self.pause.is_none() && self.stop.is_none() && path.ends_with("period_0.ts");
+            let mut probe = MediaProbe::new("mpegts", if extra_audio { 3 } else { 2 });
+            probe.has_video = true;
+            probe.has_audio = true;
+            probe.duration_secs = Some(4.0);
+            Ok(probe)
+        }
+
+        async fn execute(&self, operation: MediaOperation) -> Result<MediaOutput, MediaError> {
+            let MediaOperation::Remux { output_path, .. } = operation else {
+                panic!("esperada remultiplexação");
+            };
+            fs::write(&output_path, [0x47; 376]).unwrap();
+            if let Some(token) = &self.pause {
+                token.pause();
+            }
+            if let Some(token) = &self.stop {
+                token.cancel(CancelMode::Graceful);
+            }
+            Ok(MediaOutput::new(output_path))
+        }
+    }
+
+    for (pause, stop) in [
+        (None, None),
+        (Some(PauseToken::new()), None),
+        (None, Some(CancellationToken::new())),
+    ] {
+        let temp = tempdir().unwrap();
+        let client = Arc::new(MockHttpClient::new());
+        let url = "https://example.rumble.cloud/live.m3u8";
+        let empty = "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:41\n";
+        client.push_response(HttpResponse::new(200, url, empty.as_bytes().to_vec()));
+        for (seq, period) in [(41, 7), (42, 8)] {
+            let list = format!(
+                "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:{seq}\n\
+                 #EXT-X-DISCONTINUITY-SEQUENCE:{period}\n#EXTINF:2,\n{seq}.ts\n"
+            );
+            client.push_response(HttpResponse::new(200, url, list.into_bytes()));
+            client.push_response(HttpResponse::new(
+                200,
+                format!("https://example.rumble.cloud/{seq}.ts"),
+                vec![0x47; 188],
+            ));
+        }
+        client.push_response(HttpResponse::new(410, url, Vec::new()));
+        let mut ctx = TransferContext::new(temp.path(), temp.path());
+        ctx.user_agent = Some("Savor/1.0");
+        ctx.pause_token = pause.clone();
+        ctx.cancellation_token = stop.clone();
+        let id = PlanId::new();
+        let format = savor_domain::formats::MediaFormat::new(
+            "live",
+            "m3u8",
+            MediaKind::LiveStream,
+            Protocol::Hls,
+        );
+        let artifact = PlannedArtifact::new(id, MediaUrl::parse(url).unwrap(), format, "live.ts");
+        let stage = ctx.staging_area(JobId::from_uuid(*id.as_uuid()));
+        let output = stage.staged_artifact_path(artifact.id);
+        let result = HlsDownloader::new(client)
+            .with_media_backend(Arc::new(Remux {
+                pause: pause.clone(),
+                stop: stop.clone(),
+            }))
+            .with_live_poll_interval(Duration::from_millis(1))
+            .transfer(ctx, artifact)
+            .await;
+        if stop.is_some() {
+            assert_eq!(result.unwrap().bytes_transferred, 376);
+        } else if pause.is_some() {
+            assert!(matches!(result, Err(DownloadError::Paused(_))));
+        } else {
+            assert_eq!(
+                result.unwrap_err().to_savor_error().code.as_str(),
+                "HLS_DISCONTINUITY_FAILED"
+            );
+        }
+        assert_eq!(output.exists(), stop.is_some());
+        let saved = fs::read_dir(stage.job_dir())
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .filter(|name| name.to_string_lossy().starts_with("frag_"))
+            .count();
+        assert_eq!(saved, 2);
+    }
+}
+
+#[tokio::test]
+#[ignore = "gera MPEG-TS local com FFmpeg e confere os pacotes com ffprobe"]
+async fn live_ts_restarts_dts_after_manifest_refresh() {
+    check_ts_restart(None, None).await;
+    check_ts_restart(Some("-vn"), Some(404)).await;
+    check_ts_restart(Some("-an"), Some(410)).await;
+}
+
+async fn check_ts_restart(disable: Option<&str>, last_status: Option<u16>) {
+    use std::process::Command;
+    let temp = tempdir().unwrap();
+    let client = Arc::new(MockHttpClient::new());
+    let url = "https://example.rumble.cloud/live.m3u8";
+    let first = "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:41\n#EXTINF:2,\na.ts\n";
+    let mut next = format!("{first}#EXT-X-DISCONTINUITY\n#EXTINF:2,\nb.ts\n");
+    if last_status.is_none() {
+        next.push_str("#EXT-X-ENDLIST\n");
+    }
+    let probe = |path: &std::path::Path| {
+        let out = Command::new("ffprobe")
+            .args([
+                "-v",
+                "error",
+                "-show_packets",
+                "-show_data_hash",
+                "sha256",
+                "-show_entries",
+                "packet=stream_index,dts_time,data_hash:format=duration",
+                "-of",
+                "json",
+            ])
+            .arg(path)
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        serde_json::from_slice::<serde_json::Value>(&out.stdout).unwrap()
+    };
+    let mut expected = [Vec::new(), Vec::new()];
+    for (name, manifest, hz) in [("a.ts", first, 440), ("b.ts", next.as_str(), 880)] {
+        let segment = Command::new("ffmpeg")
+            .args(["-nostdin", "-v", "error"])
+            .args(["-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24"])
+            .args(["-f", "lavfi", "-i"])
+            .arg(format!("sine=frequency={hz}:sample_rate=44100"))
+            .args(["-t", "2", "-c:v", "libx264", "-g", "48", "-threads", "2"])
+            .args(["-preset", "ultrafast", "-c:a", "aac", "-ac", "2"])
+            .args(disable)
+            .args(["-muxdelay", "0", "-f", "mpegts", "pipe:1"])
+            .output()
+            .unwrap();
+        assert!(segment.status.success());
+        let input = temp.path().join(name);
+        fs::write(&input, &segment.stdout).unwrap();
+        for p in probe(&input)["packets"].as_array().unwrap() {
+            assert!(p["data_hash"].is_string());
+            expected[p["stream_index"].as_u64().unwrap() as usize].push(p["data_hash"].clone());
+        }
+        client.push_response(HttpResponse::new(200, url, manifest.as_bytes().to_vec()));
+        client.push_response(HttpResponse::new(
+            200,
+            format!("https://example.rumble.cloud/{name}"),
+            segment.stdout,
+        ));
+    }
+    if let Some(status) = last_status {
+        client.push_response(HttpResponse::new(status, url, Vec::new()));
+    }
+    let id = PlanId::new();
+    let mut ctx = TransferContext::new(temp.path(), temp.path());
+    ctx.user_agent = Some("Savor/1.0");
+    let format = savor_domain::formats::MediaFormat::new(
+        "live",
+        "m3u8",
+        MediaKind::LiveStream,
+        Protocol::Hls,
+    );
+    let artifact = PlannedArtifact::new(id, MediaUrl::parse(url).unwrap(), format, "capture.ts");
+    let output = ctx
+        .staging_area(JobId::from_uuid(*id.as_uuid()))
+        .staged_artifact_path(artifact.id);
+    let report = HlsDownloader::new(client)
+        .with_live_poll_interval(Duration::from_millis(1))
+        .transfer(ctx, artifact)
+        .await
+        .unwrap();
+    let data = probe(&output);
+    let duration = data["format"]["duration"]
+        .as_str()
+        .unwrap()
+        .parse::<f64>()
+        .unwrap();
+    assert!((duration - 4.0).abs() < 0.15, "duração {duration}");
+    assert!(!expected[0].is_empty());
+    assert_eq!(expected[1].is_empty(), disable.is_some());
+    for (i, reference) in expected.iter().enumerate() {
+        let mut previous = f64::NEG_INFINITY;
+        let mut hashes = Vec::new();
+        for p in data["packets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|p| p["stream_index"] == i)
+        {
+            let dts = p["dts_time"].as_str().unwrap().parse::<f64>().unwrap();
+            assert!(dts > previous);
+            previous = dts;
+            hashes.push(p["data_hash"].clone());
+        }
+        assert!(&hashes == reference);
+    }
+    let bytes = fs::read(&output).unwrap();
+    assert_eq!(report.bytes_transferred, bytes.len() as u64);
+    assert_eq!(
+        report.checksum_blake3,
+        Some(blake3::hash(&bytes).to_hex().to_string())
+    );
+}
+
+#[tokio::test]
 async fn test_hls_live_stream_polling_and_finalization() {
     let mock_client = Arc::new(MockHttpClient::new());
     let manifest_url = "https://example.com/hls/live.m3u8";

@@ -51,6 +51,10 @@ impl DownloadPlan {
     /// Retorna uma cópia do plano com cabeçalhos sensíveis redigidos em todos os formatos selecionados.
     pub fn redacted(&self) -> Self {
         let mut cloned = self.clone();
+        if self.resource_identity.extractor_id.as_str() == "rumble" {
+            cloned.output_dir = crate::redaction::REDACTED_PLACEHOLDER.into();
+            cloned.output_template = crate::redaction::REDACTED_PLACEHOLDER.into();
+        }
         cloned.selected_formats = cloned
             .selected_formats
             .iter()

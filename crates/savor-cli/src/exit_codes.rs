@@ -17,6 +17,7 @@ pub fn exit_code_for_error(err: &savor_domain::errors::SavorError) -> i32 {
         "TIKTOK_ANTIBOT_CHALLENGE"
             | "TIKTOK_IP_BLOCKED"
             | "VIMEO_CONNECTION_CHECK"
+            | "RUMBLE_ACCESS_CHALLENGE"
             | "SOUNDCLOUD_GEO_BLOCKED"
     ) {
         return CONTENT_BLOCKED;
@@ -71,6 +72,11 @@ mod tests {
 
         let vimeo_check = SavorError::extract("VIMEO_CONNECTION_CHECK", "verificação de conexão");
         assert_eq!(exit_code_for_error(&vimeo_check), CONTENT_BLOCKED);
+
+        let rumble_check = SavorError::extract("RUMBLE_ACCESS_CHALLENGE", "verificação de acesso");
+        assert_eq!(exit_code_for_error(&rumble_check), CONTENT_BLOCKED);
+        let rumble_denied = SavorError::extract("RUMBLE_ACCESS_DENIED", "HTTP 403");
+        assert_eq!(exit_code_for_error(&rumble_denied), NETWORK_FAILURE);
 
         let soundcloud_geo = SavorError::extract("SOUNDCLOUD_GEO_BLOCKED", "bloqueado no país");
         assert_eq!(exit_code_for_error(&soundcloud_geo), CONTENT_BLOCKED);

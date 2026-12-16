@@ -1,0 +1,28 @@
+{
+  "vid": 101,
+  "title": "Vídeo de exemplo",
+  "duration": 234,
+  "live": 0,
+  "ua": {
+    "mp4": {
+      "360": {
+        "url": "https://example.rumble.cloud/video/360.mp4",
+        "meta": { "w": 640, "h": 360, "bitrate": 631, "size": 18488017 }
+      },
+      "480": {
+        "url": "https://example.rumble.cloud/video/480.mp4",
+        "meta": { "w": 854, "h": 480, "bitrate": 810, "size": 23720936 }
+      },
+      "720": {
+        "url": "https://example.rumble.cloud/video/720.mp4",
+        "meta": { "w": 1280, "h": 720, "bitrate": 1957, "size": 57283801 }
+      }
+    },
+    "webm": {
+      "480": {
+        "url": "https://example.rumble.cloud/video/480.webm",
+        "meta": { "w": 854, "h": 480, "bitrate": 809, "size": 23682748 }
+      }
+    }
+  }
+}

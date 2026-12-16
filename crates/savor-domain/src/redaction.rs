@@ -17,10 +17,19 @@ pub fn hide_address(host: &str) -> bool {
             | "player.odycdn.com"
     ) || host.ends_with(".bsky.app")
         || host.ends_with(".bsky.network")
+        || is_rumble_host(host)
 }
 
 /// Substituição padrão utilizada para mascarar dados sensíveis.
 pub const REDACTED_PLACEHOLDER: &str = "[REDIGIDO]";
+
+/// O Rumble também usa caminhos temporários sem parâmetros de consulta.
+pub fn is_rumble_host(host: &str) -> bool {
+    let host = host.trim_end_matches('.');
+    matches!(host, "rumble.com" | "rumble.cloud")
+        || host.ends_with(".rumble.com")
+        || host.ends_with(".rumble.cloud")
+}
 
 /// Palavras-chave sensíveis associadas a segredos, tokens e credenciais.
 pub const SENSITIVE_KEYWORDS: &[&str] = &[
@@ -186,6 +195,9 @@ impl Redactor {
         if let Ok(mut url) = Url::parse(url_str) {
             // O CDN do Dailymotion pode assinar o próprio caminho da mídia.
             if let Some(host) = url.host_str() {
+                if is_rumble_host(host) {
+                    return REDACTED_PLACEHOLDER.to_owned();
+                }
                 if hide_address(host)
                     || host.ends_with(".dmcdn.net")
                     || (host.ends_with(".dailymotion.com")

@@ -30,7 +30,7 @@ use savor_domain::errors::{DownloadError, SavorError};
 use savor_domain::formats::MediaFormat;
 use savor_domain::ids::{ArtifactId, JobId};
 use savor_domain::job::{FragmentCheckpoint, FragmentStatus};
-use savor_domain::media::Protocol;
+use savor_domain::media::{MediaKind, Protocol};
 use savor_domain::plan::PlannedArtifact;
 use savor_domain::policies::FormatPolicy;
 use savor_domain::progress::{ProgressSnapshot, ProgressThrottleConfig, ProgressThrottler};
@@ -262,6 +262,46 @@ struct TrackOutcome {
     fragments: u32,
 }
 
+/// O último segmento é baixado de novo para confirmar a sobreposição. Nenhuma URL é persistida.
+#[derive(serde::Serialize, serde::Deserialize)]
+struct LivePrefix {
+    identity: String,
+    checksum: String,
+    tail_checksum: String,
+    seconds_before_tail: f64,
+    sequence: u64,
+}
+
+fn resume_mismatch() -> DownloadError {
+    DownloadError::IntegrityCheckFailed(
+        "Não foi possível confirmar a continuidade da live HLS. Parcial preservado.".into(),
+    )
+}
+
+fn live_identity(
+    request: &TrackRequest<'_>,
+    format: &MediaFormat,
+    job: JobId,
+    fragment: &Path,
+    time: (u64, f64, u64),
+) -> Result<String, DownloadError> {
+    let signature = serde_json::to_vec(&(
+        job,
+        request.request_url,
+        request.base_url,
+        &format.url,
+        &format.format_id,
+        &format.resolution,
+        &format.bitrate,
+        &format.vcodec,
+        &format.acodec,
+        fragment.file_name(),
+        time,
+    ))
+    .map_err(|_| resume_mismatch())?;
+    Ok(blake3::hash(&signature).to_hex().to_string())
+}
+
 /// Estado de uma faixa entre as atualizações da live.
 struct TrackState {
     job_id: JobId,
@@ -279,6 +319,8 @@ struct TrackState {
     last_map: Option<String>,
     /// Pedaços prontos na ordem de saída (caminho, é init?).
     recorded: Vec<(PathBuf, bool)>,
+    /// Período, duração e sequência de mídia de cada segmento de uma live TS simples.
+    ts_timeline: Option<Vec<(u64, f64, u64)>>,
     queued_media_secs: f64,
     order: u32,
 }
@@ -695,6 +737,11 @@ impl HlsDownloader {
         let staging = ctx.staging_area(job_id);
         staging.create_dirs()?;
         let staged_path = staging.staged_artifact_path(artifact_id);
+        if staged_path.with_extension("live.json").exists()
+            || (staged_path.exists() && !video_pl.is_endlist)
+        {
+            return Err(resume_mismatch());
+        }
         let _ = fs::remove_file(&staged_path);
         let video_path = staging
             .job_dir()
@@ -772,18 +819,7 @@ impl HlsDownloader {
             return rename_into(keep, &staged_path);
         }
 
-        let backend: Arc<dyn MediaBackend> = match &self.media_backend {
-            Some(backend) => Arc::clone(backend),
-            None => Arc::new(FFmpegBackend::discover().await.map_err(|err| {
-                DownloadError::Core(SavorError::media(
-                    "HLS_MERGE_UNAVAILABLE",
-                    format!(
-                        "Este HLS tem vídeo e áudio em playlists separadas; para juntar é preciso \
-                         ffmpeg e ffprobe no PATH ({err})"
-                    ),
-                ))
-            })?),
-        };
+        let backend = self.media_backend().await?;
         let merged_path = staging
             .job_dir()
             .join(format!("art_{artifact_id}.merged.{container}"));
@@ -816,6 +852,104 @@ impl HlsDownloader {
         let _ = fs::remove_file(video_path);
         let _ = fs::remove_file(audio_path);
         Ok(())
+    }
+
+    async fn media_backend(&self) -> Result<Arc<dyn MediaBackend>, DownloadError> {
+        if let Some(backend) = &self.media_backend {
+            return Ok(Arc::clone(backend));
+        }
+        Ok(Arc::new(FFmpegBackend::discover().await.map_err(|_| {
+            DownloadError::Core(SavorError::media(
+                "HLS_MERGE_UNAVAILABLE",
+                "A junção deste HLS exige ffmpeg e ffprobe no PATH",
+            ))
+        })?))
+    }
+
+    async fn join_ts_periods(
+        &self,
+        ctx: &TransferContext<'_>,
+        state: &TrackState,
+        timeline: &[(u64, f64, u64)],
+        output: &Path,
+    ) -> Result<(u64, String), DownloadError> {
+        let failed = || {
+            DownloadError::Core(SavorError::media(
+                "HLS_DISCONTINUITY_FAILED",
+                "Não foi possível preservar as faixas e a duração da live HLS",
+            ))
+        };
+        let backend = self.media_backend().await?;
+        let list = output.with_extension("ffconcat");
+        let joined = output.with_extension("joined.ts");
+        let mut manifest = String::from("ffconcat version 1.0\n");
+        let mut offset = 0;
+        let mut periods = Vec::new();
+        // Só nomes locais gerados pelo Savor. O FFmpeg calcula o início de cada
+        // período pela duração real, inclusive o último quadro AAC do anterior.
+        for (i, period) in timeline.chunk_by(|a, b| a.0 == b.0).enumerate() {
+            let name = format!("period_{i}.ts");
+            let path = state.job_dir.join(&name);
+            let mut file = File::create(&path).map_err(|_| failed())?;
+            for (fragment, _) in &state.recorded[offset..offset + period.len()] {
+                let data = fs::read(fragment).map_err(|_| failed())?;
+                if !is_transport_stream(&data) {
+                    return Err(failed());
+                }
+                file.write_all(&data).map_err(|_| failed())?;
+            }
+            offset += period.len();
+            manifest.push_str(&format!("file {name}\n"));
+            periods.push(path);
+        }
+        fs::write(&list, manifest).map_err(|_| failed())?;
+        backend
+            .execute(MediaOperation::Remux {
+                input_path: list.clone(),
+                output_path: joined.clone(),
+                target_container: "ts".into(),
+            })
+            .await
+            .map_err(|_| failed())?;
+        let probe = backend.probe(&joined).await.map_err(|_| failed())?;
+        let expected = timeline.iter().map(|t| t.1).sum::<f64>();
+        // O FFmpeg pode selecionar apenas uma das faixas de áudio. Não descarte
+        // os originais se a quantidade ou o tipo de faixas mudou entre períodos.
+        for path in &periods {
+            let source = backend.probe(path).await.map_err(|_| failed())?;
+            if source.streams_count != probe.streams_count
+                || source.has_video != probe.has_video
+                || source.has_audio != probe.has_audio
+            {
+                return Err(failed());
+            }
+        }
+        if !(probe.has_video || probe.has_audio)
+            || !probe
+                .duration_secs
+                .is_some_and(|d| (d - expected).abs() <= 0.25)
+        {
+            return Err(failed());
+        }
+        let (hash, bytes) = hash_file(&joined)?;
+        // A pausa pode chegar durante o FFmpeg. Preserve os fragmentos verificados.
+        if let Some(Interrupt::Fail(err)) =
+            check_interrupt(ctx, &ctx.staging_area(state.job_id), true, true)
+        {
+            return Err(err);
+        }
+        rename_into(&joined, output)?;
+        for path in periods.iter().chain([&list]) {
+            let _ = fs::remove_file(path);
+        }
+        // O worker também usa parada graciosa quando o job saiu de Downloading.
+        // Nesse caso só a confirmação final do worker pode descartar os originais.
+        if !graceful_stop(ctx) {
+            for (path, _) in &state.recorded {
+                let _ = fs::remove_file(path);
+            }
+        }
+        Ok((bytes, hash))
     }
 
     /// Baixa uma playlist de mídia HLS (VOD ou Live) gravando em um arquivo concatenado no staging.
@@ -910,20 +1044,86 @@ impl HlsDownloader {
             epoch: 0,
             last_map: None,
             recorded: Vec::new(),
+            ts_timeline: (request.track == MAIN_TRACK && !request.playlist.is_endlist)
+                .then(Vec::new),
             queued_media_secs: 0.0,
             order: 0,
         };
         let mut playlist = request.playlist.clone();
         let mut base = parse_manifest_url(request.base_url)?;
         let mut poll_count = 0usize;
+        let receipt = request.output.with_extension("live.json");
+        let live_format = format.filter(|f| {
+            request.track == MAIN_TRACK
+                && (!playlist.is_endlist
+                    || f.media_kind == MediaKind::LiveStream
+                    || receipt.exists())
+        });
+        let prefix = if live_format.is_some() && (request.output.exists() || receipt.exists()) {
+            let saved: LivePrefix =
+                serde_json::from_slice(&fs::read(&receipt).map_err(|_| resume_mismatch())?)
+                    .map_err(|_| resume_mismatch())?;
+            if !request.output.is_file() || playlist.is_endlist || saved.seconds_before_tail < 0.0 {
+                return Err(resume_mismatch());
+            }
+            // Inclua novamente o último segmento no limite de duração, uma única vez.
+            let overlap = playlist
+                .segments
+                .iter()
+                .position(|s| s.sequence_number == saved.sequence)
+                .ok_or_else(resume_mismatch)?;
+            playlist.segments.drain(..overlap);
+            // Na retomada, comece no trecho de sobreposição, mesmo em lives com DVR.
+            state.prev_media_sequence = Some(playlist.media_sequence);
+            state.queued_media_secs = saved.seconds_before_tail;
+            Some(saved)
+        } else {
+            None
+        };
+        let mut resumable = live_format.is_some() && !playlist.is_endlist;
 
         loop {
             poll_count += 1;
             let live = !playlist.is_endlist;
 
+            // Antes de resolver qualquer recurso auxiliar de uma janela incompatível.
+            if resumable {
+                resumable = playlist.init_segment.is_none()
+                    && playlist.segments.iter().all(|s| {
+                        s.init_segment.is_none()
+                            && s.key.is_none()
+                            && s.byte_range.is_none()
+                            && s.uri
+                                .split(['?', '#'])
+                                .next()
+                                .is_some_and(|p| p.ends_with(".ts"))
+                    });
+            }
+            if prefix.is_some() && !resumable {
+                return Err(resume_mismatch());
+            }
             let (tasks, media_limit_reached) = self
                 .plan_round(ctx, format, &mut state, &playlist, &base)
                 .await?;
+
+            resumable &= state.epoch == 0;
+            if let Some(saved) = &prefix {
+                if !resumable {
+                    return Err(resume_mismatch());
+                }
+                if poll_count == 1 {
+                    let time = state
+                        .ts_timeline
+                        .as_ref()
+                        .and_then(|v| v.first())
+                        .ok_or_else(resume_mismatch)?;
+                    let first = tasks.first().ok_or_else(resume_mismatch)?;
+                    let fmt = live_format.ok_or_else(resume_mismatch)?;
+                    if live_identity(&request, fmt, job_id, &first.path, *time)? != saved.identity {
+                        return Err(resume_mismatch());
+                    }
+                }
+            }
 
             match check_interrupt(ctx, &staging, live, !state.recorded.is_empty()) {
                 Some(Interrupt::Finish) => break,
@@ -934,6 +1134,14 @@ impl HlsDownloader {
             let end = self
                 .run_round(ctx, format, &mut state, tasks, &completed, progress, live)
                 .await?;
+            if let Some(saved) = &prefix {
+                if poll_count == 1 {
+                    let (first, _) = state.recorded.first().ok_or_else(resume_mismatch)?;
+                    if hash_file(first)?.0 != saved.tail_checksum {
+                        return Err(resume_mismatch());
+                    }
+                }
+            }
             if end == RoundEnd::Stopped || !live || media_limit_reached {
                 break;
             }
@@ -991,7 +1199,56 @@ impl HlsDownloader {
             }
         }
 
-        let (bytes, checksum) = concatenate_fragments(&state.recorded, &request.output)?;
+        // Uma parada graciosa pode ter gravado só um prefixo da última janela.
+        let timeline = state
+            .ts_timeline
+            .as_deref()
+            .and_then(|times| times.get(..state.recorded.len()));
+        resumable &= timeline.is_some_and(|times| {
+            !times.is_empty()
+                && times.windows(2).all(|pair| {
+                    pair[0].0 == pair[1].0 && pair[0].2.checked_add(1) == Some(pair[1].2)
+                })
+        });
+        if prefix.is_some() && !resumable {
+            return Err(resume_mismatch());
+        }
+        let mut paused = None;
+        if resumable && graceful_stop(ctx) {
+            let times = timeline.ok_or_else(resume_mismatch)?;
+            let (last, previous) = times.split_last().ok_or_else(resume_mismatch)?;
+            let (tail, _) = state.recorded.last().ok_or_else(resume_mismatch)?;
+            paused = Some(LivePrefix {
+                identity: live_identity(
+                    &request,
+                    live_format.ok_or_else(resume_mismatch)?,
+                    job_id,
+                    tail,
+                    *last,
+                )?,
+                checksum: String::new(),
+                tail_checksum: hash_file(tail)?.0,
+                seconds_before_tail: prefix.as_ref().map_or(0.0, |p| p.seconds_before_tail)
+                    + previous.iter().map(|t| t.1).sum::<f64>(),
+                sequence: last.2,
+            });
+        }
+        let (bytes, checksum) = if let Some(times) =
+            timeline.filter(|times| times.windows(2).any(|pair| pair[0].0 != pair[1].0))
+        {
+            self.join_ts_periods(ctx, &state, times, &request.output)
+                .await?
+        } else {
+            concatenate_fragments(&state.recorded, &request.output, prefix.as_ref())?
+        };
+        if let Some(mut saved) = paused {
+            saved.checksum.clone_from(&checksum);
+            fs::write(
+                receipt,
+                serde_json::to_vec(&saved).map_err(|_| resume_mismatch())?,
+            )
+            .map_err(|_| resume_mismatch())?;
+        }
         Ok(TrackOutcome {
             bytes,
             checksum,
@@ -1123,6 +1380,27 @@ impl HlsDownloader {
                 .init_segment
                 .as_ref()
                 .or(playlist.init_segment.as_ref());
+            if map.is_some() {
+                state.ts_timeline = None;
+            } else if let Some(timeline) = &mut state.ts_timeline {
+                // A primeira janela pode estar vazia. Decida no primeiro segmento novo.
+                if timeline.is_empty()
+                    && !segment
+                        .uri
+                        .split(['?', '#'])
+                        .next()
+                        .and_then(|p| p.rsplit_once('.'))
+                        .is_some_and(|(_, ext)| ext.eq_ignore_ascii_case("ts"))
+                {
+                    state.ts_timeline = None;
+                } else {
+                    timeline.push((
+                        segment.discontinuity_sequence,
+                        segment.duration,
+                        segment.sequence_number,
+                    ));
+                }
+            }
             let map_ident = match map {
                 Some(m) => Some(format!(
                     "{}|{:?}",
@@ -1714,16 +1992,25 @@ fn fragment_matches(path: &Path, ck: &FragmentCheckpoint) -> bool {
     }
 }
 
+fn is_transport_stream(data: &[u8]) -> bool {
+    !data.is_empty()
+        && data.len().is_multiple_of(188)
+        && data.as_chunks::<188>().0.iter().all(|p| p[0] == 0x47)
+}
+
 /// Junta os pedaços na ordem em `output`, apagando cada pedaço depois de acrescentado.
 fn concatenate_fragments(
     fragments: &[(PathBuf, bool)],
     output: &Path,
+    prefix: Option<&LivePrefix>,
 ) -> Result<(u64, String), DownloadError> {
+    // A cópia de trabalho só substitui o parcial depois de conferir a integridade.
+    let resumed = output.with_extension("resuming");
     let mut out_file = OpenOptions::new()
         .create(true)
         .write(true)
         .truncate(true)
-        .open(output)
+        .open(if prefix.is_some() { &resumed } else { output })
         .map_err(|err| {
             DownloadError::Core(SavorError::storage(
                 "STAGING_FILE_OPEN_FAILED",
@@ -1733,13 +2020,44 @@ fn concatenate_fragments(
 
     let mut total: u64 = 0;
     let mut hasher = blake3::Hasher::new();
-    for (index, (path, _)) in fragments.iter().enumerate() {
+    if let Some(saved) = prefix {
+        use std::io::Read;
+        let mut input = File::open(output).map_err(|_| resume_mismatch())?;
+        let mut left = input.metadata().map_err(|_| resume_mismatch())?.len();
+        let mut buffer = vec![0; 188 * 512];
+        while left > 0 {
+            let n = left.min(buffer.len() as u64) as usize;
+            input
+                .read_exact(&mut buffer[..n])
+                .map_err(|_| resume_mismatch())?;
+            if !is_transport_stream(&buffer[..n]) {
+                return Err(resume_mismatch());
+            }
+            left -= n as u64;
+            hasher.update(&buffer[..n]);
+            out_file
+                .write_all(&buffer[..n])
+                .map_err(|_| resume_mismatch())?;
+            total += n as u64;
+        }
+        if total == 0 || hasher.finalize().to_hex().as_str() != saved.checksum {
+            return Err(resume_mismatch());
+        }
+    }
+    for (index, (path, _)) in fragments
+        .iter()
+        .enumerate()
+        .skip(usize::from(prefix.is_some()))
+    {
         let buf = fs::read(path).map_err(|err| {
             DownloadError::Core(SavorError::storage(
                 "STAGING_FRAGMENT_MISSING",
                 format!("Fragmento #{index} não encontrado em {path:?}: {err}"),
             ))
         })?;
+        if prefix.is_some() && !is_transport_stream(&buf) {
+            return Err(resume_mismatch());
+        }
         out_file.write_all(&buf).map_err(|err| {
             DownloadError::Core(SavorError::storage(
                 "STAGING_WRITE_FAILED",
@@ -1758,6 +2076,11 @@ fn concatenate_fragments(
             format!("Erro ao dar flush no arquivo de staging: {err}"),
         ))
     })?;
+    if prefix.is_some() {
+        drop(out_file);
+        fs::rename(&resumed, output).map_err(|_| resume_mismatch())?;
+        let _ = fs::remove_file(&fragments[0].0);
+    }
     Ok((total, hasher.finalize().to_hex().to_string()))
 }
 

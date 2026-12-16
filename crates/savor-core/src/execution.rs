@@ -31,7 +31,7 @@ use savor_extractors::{
     DeezerExtractor, DirectUrlExtractor, DiscordMidiaPublicaExtractor, DropboxPublicoExtractor,
     FacebookExtractor, FlickrExtractor, GiphyExtractor, GoogleDrivePublicoExtractor,
     HlsDirectExtractor, ImgurExtractor, InstagramExtractor, KwaiExtractor, OdyseeExtractor,
-    OneDrivePublicoExtractor, PinterestExtractor, RedditExtractor,
+    OneDrivePublicoExtractor, PinterestExtractor, RedditExtractor, RumbleExtractor,
     SnapchatStoriesPublicosExtractor, SoundCloudExtractor, SpotifyExtractor, SteamExtractor,
     TelegramPublicoExtractor, TikTokExtractor, TumblrExtractor, TwitchExtractor, VimeoExtractor,
     VscoExtractor, XTwitterExtractor, YouTubeExtractor,
@@ -81,6 +81,7 @@ pub fn online_descriptors() -> Vec<savor_extractor_sdk::ExtractorDescriptor> {
         BlueskyExtractor::new().descriptor().clone(),
         DailymotionExtractor::new().descriptor().clone(),
         OdyseeExtractor::new().descriptor().clone(),
+        RumbleExtractor::new().descriptor().clone(),
         VscoExtractor::new().descriptor().clone(),
         OneDrivePublicoExtractor::new().descriptor().clone(),
         HlsDirectExtractor::new().descriptor().clone(),
@@ -634,13 +635,24 @@ pub async fn resolve_resource(
             "Use HTTP(S) without embedded credentials",
         ));
     }
+    let rumble = url
+        .as_url()
+        .host_str()
+        .is_some_and(savor_domain::redaction::is_rumble_host);
+    // Nem arquivos diretos nem manifestos podem ampliar as rotas aceitas do Rumble.
+    if rumble && !RumbleExtractor::is_supported_url(url) {
+        return Err(SavorError::unsupported(
+            "RUMBLE_UNSUPPORTED_URL",
+            "Use um vídeo, Short ou player público do Rumble. Playlists ainda não são suportadas",
+        ));
+    }
     if uses_direct_url_extractor(url) {
         DirectUrlExtractor::new()
             .resolve(ExtractContext::default(), url.clone())
             .await
             .map_err(savor_domain::errors::SavorError::from)
     } else {
-        let extractors: [Box<dyn Extractor>; 31] = [
+        let extractors: [Box<dyn Extractor>; 32] = [
             Box::new(YouTubeExtractor::try_new()?),
             Box::new(InstagramExtractor::try_new()?),
             Box::new(TikTokExtractor::try_new()?),
@@ -668,6 +680,7 @@ pub async fn resolve_resource(
             Box::new(BlueskyExtractor::try_new()?),
             Box::new(DailymotionExtractor::try_new()?),
             Box::new(OdyseeExtractor::try_new()?),
+            Box::new(RumbleExtractor::try_new()?),
             Box::new(VscoExtractor::try_new()?),
             Box::new(OneDrivePublicoExtractor::try_new()?),
             // Link direto de manifesto (`.m3u8`, `.mpd`): existiam e não estavam ligados à CLI.
@@ -689,7 +702,11 @@ pub async fn resolve_resource(
                     "This site does not have a real online resolver connected yet",
                 )
             })?;
-        let cookie_store = load_cookie_store(config)?;
+        let cookie_store = if rumble {
+            NetscapeExtractorCookieStore::empty()
+        } else {
+            load_cookie_store(config)?
+        };
         let client = NativeHttpClient::new(
             ssrf_policy(config),
             Duration::from_secs(config.network.timeout_seconds),
@@ -900,7 +917,8 @@ impl DownloadProcessor {
             SavorError::unsupported("UNRESOLVED_PLAN", "Plan has no resolved manifest URL")
         })?;
         let partial = target.staging.staged_artifact_path(artifact_id);
-        if partial.exists() {
+        // Só o manifesto HLS confirma se um link de vídeo é uma live com parcial.
+        if format.protocol != Protocol::Hls && partial.exists() {
             std::fs::remove_file(&partial).map_err(io_error)?;
         }
         let artifact = PlannedArtifact {
@@ -1128,6 +1146,16 @@ impl DownloadProcessor {
             .map_err(storage_error)?
             .ok_or_else(|| SavorError::storage("PLAN_NOT_FOUND", "Missing persisted plan"))?;
 
+        let rumble = plan.resource_identity.extractor_id.as_str() == "rumble";
+        let mut result = self.transfer_plan(job, plan).await;
+        // A fila e os eventos também publicam a mensagem do worker.
+        if let (true, Err(error)) = (rumble, &mut result) {
+            error.user_message = "Falha ao baixar a mídia do Rumble".into();
+        }
+        result
+    }
+
+    async fn transfer_plan(&self, job: &Job, plan: DownloadPlan) -> SavorResult<()> {
         let is_adaptive_merge = plan.selected_formats.len() == 2
             && plan.post_processing_steps == [PostProcessingStep::MergeVideoAudio];
         let is_single_artifact =
@@ -1699,6 +1727,198 @@ mod download_processor_config_tests {
         assert!(reason.starts_with("ODYSEE_RATE_LIMITED: "));
         assert!(reason.contains("HTTP 429") && reason.contains("17 s"));
         assert!(!reason.contains("privado") && !reason.contains("https://"));
+    }
+
+    #[tokio::test]
+    async fn live_resume_preserves_paused_prefix_once() {
+        verify_live_resume(super::MediaKind::LiveStream, false).await;
+    }
+
+    #[tokio::test]
+    async fn direct_hls_live_resume_preserves_paused_prefix_once() {
+        verify_live_resume(super::MediaKind::Video, false).await;
+    }
+
+    #[tokio::test]
+    async fn odysee_live_resume_keeps_overlap_when_live_edge_moves() {
+        verify_live_resume(super::MediaKind::LiveStream, true).await;
+    }
+
+    async fn verify_live_resume(kind: super::MediaKind, edge: bool) {
+        use super::*;
+        use savor_domain::identifiers::{ContentId, ExtractorId, PlatformId};
+        use savor_domain::resource::ResourceIdentity;
+        use savor_domain::urls::MediaUrl;
+        use savor_net::{HttpResponse, MockHttpClient};
+
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(SqliteStorage::open_in_memory().unwrap());
+        store.run_migrations().unwrap();
+        let url = "https://example.com/live.m3u8";
+        let request = DownloadRequest::builder()
+            .url_str(url)
+            .unwrap()
+            .build()
+            .unwrap();
+        store.save_request(&request).await.unwrap();
+        let platform = if edge {
+            "odysee"
+        } else if kind == MediaKind::LiveStream {
+            "rumble"
+        } else {
+            "hls"
+        };
+        let identity = ResourceIdentity::new(
+            PlatformId::parse(platform).unwrap(),
+            ExtractorId::parse(platform).unwrap(),
+            ContentId::parse("live").unwrap(),
+        );
+        let mut format = MediaFormat::new("live", "m3u8", kind, Protocol::Hls);
+        if edge {
+            format.extra = Some(serde_json::json!({"hls_start_at_live_edge": true}));
+        }
+        format.url = Some(MediaUrl::parse(url).unwrap());
+        let plan = DownloadPlan::builder(request.id, identity)
+            .add_selected_format(format)
+            .output_dir(dir.path().to_string_lossy())
+            .build()
+            .unwrap();
+        store.save_plan(&plan).await.unwrap();
+        let mut job = Job::new(plan.id);
+        job.transition_to(JobState::Downloading).unwrap();
+        store.save_job(&job).await.unwrap();
+
+        let packet = |n| {
+            let mut bytes = vec![n; 188];
+            bytes[0] = 0x47;
+            bytes
+        };
+        let window = |first, last, case: &str| {
+            let http = Arc::new(MockHttpClient::new());
+            let mut list =
+                format!("#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:{first}\n");
+            for n in first..=last {
+                if n == 44 && case == "discontinuity" {
+                    list.push_str("#EXT-X-DISCONTINUITY\n");
+                }
+                list.push_str(&format!("#EXTINF:2,\n{n}.ts\n"));
+            }
+            if case == "other URI" {
+                list = list.replace("43.ts", "other.ts");
+            }
+            if case == "other container" {
+                list = list.replacen("#EXTINF", "#EXT-X-MAP:URI=\"init.mp4\"\n#EXTINF", 1);
+            }
+            http.push_response(HttpResponse::new(200, url, list.into_bytes()));
+            for n in first..=last {
+                let data = match (n, case) {
+                    (43, "different bytes") => packet(99),
+                    (44, "not TS") => vec![0; 188],
+                    _ => packet(n),
+                };
+                http.push_response(HttpResponse::new(
+                    200,
+                    format!("https://example.com/{n}.ts"),
+                    data,
+                ));
+            }
+            http
+        };
+        let mut worker = DownloadProcessor::new(store.clone(), &Config::default()).unwrap();
+        let downloader = |http: Arc<MockHttpClient>| {
+            HlsDownloader::new(http)
+                .with_concurrency(1)
+                .with_max_live_duration(Duration::from_secs(10))
+                .with_live_poll_interval(Duration::from_secs(2))
+        };
+        let http = window(41, 43, "initial");
+        worker.hls_downloader = downloader(http.clone());
+        let pause = async {
+            while http.recorded_requests().len() < 4 {
+                tokio::task::yield_now().await;
+            }
+            worker
+                .advance(&job.id, JobState::Downloading, JobState::Paused)
+                .await
+                .unwrap();
+        };
+        let (stopped, ()) = tokio::time::timeout(Duration::from_secs(5), async {
+            tokio::join!(worker.process_job(&job), pause)
+        })
+        .await
+        .unwrap();
+        assert_eq!(stopped.unwrap_err().code.as_str(), "JOB_INTERRUPTED");
+        let staged = StagingArea::new(
+            dir.path().join(".savor-staging"),
+            JobId::from_uuid(*plan.id.as_uuid()),
+        )
+        .staged_artifact_path(ArtifactId::from_uuid(*plan.id.as_uuid()));
+        let original = (41..=43).flat_map(packet).collect::<Vec<_>>();
+        assert!(std::fs::read(&staged).unwrap() == original);
+        let receipt = std::fs::read_to_string(staged.with_extension("live.json")).unwrap();
+        assert!(!receipt.contains("example.com"));
+
+        worker
+            .advance(&job.id, JobState::Paused, JobState::Downloading)
+            .await
+            .unwrap();
+        let output_path = dir.path().join(format!("{}.ts", job.id));
+        for case in [
+            "expired",
+            "other URI",
+            "other container",
+            "different bytes",
+            "discontinuity",
+            "not TS",
+            "codec",
+            "corrupt",
+        ] {
+            let mut input = original.clone();
+            if case == "corrupt" {
+                input[1] ^= 1;
+            }
+            std::fs::write(&staged, &input).unwrap();
+            let mut attempt = plan.clone();
+            if case == "codec" {
+                attempt.selected_formats[0].vcodec = Some("av1".into());
+            }
+            store.save_plan(&attempt).await.unwrap();
+            let start = if case == "expired" { 44 } else { 43 };
+            worker.hls_downloader = downloader(window(start, 48, case));
+            assert!(worker.process_job(&job).await.is_err(), "{case}");
+            assert!(
+                !output_path.exists() && std::fs::read(&staged).unwrap() == input,
+                "{case}"
+            );
+            worker
+                .advance(&job.id, JobState::Failed, JobState::Queued)
+                .await
+                .unwrap();
+            worker
+                .advance(&job.id, JobState::Queued, JobState::Downloading)
+                .await
+                .unwrap();
+        }
+
+        // A janela andou 4 s. O último segmento ainda está presente nas duas.
+        std::fs::write(&staged, original).unwrap();
+        worker.hls_downloader = downloader(window(43, 48, "resume"));
+        worker.process_job(&job).await.unwrap();
+        let output = std::fs::read(output_path).unwrap();
+        assert_eq!(
+            output
+                .as_chunks::<188>()
+                .0
+                .iter()
+                .map(|p| p[1])
+                .collect::<Vec<_>>(),
+            [41, 42, 43, 44, 45]
+        );
+        assert!(output == (41..=45).flat_map(packet).collect::<Vec<_>>());
+        assert_eq!(
+            worker.state(&job.id).await.unwrap().state,
+            JobState::Completed
+        );
     }
 
     #[test]

@@ -1,0 +1,32 @@
+{
+  "vid": 103,
+  "title": "Transmissão de exemplo",
+  "duration": 21,
+  "fps": 30,
+  "live": 2,
+  "livestream_has_dvr": false,
+  "ua": {
+    "hls": {
+      "auto": {
+        "url": "https://rumble.com/example/live/master.m3u8",
+        "meta": { "live": true }
+      },
+      "1081": {
+        "url": "https://rumble.com/example/live/1080-high.m3u8",
+        "meta": { "w": 1920, "h": 1080, "bitrate": 8192 }
+      },
+      "1080": {
+        "url": "https://rumble.com/example/live/1080.m3u8",
+        "meta": { "w": 1920, "h": 1080, "bitrate": 6256 }
+      },
+      "720": {
+        "url": "https://rumble.com/example/live/720.m3u8",
+        "meta": { "w": 1280, "h": 720, "bitrate": 3256 }
+      },
+      "360": {
+        "url": "https://rumble.com/example/live/360.m3u8",
+        "meta": { "w": 640, "h": 360, "bitrate": 1328 }
+      }
+    }
+  }
+}

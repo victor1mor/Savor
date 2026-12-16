@@ -189,7 +189,12 @@ pub async fn execute(
                 planned_jobs.push((request, plan));
             }
         } else {
-            let request = build_download_request(&url, &format_policy, output.as_deref());
+            let target = if resource.identity.extractor_id.as_str() == "rumble" {
+                resource.canonical_url.as_str()
+            } else {
+                &url
+            };
+            let request = build_download_request(target, &format_policy, output.as_deref());
             let plan = savor_core::prepare_plan_for_resource(&request, &resource, &config)
                 .await
                 .unwrap_or_else(|e| {
@@ -220,14 +225,16 @@ pub async fn execute(
     let mut handles = Vec::new();
     if let Some(client) = &client {
         for (request, plan) in planned_jobs {
-            handles.push(
+            let rumble = plan.resource_identity.extractor_id.as_str() == "rumble";
+            handles.push((
                 client
                     .submit_with_plan(request, plan)
                     .await
                     .unwrap_or_else(|e| {
                         exit_codes::exit_with_error(exit_codes::STORAGE_ERROR, &e.to_string())
                     }),
-            );
+                rumble,
+            ));
         }
     }
     let mut empty_playlist_error = None;
@@ -297,7 +304,7 @@ pub async fn execute(
             pending.push_back((handle, item));
             if pending.len() >= config.download.concurrency as usize {
                 if let Some((handle, item)) = pending.pop_front() {
-                    let job = finish_job(client, handle, json, Some(&item)).await;
+                    let job = finish_job(client, handle, json, Some(&item), false).await;
                     failure = failure.max(job_exit_code(&job));
                     if odysee && odysee_rate_limited(&job) {
                         odysee_limited = true;
@@ -308,7 +315,7 @@ pub async fn execute(
         }
         if let Some(client) = client.as_ref() {
             for (handle, item) in pending {
-                let job = finish_job(client, handle, json, Some(&item)).await;
+                let job = finish_job(client, handle, json, Some(&item), false).await;
                 failure = failure.max(job_exit_code(&job));
                 odysee_limited |= odysee && odysee_rate_limited(&job);
             }
@@ -318,8 +325,8 @@ pub async fn execute(
         }
     }
     if let Some(client) = client {
-        for handle in handles {
-            let job = finish_job(&client, handle, json, None).await;
+        for (handle, rumble) in handles {
+            let job = finish_job(&client, handle, json, None, rumble).await;
             failure = failure.max(job_exit_code(&job));
         }
         client.shutdown().await;
@@ -383,16 +390,31 @@ async fn submit_playlist_item(
     )
 }
 
-async fn finish_job(client: &Savor, handle: JobHandle, json: bool, item: Option<&str>) -> Job {
+async fn finish_job(
+    client: &Savor,
+    handle: JobHandle,
+    json: bool,
+    item: Option<&str>,
+    rumble: bool,
+) -> Job {
     let job = handle
         .wait()
         .await
         .unwrap_or_else(|e| exit_codes::exit_with_error(exit_codes::STORAGE_ERROR, &e.to_string()));
-    let checkpoint = client
+    let mut checkpoint = client
         .storage
         .get_checkpoint(&job.id)
         .await
         .unwrap_or_else(|e| exit_codes::exit_with_error(exit_codes::STORAGE_ERROR, &e.to_string()));
+    if rumble {
+        if let Some(c) = &mut checkpoint {
+            c.etag = None;
+            c.last_modified = None;
+            if let Some(data) = c.data.as_mut().and_then(serde_json::Value::as_object_mut) {
+                data.retain(|key, _| key == "blake3");
+            }
+        }
+    }
     if let Some(item) = item.filter(|_| job.state != JobState::Completed) {
         eprintln!("Falha ao baixar {item} — {}", job.state);
     }
@@ -488,7 +510,9 @@ async fn odysee_out_of_order_limit_stops_submission_and_drains_started_jobs() {
         .zip([JobState::Completed, JobState::Failed])
     {
         assert_eq!(
-            finish_job(&client, handle, false, Some(&item)).await.state,
+            finish_job(&client, handle, false, Some(&item), false)
+                .await
+                .state,
             state
         );
     }

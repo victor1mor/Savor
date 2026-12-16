@@ -10,6 +10,14 @@ pub mod formats;
 pub mod inspect;
 pub mod queue;
 
+fn display_title(resource: &savor_domain::resource::ResolvedResource) -> &str {
+    if resource.identity.extractor_id.as_str() == "rumble" {
+        "Rumble"
+    } else {
+        &resource.title
+    }
+}
+
 pub fn load_config() -> savor_config::Config {
     let result = savor_config::ConfigLoader::new()
         .with_discovered_platform_configs(&savor_config::PlatformPaths::for_current_os(), false)

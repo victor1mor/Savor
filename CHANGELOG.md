@@ -1,5 +1,10 @@
 # Histórico de mudanças do Savor
 
+## [0.7.0]
+
+- O Savor agora baixa vídeos e Shorts públicos do Rumble e grava lives com áudio. Para playlists do Rumble, use o link de cada vídeo.
+- Ao retomar uma live HLS compatível, o Savor preserva o trecho já gravado e verifica se a transmissão ainda permite a continuação.
+
 ## [0.6.0]
 
 - O Savor agora baixa vídeos originais e grava lives públicas do Odysee. Em playlists públicas, mantém a ordem e avisa sobre itens indisponíveis.

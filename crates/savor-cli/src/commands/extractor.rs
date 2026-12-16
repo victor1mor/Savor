@@ -13,6 +13,7 @@ const REDDIT_CANARY_URL: &str = "https://www.reddit.com/r/Unexpected/comments/1c
 /// Vídeo público dos Staff Picks (1080p, áudio em lista HLS separada).
 const VIMEO_CANARY_URL: &str = "https://vimeo.com/1236237071";
 const DAILYMOTION_CANARY_URL: &str = "https://www.dailymotion.com/video/x84sh87";
+const RUMBLE_CANARY_URL: &str = "https://rumble.com/embed/v6zqf9a/";
 /// Pin de imagem público (original 960x960), sem cookies.
 const PINTEREST_CANARY_URL: &str = "https://www.pinterest.com/pin/463237511682560904/";
 /// Sem conta: VOD público curto (destaque de 39 s da Riot Games, variante Source 720p60).
@@ -88,6 +89,7 @@ pub async fn execute(action: ExtractorAction, json: bool) {
                 "vimeo" => Some(VIMEO_CANARY_URL),
                 "dailymotion" => Some(DAILYMOTION_CANARY_URL),
                 "odysee" => Some(ODYSEE_CANARY_URL),
+                "rumble" => Some(RUMBLE_CANARY_URL),
                 "pinterest" => Some(PINTEREST_CANARY_URL),
                 "twitch" => Some(TWITCH_CANARY_URL),
                 "soundcloud" => Some(SOUNDCLOUD_CANARY_URL),

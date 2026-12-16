@@ -48,7 +48,7 @@ Se o download falhar, guarde os arquivos parciais para uma possível retomada.
 
 ## Sites suportados
 
-O Savor aceita mídia pública nos 27 sites abaixo.
+O Savor aceita mídia pública nos 28 sites abaixo.
 A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 
 | Tipo de conteúdo | Sites com download verificado |
@@ -57,6 +57,7 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 | Publicações e galerias | Instagram, Facebook, Pinterest, Tumblr e Reddit |
 | Fotos e GIFs | Flickr, Imgur e Giphy |
 | Vídeos, lives e playlists públicas | Dailymotion e Odysee |
+| Vídeos, Shorts e lives públicas | Rumble |
 | Fotos, galerias e vídeos de publicações públicas | Bluesky |
 | Fotos e vídeos de publicações individuais | VSCO |
 | Áudio | SoundCloud e episódios públicos do Apple Podcasts |
@@ -66,6 +67,21 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 | Mensagens e mídia pública | Telegram em canais públicos e Discord por link de mídia |
 | Arquivos de mídia compartilhados por link público | Google Drive e Dropbox |
 | Fotos e vídeos originais por link público individual | OneDrive pessoal |
+
+No **Rumble**, use o link público de um vídeo, Short, player incorporado ou live.
+O Savor baixa vídeos em MP4 com áudio e grava lives em HLS.
+Se a melhor opção vier em WebM, o Savor avisa e interrompe o download
+para evitar uma redução de qualidade.
+
+**Playlists do Rumble ainda não são suportadas.** Use o link de cada vídeo.
+
+```powershell
+savor-cli download "<link do vídeo do Rumble>" -o midia --format best
+savor-cli download "<link da live do Rumble>" -o midia --live-duration 60
+```
+
+Para retomar uma live, o último trecho gravado precisa continuar disponível
+na transmissão. [Veja as provas e os limites do Rumble](docs/provas/rumble.md).
 
 No **Odysee**, use o link público do vídeo, da transmissão ou da playlist.
 O Savor baixa o MP4 original com H.264 e AAC. Para lives, seleciona a melhor

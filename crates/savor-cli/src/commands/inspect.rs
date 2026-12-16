@@ -30,7 +30,7 @@ pub async fn execute(url_str: String, json: bool) {
         .and_then(|v| v.as_str());
     if json {
         let j = serde_json::json!({
-            "title": resource.title,
+            "title": super::display_title(&resource),
             "url": display_url,
             "formats_count": resource.formats.len(),
             "children_count": resource.children.len(),
@@ -41,7 +41,7 @@ pub async fn execute(url_str: String, json: bool) {
         crate::json_out::print_object(j);
     } else {
         println!("Inspeção da URL");
-        println!("  Título: {}", resource.title);
+        println!("  Título: {}", super::display_title(&resource));
         println!("  URL Original: {display_url}");
         println!("  Extrator: {}", resource.identity.extractor_id);
         println!("  Formatos Encontrados: {}", resource.formats.len());

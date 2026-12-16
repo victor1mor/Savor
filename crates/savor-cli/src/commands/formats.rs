@@ -23,7 +23,7 @@ pub async fn execute(url_str: String, json: bool) {
         return;
     }
 
-    println!("Recurso: {}", resource.title);
+    println!("Recurso: {}", super::display_title(&resource));
     println!("-- Formatos disponíveis --");
     for f in &resource.formats {
         let res = f

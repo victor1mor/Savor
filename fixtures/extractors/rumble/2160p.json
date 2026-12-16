@@ -1,0 +1,36 @@
+{
+  "vid": 102,
+  "title": "Vídeo de exemplo em 2160p",
+  "duration": 116,
+  "fps": 29.97,
+  "live": 0,
+  "livestream_has_dvr": null,
+  "ua": {
+    "mp4": {
+      "360": {
+        "url": "https://example.rumble.cloud/uhd/360.mp4",
+        "meta": { "w": 640, "h": 360, "bitrate": 629, "size": 9128238 }
+      },
+      "480": {
+        "url": "https://example.rumble.cloud/uhd/480.mp4",
+        "meta": { "w": 854, "h": 480, "bitrate": 1008, "size": 14626067 }
+      },
+      "720": {
+        "url": "https://example.rumble.cloud/uhd/720.mp4",
+        "meta": { "w": 1280, "h": 720, "bitrate": 1948, "size": 28254213 }
+      },
+      "1080": {
+        "url": "https://example.rumble.cloud/uhd/1080.mp4",
+        "meta": { "w": 1920, "h": 1080, "bitrate": 3548, "size": 51465461 }
+      },
+      "1440": {
+        "url": "https://example.rumble.cloud/uhd/1440.mp4",
+        "meta": { "w": 2560, "h": 1440, "bitrate": 5127, "size": 74354428 }
+      },
+      "2160": {
+        "url": "https://example.rumble.cloud/uhd/2160.mp4",
+        "meta": { "w": 3840, "h": 2160, "bitrate": 8356, "size": 121190942 }
+      }
+    }
+  }
+}

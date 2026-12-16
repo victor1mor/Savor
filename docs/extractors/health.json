@@ -797,6 +797,29 @@
         "Sem canais inteiros, listas pessoais, login, conteúdo pago ou DRM."
       ],
       "proof": "docs/provas/odysee.md"
+    },
+    {
+      "id": "rumble",
+      "state": "stable",
+      "verified_at": "2026-12-16",
+      "capabilities": [
+        "public_mp4_with_audio",
+        "public_short_with_audio",
+        "public_live_hls_with_audio",
+        "original_sha256_verified"
+      ],
+      "canary_urls": [
+        "https://rumble.com/embed/v6zqf9a/",
+        "https://rumble.com/embed/v1essrt/"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored rumble --test-threads=1",
+      "cli_health_command": "savor-cli extractor health --json",
+      "known_limitations": [
+        "Playlists do Rumble não são suportadas. Use o link de cada vídeo.",
+        "Vídeos em MP4. Se a melhor opção for WebM, o download é recusado. Lives em HLS com áudio integrado. A retomada exige que o último segmento salvo continue disponível.",
+        "Sem conteúdo privado, pago ou protegido por DRM."
+      ],
+      "proof": "docs/provas/rumble.md"
     }
   ]
 }
