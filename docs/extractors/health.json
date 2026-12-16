@@ -773,6 +773,30 @@
         "original_sha256_verified"
       ],
       "proof": "docs/provas/bluesky.md"
+    },
+    {
+      "id": "odysee",
+      "state": "stable",
+      "verified_at": "2026-12-16",
+      "capabilities": [
+        "public_video_original_mp4_h264_aac",
+        "public_live_hls_with_audio",
+        "public_playlist_ordered_pagination",
+        "playlist_unavailable_items_reported",
+        "playlist_items_cdn_sha256_verified",
+        "original_sha256_verified"
+      ],
+      "canary_urls": [
+        "https://odysee.com/$/playlist/526dafd3c1717b2c0ce0f7d7c3b3af35f821380f"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored odysee",
+      "cli_health_command": "savor-cli extractor health --json",
+      "known_limitations": [
+        "Vídeos originais MP4 com H.264 e AAC. Lives públicas ativas em HLS com vídeo e áudio juntos.",
+        "O serviço pode limitar pedidos ou omitir itens. A duração da live é aproximada, em segmentos completos.",
+        "Sem canais inteiros, listas pessoais, login, conteúdo pago ou DRM."
+      ],
+      "proof": "docs/provas/odysee.md"
     }
   ]
 }

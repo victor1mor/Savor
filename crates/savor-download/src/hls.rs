@@ -1037,7 +1037,19 @@ impl HlsDownloader {
         let mut range_uri: Option<&str> = None;
         let mut next_offset = 0u64;
 
-        for segment in &playlist.segments {
+        // Uma janela de DVR pode anunciar trechos antigos já expirados. Comece
+        // nos três trechos mais recentes e mantenha a sequência nas atualizações.
+        let start_at_edge = live
+            && format
+                .and_then(|f| f.extra.as_ref())
+                .and_then(|v| v.get("hls_start_at_live_edge")?.as_bool())
+                == Some(true);
+        let first = if start_at_edge && state.prev_media_sequence.is_none() {
+            playlist.segments.len().saturating_sub(3)
+        } else {
+            0
+        };
+        for (index, segment) in playlist.segments.iter().enumerate() {
             let range = match segment.byte_range {
                 Some(ref br) => {
                     let start = match br.offset {
@@ -1066,7 +1078,7 @@ impl HlsDownloader {
                     .last_msn
                     .is_none_or(|last| segment.sequence_number > last)
             };
-            if !is_new {
+            if index < first || !is_new {
                 continue;
             }
 
@@ -1088,9 +1100,12 @@ impl HlsDownloader {
 
             if live {
                 if let Some(max_dur) = self.max_live_duration {
-                    // ponytail: aceite até um quadro AAC (1024 amostras a 44,1 kHz)
-                    // de diferença para não anexar outro segmento inteiro de áudio.
-                    let tolerance = if state.track == AUDIO_TRACK {
+                    let tolerance = if start_at_edge && state.queued_media_secs > 0.0 {
+                        // Os tempos EXTINF podem arredondar para baixo. Escolha o
+                        // limite de segmento inteiro mais próximo da duração pedida.
+                        segment.duration * 0.5
+                    } else if state.track == AUDIO_TRACK {
+                        // ponytail: aceite até um quadro AAC a 44,1 kHz de diferença.
                         1024.0 / 44_100.0
                     } else {
                         0.0
@@ -1876,7 +1891,8 @@ pub fn resolve_relative_url(base_url: &Url, relative_path: &str) -> Result<Strin
             DownloadError::Core(SavorError::input(
                 "RELATIVE_URL_RESOLVE_FAILED",
                 format!(
-                    "Erro ao resolver URL relativa '{relative_path}' contra base '{base_url}': {err}"
+                    "Erro ao resolver URL relativa do HLS '{}': {err}",
+                    savor_domain::REDACTED_PLACEHOLDER
                 ),
             ))
         })

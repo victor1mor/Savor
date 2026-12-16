@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "lbry://savor-teste-inexistente#0000000000000000000000000000000000000000": {
+      "error": {
+        "name": "NOT_FOUND"
+      }
+    }
+  }
+}

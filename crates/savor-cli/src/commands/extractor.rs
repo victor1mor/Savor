@@ -1,6 +1,8 @@
 use crate::{cli::ExtractorAction, exit_codes};
 use savor_domain::urls::CanonicalUrl;
 
+const ODYSEE_CANARY_URL: &str =
+    "https://odysee.com/$/playlist/526dafd3c1717b2c0ce0f7d7c3b3af35f821380f";
 const YOUTUBE_CANARY_URL: &str = "https://www.youtube.com/watch?v=jNQXAC9IVRw";
 const INSTAGRAM_CANARY_URL: &str = "https://www.instagram.com/p/mf0PAYtPrg/";
 const TIKTOK_CANARY_URL: &str = "https://www.tiktok.com/@tiktok/video/7106594312292453675";
@@ -85,6 +87,7 @@ pub async fn execute(action: ExtractorAction, json: bool) {
                 "reddit" => Some(REDDIT_CANARY_URL),
                 "vimeo" => Some(VIMEO_CANARY_URL),
                 "dailymotion" => Some(DAILYMOTION_CANARY_URL),
+                "odysee" => Some(ODYSEE_CANARY_URL),
                 "pinterest" => Some(PINTEREST_CANARY_URL),
                 "twitch" => Some(TWITCH_CANARY_URL),
                 "soundcloud" => Some(SOUNDCLOUD_CANARY_URL),

@@ -48,7 +48,7 @@ Se o download falhar, guarde os arquivos parciais para uma possível retomada.
 
 ## Sites suportados
 
-O Savor aceita mídia pública nos 26 sites abaixo.
+O Savor aceita mídia pública nos 27 sites abaixo.
 A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 
 | Tipo de conteúdo | Sites com download verificado |
@@ -56,7 +56,7 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 | Vídeos e transmissões | YouTube, TikTok, Twitch, Vimeo e Kwai |
 | Publicações e galerias | Instagram, Facebook, Pinterest, Tumblr e Reddit |
 | Fotos e GIFs | Flickr, Imgur e Giphy |
-| Vídeos, lives e playlists públicas | Dailymotion |
+| Vídeos, lives e playlists públicas | Dailymotion e Odysee |
 | Fotos, galerias e vídeos de publicações públicas | Bluesky |
 | Fotos e vídeos de publicações individuais | VSCO |
 | Áudio | SoundCloud e episódios públicos do Apple Podcasts |
@@ -66,6 +66,19 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 | Mensagens e mídia pública | Telegram em canais públicos e Discord por link de mídia |
 | Arquivos de mídia compartilhados por link público | Google Drive e Dropbox |
 | Fotos e vídeos originais por link público individual | OneDrive pessoal |
+
+No **Odysee**, use o link público do vídeo, da transmissão ou da playlist.
+O Savor baixa o MP4 original com H.264 e AAC. Para lives, seleciona a melhor
+variante HLS com áudio integrado e grava em segmentos inteiros.
+
+```powershell
+savor-cli download "<link da playlist do Odysee>" -o midia --format best
+savor-cli download "<link da live do Odysee>" -o midia --live-duration 60
+```
+
+A fila informa as posições indisponíveis. Se o Odysee limitar os pedidos
+ao preparar um vídeo, a fila interrompe a lista e indica onde parou.
+[Veja as provas e os limites do Odysee](docs/provas/odysee.md).
 
 No **Bluesky**, copie o link de uma publicação pública e use
 `savor-cli download "<link da publicação>" -o midia`.

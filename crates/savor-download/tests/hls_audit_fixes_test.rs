@@ -199,6 +199,39 @@ fn u(name: &str) -> String {
     format!("{B}{name}")
 }
 
+#[tokio::test]
+async fn live_edge_skips_expired_history_and_keeps_new_segments() {
+    let client = Arc::new(Script::default());
+    let url = u("live.m3u8");
+    let mut manifest = "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:2,\nexpired.ts\n".to_string();
+    for i in 1..=5 {
+        manifest.push_str(&format!("#EXTINF:1.99,\ns{i}.ts\n"));
+        client.ok(&u(&format!("s{i}.ts")), [i]);
+        if i == 3 || i == 5 {
+            client.ok(&url, &manifest);
+        }
+    }
+    let temp = tempdir().unwrap();
+    let ctx = TransferContext::new(temp.path(), temp.path());
+    let mut art = artifact(&url);
+    art.format.extra = Some(serde_json::json!({"hls_start_at_live_edge": true}));
+    art.format.http_headers = Some(HashMap::from([("Referer".into(), B.into())]));
+    downloader(&client)
+        .with_max_live_polls(2)
+        .with_max_live_duration(Duration::from_secs(8))
+        .transfer(ctx.clone(), art.clone())
+        .await
+        .unwrap();
+    assert_eq!(std::fs::read(staged(&ctx, &art)).unwrap(), [1, 2, 3, 4]);
+    assert_eq!(client.count(&u("expired.ts")), 0);
+    assert!(client
+        .requests
+        .lock()
+        .unwrap()
+        .iter()
+        .all(|r| r.headers.get("Referer") == Some(B)));
+}
+
 // ─── Achado 2: erro ao atualizar a playlist live não joga fora o que já foi baixado ─────────────
 
 #[tokio::test]

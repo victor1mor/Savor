@@ -2352,6 +2352,152 @@ fn probe_bytes(bytes: &[u8], name: &str) -> (u64, u64, String, Option<String>) {
     probe_facebook_streams(&probe_copy.to_string_lossy())
 }
 
+async fn odysee_public_sample(var: &str, cfg: &Config) -> savor_domain::resource::ResolvedResource {
+    let raw = std::env::var(var).unwrap();
+    let url = savor_domain::urls::CanonicalUrl::parse(&raw)
+        .map_err(|e| e.code)
+        .unwrap();
+    let link = url.as_url();
+    assert!(
+        link.scheme() == "https"
+            && link.host_str() == Some("odysee.com")
+            && link.username().is_empty()
+            && link.password().is_none()
+            && link.port().is_none()
+            && link.query().is_none()
+            && link.fragment().is_none()
+    );
+    let resource = savor_core::resolve_resource(&url, cfg)
+        .await
+        .map_err(|e| e.code)
+        .unwrap();
+    assert_eq!(resource.identity.extractor_id.as_str(), "odysee");
+    resource
+}
+
+#[tokio::test]
+#[ignore = "usa SAVOR_ODYSEE_VIDEO_URL para o vídeo oficial de 8 segundos e requer ffprobe"]
+async fn odysee_public_original_with_audio() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut cfg = config(&dir);
+    cfg.network.ssrf_allow_private_ips = false;
+    let item = odysee_public_sample("SAVOR_ODYSEE_VIDEO_URL", &cfg).await;
+    assert_eq!(item.kind, savor_domain::media::MediaKind::Video);
+    assert_eq!(
+        item.identity.content_id.as_str(),
+        "6850a56ae321dc768bf96e33a87fcf9111c37bb8"
+    );
+    let bytes = run_pinterest_live_download(&item, cfg).await;
+    assert_eq!(bytes.len(), 6_182_466);
+    assert_eq!(
+        sha256_hex(&bytes),
+        "4c05d6c1a4de89d389c4410b370ad005647d72c3367454471ca051c28f69f399"
+    );
+    let (w, h, codec, audio) = probe_bytes(&bytes, "odysee.mp4");
+    assert_eq!(
+        (w, h, codec.as_str(), audio.as_deref()),
+        (1280, 720, "h264", Some("aac"))
+    );
+}
+
+#[tokio::test]
+#[ignore = "consulta a coleção pública de dois vídeos do Odysee e requer ffprobe"]
+async fn odysee_public_playlist_in_order() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut cfg = config(&dir);
+    cfg.network.ssrf_allow_private_ips = false;
+    let id = "526dafd3c1717b2c0ce0f7d7c3b3af35f821380f";
+    let url =
+        savor_domain::urls::CanonicalUrl::parse(&format!("https://odysee.com/$/playlist/{id}"))
+            .unwrap();
+    let list = savor_core::resolve_resource(&url, &cfg)
+        .await
+        .map_err(|e| e.code)
+        .unwrap();
+    assert_eq!(list.kind, savor_domain::media::MediaKind::Playlist);
+    let expected = [
+        (
+            2_382_283,
+            1080,
+            1080,
+            "6d9ddb8293404924146971f356e6fdc4a82ac8073fb8fa97a2110c4a97a62048",
+        ),
+        (
+            4_162_910,
+            1920,
+            1080,
+            "719d8d4a8a14f8d470bea59ef100014fb24d01fb30be481af7dd9bbb712ebc0d",
+        ),
+    ];
+    assert_eq!(list.children.len(), expected.len());
+    for (index, (child, (size, width, height, digest))) in
+        list.children.iter().zip(expected).enumerate()
+    {
+        assert_eq!(
+            child.collection.as_ref().unwrap().index,
+            Some(index as u64 + 1)
+        );
+        let video = savor_core::resolve_resource(&child.canonical_url, &cfg)
+            .await
+            .map_err(|e| e.code)
+            .unwrap();
+        assert!(video.identity == child.identity);
+        let bytes = run_pinterest_live_download(&video, cfg.clone()).await;
+        assert_eq!(bytes.len(), size);
+        assert_eq!(sha256_hex(&bytes), digest);
+        let (w, h, _, audio) = probe_bytes(&bytes, "odysee.mp4");
+        assert_eq!((w, h), (width, height));
+        assert_eq!(audio.as_deref(), Some("aac"));
+    }
+}
+
+#[tokio::test]
+#[ignore = "usa SAVOR_ODYSEE_LIVE_URL de uma live pública ativa e requer ffprobe"]
+async fn odysee_public_live_best_with_audio() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut cfg = config(&dir);
+    cfg.network.ssrf_allow_private_ips = false;
+    cfg.download.live_duration_seconds = Some(12);
+    let item = odysee_public_sample("SAVOR_ODYSEE_LIVE_URL", &cfg).await;
+    assert_eq!(item.kind, savor_domain::media::MediaKind::LiveStream);
+    let best = item.formats[0].resolution.unwrap();
+    let bytes = run_pinterest_live_download(&item, cfg).await;
+    let (w, h, codec, audio) = probe_bytes(&bytes, "odysee.ts");
+    assert_eq!((w, h), (u64::from(best.width), u64::from(best.height)));
+    assert_eq!((codec.as_str(), audio.as_deref()), ("h264", Some("aac")));
+    let path = dir.path().join("live.ts");
+    std::fs::write(&path, bytes).unwrap();
+    let probe = std::process::Command::new("ffprobe")
+        .args([
+            "-v",
+            "error",
+            "-show_entries",
+            "packet=codec_type,pts_time,duration_time",
+            "-of",
+            "json",
+        ])
+        .arg(path)
+        .output()
+        .unwrap();
+    assert!(probe.status.success());
+    let parsed: serde_json::Value = serde_json::from_slice(&probe.stdout).unwrap();
+    // A duração global do TS pode vir de um relógio incorreto. Confira os
+    // pacotes de cada faixa, com tolerância de meio segmento de três segundos.
+    let packets = parsed["packets"].as_array().unwrap();
+    for kind in ["video", "audio"] {
+        let mut start = f64::INFINITY;
+        let mut end = f64::NEG_INFINITY;
+        for packet in packets.iter().filter(|p| p["codec_type"] == kind) {
+            let pts: f64 = packet["pts_time"].as_str().unwrap().parse().unwrap();
+            let len: f64 = packet["duration_time"].as_str().unwrap().parse().unwrap();
+            start = start.min(pts);
+            end = end.max(pts + len);
+        }
+        let secs = end - start;
+        assert!((10.5..=13.5).contains(&secs), "Duração de {kind} {secs} s");
+    }
+}
+
 #[tokio::test]
 #[ignore = "acessa um vídeo público do Dailymotion e requer ffprobe"]
 async fn dailymotion_live_best_video_with_audio() {

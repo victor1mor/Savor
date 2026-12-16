@@ -16,8 +16,8 @@ use savor_domain::ids::JobId;
 use savor_domain::media::Protocol;
 use savor_domain::plan::PlannedArtifact;
 use savor_domain::progress::{ProgressSnapshot, ProgressThrottleConfig, ProgressThrottler};
-use savor_net::http_client::{HttpClient, HttpRequest};
-use savor_net::{AsyncSleeper, RetryPolicy};
+use savor_net::http_client::{HttpClient, HttpRequest, HttpStreamResponse};
+use savor_net::{parse_retry_after, AsyncSleeper, RetryPolicy};
 
 use crate::retry::{
     is_retryable_network_error, seed_from, send_stream_with_retry, send_with_retry, FetchRetry,
@@ -43,6 +43,34 @@ fn is_resumable_body_error(error: &SavorError) -> bool {
     is_retryable_network_error(error) || error.code.as_str() == "TRUNCATED_BODY"
 }
 
+// A resposta final ainda pode trazer um prazo, mesmo sem repetições configuradas.
+fn check_rate_limit(
+    code: Option<&'static str>,
+    response: &HttpStreamResponse,
+) -> Result<(), DownloadError> {
+    let Some(code) = code.filter(|_| response.status_code == 429) else {
+        return Ok(());
+    };
+    let wait = response
+        .headers
+        .get("retry-after")
+        .and_then(|raw| parse_retry_after(raw, SystemTime::now()))
+        .map_or_else(
+            || "mais tarde".to_string(),
+            |d| {
+                format!(
+                    "após {} s (Retry-After)",
+                    d.as_nanos().div_ceil(1_000_000_000)
+                )
+            },
+        );
+    Err(
+        SavorError::rate_limit(code, format!("HTTP 429 ao baixar a mídia. Tente {wait}"))
+            .with_context("429")
+            .into(),
+    )
+}
+
 /// Type alias para um callback de progresso opcional.
 pub type ProgressCallback = Arc<dyn Fn(&ProgressSnapshot) + Send + Sync>;
 
@@ -50,6 +78,7 @@ pub type ProgressCallback = Arc<dyn Fn(&ProgressSnapshot) + Send + Sync>;
 #[derive(Clone)]
 pub struct HttpDownloader {
     client: Arc<dyn HttpClient>,
+    rate_limit_code: Option<&'static str>,
     progress_callback: Option<ProgressCallback>,
     throttle_config: ProgressThrottleConfig,
     retry: FetchRetry,
@@ -228,10 +257,17 @@ impl HttpDownloader {
     pub fn new(client: Arc<dyn HttpClient>) -> Self {
         Self {
             client,
+            rate_limit_code: None,
             progress_callback: None,
             throttle_config: ProgressThrottleConfig::default(),
             retry: FetchRetry::default(),
         }
+    }
+
+    /// Identifica um HTTP 429 definitivo para filas que suspendem novos itens.
+    pub fn with_rate_limit_code(mut self, code: &'static str) -> Self {
+        self.rate_limit_code = Some(code);
+        self
     }
 
     /// Configura a repetição: pedido com status HTTP transitório (408, 425, 429, 5xx) ou erro de
@@ -393,6 +429,7 @@ impl HttpDownloader {
                 }
                 break;
             }
+            check_rate_limit(self.rate_limit_code, &response)?;
             if !response.is_success() {
                 return Err(DownloadError::Core(SavorError::network(
                     "HTTP_DOWNLOAD_FAILED",
@@ -837,6 +874,7 @@ impl HttpDownloader {
         }
 
         // Valida o status da resposta HTTP
+        check_rate_limit(self.rate_limit_code, &response)?;
         if !response.is_success() {
             return Err(DownloadError::Core(SavorError::network(
                 "HTTP_DOWNLOAD_FAILED",
@@ -890,6 +928,7 @@ impl HttpDownloader {
                             ))
                         })?;
 
+                    check_rate_limit(self.rate_limit_code, &response)?;
                     if !response.is_success() {
                         return Err(AttemptError::Final(DownloadError::Core(
                             SavorError::network(

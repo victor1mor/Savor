@@ -1,0 +1,36 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "page": 1,
+    "page_size": 3,
+    "total_pages": 3,
+    "total_items": 7,
+    "items": [
+      {
+        "claim_id": "5555555555555555555555555555555555555555",
+        "name": "filme-7",
+        "value_type": "stream",
+        "value": {
+          "stream_type": "video"
+        }
+      },
+      {
+        "claim_id": "1111111111111111111111111111111111111111",
+        "name": "filme-6",
+        "value_type": "stream",
+        "value": {
+          "stream_type": "video"
+        }
+      },
+      {
+        "claim_id": "4444444444444444444444444444444444444444",
+        "name": "filme-5",
+        "value_type": "stream",
+        "value": {
+          "stream_type": "video"
+        }
+      }
+    ]
+  }
+}

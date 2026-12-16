@@ -14,6 +14,26 @@ use savor_net::{
     RequestPolicy, TimeoutPolicy, TlsPolicy, TlsVersion,
 };
 
+#[test]
+fn test_invalid_redirect_hides_location() {
+    let err = savor_net::resolve_redirect_url(
+        "https://origem.invalid/",
+        "https://destino.invalid:porta/trecho.ts?ref=oculta",
+    )
+    .unwrap_err();
+    assert_eq!(err.code.as_str(), "INVALID_REDIRECT_LOCATION");
+    assert_eq!(err.category, ErrorCategory::Network);
+    assert!(err
+        .user_message
+        .contains(savor_domain::REDACTED_PLACEHOLDER));
+    assert!(err
+        .user_message
+        .ends_with(&url::ParseError::InvalidPort.to_string()));
+    for part in ["origem.invalid", "destino.invalid", "trecho.ts", "oculta"] {
+        assert!(!err.user_message.contains(part));
+    }
+}
+
 #[tokio::test]
 async fn test_redirect_following_successful() {
     let mock_client = MockHttpClient::new();

@@ -33,6 +33,31 @@ fn test_resolve_relative_url() {
     assert_eq!(res3, "https://other.com/abs.ts");
 }
 
+#[test]
+fn test_invalid_hls_reference_hides_base_and_segment() {
+    let base = Url::parse("https://origem.invalid/lista.m3u8?ref=oculta").unwrap();
+    let err = resolve_relative_url(&base, "//destino.invalid:porta/trecho.ts?ref=oculta")
+        .unwrap_err()
+        .to_savor_error();
+    assert_eq!(err.code.as_str(), "RELATIVE_URL_RESOLVE_FAILED");
+    assert_eq!(err.category, savor_domain::errors::ErrorCategory::Input);
+    assert!(err
+        .user_message
+        .contains(savor_domain::REDACTED_PLACEHOLDER));
+    assert!(err
+        .user_message
+        .ends_with(&url::ParseError::InvalidPort.to_string()));
+    for part in [
+        "origem.invalid",
+        "lista.m3u8",
+        "destino.invalid",
+        "trecho.ts",
+        "oculta",
+    ] {
+        assert!(!err.user_message.contains(part));
+    }
+}
+
 #[tokio::test]
 async fn test_hls_vod_download_simple() {
     let mock_client = Arc::new(MockHttpClient::new());

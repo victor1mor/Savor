@@ -1,0 +1,7 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "streaming_url": "https://player.odycdn.com/v6/streams/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/cccccc.mp4"
+  }
+}

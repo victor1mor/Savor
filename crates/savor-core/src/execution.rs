@@ -30,7 +30,7 @@ use savor_extractors::{
     ApplePodcastsExtractor, BlueskyExtractor, DailymotionExtractor, DashDirectExtractor,
     DeezerExtractor, DirectUrlExtractor, DiscordMidiaPublicaExtractor, DropboxPublicoExtractor,
     FacebookExtractor, FlickrExtractor, GiphyExtractor, GoogleDrivePublicoExtractor,
-    HlsDirectExtractor, ImgurExtractor, InstagramExtractor, KwaiExtractor,
+    HlsDirectExtractor, ImgurExtractor, InstagramExtractor, KwaiExtractor, OdyseeExtractor,
     OneDrivePublicoExtractor, PinterestExtractor, RedditExtractor,
     SnapchatStoriesPublicosExtractor, SoundCloudExtractor, SpotifyExtractor, SteamExtractor,
     TelegramPublicoExtractor, TikTokExtractor, TumblrExtractor, TwitchExtractor, VimeoExtractor,
@@ -80,6 +80,7 @@ pub fn online_descriptors() -> Vec<savor_extractor_sdk::ExtractorDescriptor> {
         SnapchatStoriesPublicosExtractor::new().descriptor().clone(),
         BlueskyExtractor::new().descriptor().clone(),
         DailymotionExtractor::new().descriptor().clone(),
+        OdyseeExtractor::new().descriptor().clone(),
         VscoExtractor::new().descriptor().clone(),
         OneDrivePublicoExtractor::new().descriptor().clone(),
         HlsDirectExtractor::new().descriptor().clone(),
@@ -310,6 +311,7 @@ fn uses_direct_url_extractor(url: &CanonicalUrl) -> bool {
             VscoExtractor::is_supported_host(host)
                 || BlueskyExtractor::is_supported_host(host)
                 || DailymotionExtractor::is_supported_host(host)
+                || OdyseeExtractor::is_supported_host(host)
                 || OneDrivePublicoExtractor::is_supported_host(host)
         })
 }
@@ -638,7 +640,7 @@ pub async fn resolve_resource(
             .await
             .map_err(savor_domain::errors::SavorError::from)
     } else {
-        let extractors: [Box<dyn Extractor>; 30] = [
+        let extractors: [Box<dyn Extractor>; 31] = [
             Box::new(YouTubeExtractor::try_new()?),
             Box::new(InstagramExtractor::try_new()?),
             Box::new(TikTokExtractor::try_new()?),
@@ -665,6 +667,7 @@ pub async fn resolve_resource(
             Box::new(SnapchatStoriesPublicosExtractor::try_new()?),
             Box::new(BlueskyExtractor::try_new()?),
             Box::new(DailymotionExtractor::try_new()?),
+            Box::new(OdyseeExtractor::try_new()?),
             Box::new(VscoExtractor::try_new()?),
             Box::new(OneDrivePublicoExtractor::try_new()?),
             // Link direto de manifesto (`.m3u8`, `.mpd`): existiam e não estavam ligados à CLI.
@@ -729,6 +732,7 @@ pub struct DownloadProcessor {
 struct StageTarget<'a> {
     job_id: JobId,
     plan_id: savor_domain::ids::PlanId,
+    direct: &'a HttpDownloader,
     /// Política pedida: vale também para a escolha de faixa dentro do manifesto HLS/DASH.
     policy: &'a FormatPolicy,
     temp_dir: &'a std::path::Path,
@@ -864,12 +868,16 @@ impl DownloadProcessor {
             expected_size_bytes: format.byte_count.map(|b| b.as_u64()),
         };
         let ctx = TransferContext::new(target.temp_dir, target.destination);
-        let transfer = self.downloader.transfer(ctx, artifact);
+        let transfer = target.direct.transfer(ctx, artifact);
         tokio::pin!(transfer);
         let mut tick = tokio::time::interval(Duration::from_millis(20));
         let report = loop {
             tokio::select! {
-                result = &mut transfer => break result.map_err(|e| SavorError::network("TRANSFER_FAILED", savor_config::redact_sensitive_info(&e.to_string())))?,
+                result = &mut transfer => break result.map_err(|e| match e {
+                    savor_domain::errors::DownloadError::Core(err)
+                        if err.code.as_str() == "ODYSEE_RATE_LIMITED" => err,
+                    other => SavorError::network("TRANSFER_FAILED", savor_config::redact_sensitive_info(&other.to_string())),
+                })?,
                 _ = tick.tick() => {
                     if self.state(&target.job_id).await?.state != JobState::Downloading {
                         return Err(SavorError::internal("JOB_INTERRUPTED", "Transfer paused or cancelled"));
@@ -1213,9 +1221,15 @@ impl DownloadProcessor {
             return Ok(());
         }
 
+        let odysee = (plan.resource_identity.extractor_id.as_str() == "odysee").then(|| {
+            self.downloader
+                .clone()
+                .with_rate_limit_code("ODYSEE_RATE_LIMITED")
+        });
         let stage_target = StageTarget {
             job_id: job.id,
             plan_id: plan.id,
+            direct: odysee.as_ref().unwrap_or(&self.downloader),
             policy: &plan.effective_format_policy,
             temp_dir: &temp_dir,
             destination: &destination,
@@ -1351,7 +1365,10 @@ impl DownloadProcessor {
                 Err(audio_err)
                     if plan.effective_format_policy == FormatPolicy::AudioOnly
                         && format.protocol == Protocol::Direct
-                        && audio_err.code.as_str() != "JOB_INTERRUPTED" =>
+                        && !matches!(
+                            audio_err.code.as_str(),
+                            "JOB_INTERRUPTED" | "ODYSEE_RATE_LIMITED"
+                        ) =>
                 {
                     tracing::warn!(
                         job_id = %job.id,
@@ -1382,6 +1399,15 @@ impl DownloadProcessor {
 
         self.advance(&job.id, JobState::Downloading, JobState::Verifying)
             .await?;
+        if odysee.is_some() && plan.selected_formats[0].protocol == Protocol::Direct {
+            let staged = staging.clone();
+            let expected = plan.selected_formats[0].format_id.clone();
+            tokio::task::spawn_blocking(move || {
+                verify_odysee_original(&staged, artifact_id, &expected)
+            })
+            .await
+            .map_err(storage_error)??;
+        }
         let mut checkpoint = JobCheckpoint::new(job.id, final_bytes);
         checkpoint.last_artifact_id = Some(artifact_id);
         checkpoint.data = Some(serde_json::json!({"file": final_path, "blake3": final_hash}));
@@ -1475,6 +1501,27 @@ fn storage_error(error: impl std::fmt::Display) -> SavorError {
 }
 fn io_error(error: std::io::Error) -> SavorError {
     SavorError::storage("IO_ERROR", error.to_string())
+}
+
+fn verify_odysee_original(
+    staging: &StagingArea,
+    artifact_id: ArtifactId,
+    format_id: &str,
+) -> SavorResult<()> {
+    let path = staging.staged_artifact_path(artifact_id);
+    use sha2::{Digest, Sha384};
+    let mut hash = Sha384::new();
+    std::io::copy(&mut std::fs::File::open(path).map_err(io_error)?, &mut hash)
+        .map_err(io_error)?;
+    if format!("original-{:x}", hash.finalize()) != format_id {
+        // O arquivo divergente e a identidade de retomada não servem para outra tentativa.
+        remove_job_staging(staging);
+        return Err(SavorError::integrity(
+            "ODYSEE_ORIGINAL_CHANGED",
+            "O SHA-384 do vídeo não corresponde ao original anunciado pelo Odysee",
+        ));
+    }
+    Ok(())
 }
 
 fn verify_onedrive_file(
@@ -1595,6 +1642,64 @@ mod download_processor_config_tests {
     use savor_config::Config;
     use savor_storage::SqliteStorage;
     use std::sync::Arc;
+
+    #[tokio::test]
+    async fn odysee_final_429_survives_transfer_and_job_persistence() {
+        use super::*;
+        use savor_domain::identifiers::{ContentId, ExtractorId, PlatformId};
+        use savor_domain::{
+            errors::ErrorCategory, ids::WorkerId, resource::ResourceIdentity, urls::MediaUrl,
+        };
+        use savor_net::{HttpResponse, MockHttpClient};
+
+        let url =
+            "https://odysee.com/$/download/teste-privado/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let client = Arc::new(MockHttpClient::new());
+        client.push_response(HttpResponse::new(429, url, vec![]).with_header("Retry-After", "0"));
+        client.push_response(
+            HttpResponse::new(429, url, b"corpo-privado".to_vec()).with_header("retry-after", "17"),
+        );
+        let db = Arc::new(SqliteStorage::open_in_memory().unwrap());
+        db.run_migrations().unwrap();
+        let mut processor = DownloadProcessor::new(db.clone(), &Config::default()).unwrap();
+        processor.downloader = HttpDownloader::new(client.clone())
+            .with_retry_policy(savor_download::default_retry_policy(1));
+        let dir = tempfile::tempdir().unwrap();
+        let request = DownloadRequest::builder()
+            .url(CanonicalUrl::parse("https://odysee.com/teste:1").unwrap())
+            .build()
+            .unwrap();
+        let identity = ResourceIdentity::new(
+            PlatformId::parse("odysee").unwrap(),
+            ExtractorId::parse("odysee").unwrap(),
+            ContentId::parse("1").unwrap(),
+        );
+        let mut format = MediaFormat::new("original", "mp4", MediaKind::Video, Protocol::Direct);
+        format.url = Some(MediaUrl::parse(url).unwrap());
+        let plan = DownloadPlan::builder(request.id, identity)
+            .output_dir(dir.path().to_str().unwrap())
+            .add_selected_format(format)
+            .build()
+            .unwrap();
+        db.save_request(&request).await.unwrap();
+        db.create_plan(&plan).await.unwrap();
+        let job = db
+            .lease_next(WorkerId::new(), Duration::from_secs(30))
+            .await
+            .unwrap()
+            .unwrap();
+        let err = processor.process_job(&job).await.unwrap_err();
+        assert_eq!(client.recorded_requests().len(), 2);
+        assert_eq!(err.category, ErrorCategory::RateLimit);
+        assert_eq!(err.code.as_str(), "ODYSEE_RATE_LIMITED");
+        assert_eq!(err.technical_context.as_deref(), Some("429"));
+        let saved = db.get_job(&job.id).await.unwrap().unwrap();
+        assert_eq!(saved.state, JobState::Failed);
+        let reason = saved.error_message.unwrap();
+        assert!(reason.starts_with("ODYSEE_RATE_LIMITED: "));
+        assert!(reason.contains("HTTP 429") && reason.contains("17 s"));
+        assert!(!reason.contains("privado") && !reason.contains("https://"));
+    }
 
     #[test]
     fn retries_and_fragment_concurrency_come_from_config() {
@@ -2390,6 +2495,30 @@ mod staging_tests {
             part_artifact_id(plan, 1),
             part_artifact_id(PlanId::new(), 1)
         );
+    }
+
+    #[test]
+    fn odysee_checks_original_before_delivery_even_for_same_size() {
+        let dir = tempfile::tempdir().unwrap();
+        let stage = StagingArea::new(dir.path(), JobId::new());
+        let id = savor_domain::ids::ArtifactId::new();
+        let path = stage.staged_artifact_path(id);
+        stage.create_dirs().unwrap();
+        let expected = "original-cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7";
+        std::fs::write(&path, b"abc").unwrap();
+        super::verify_odysee_original(&stage, id, expected).unwrap();
+        assert!(path.exists());
+        for bad in [&b"ab"[..], b"abd"] {
+            stage.create_dirs().unwrap();
+            std::fs::write(stage.staged_identity_path(id), b"{}").unwrap();
+            std::fs::write(&path, bad).unwrap();
+            let error = super::verify_odysee_original(&stage, id, expected).unwrap_err();
+            assert!(!path.exists() && !stage.staged_identity_path(id).exists());
+            assert_eq!(
+                error.category,
+                savor_domain::errors::ErrorCategory::Integrity
+            );
+        }
     }
 
     #[test]

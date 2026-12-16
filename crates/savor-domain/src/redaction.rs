@@ -7,8 +7,15 @@ use url::Url;
 
 /// O caminho ou a consulta podem identificar o autor ou o compartilhamento.
 pub fn hide_address(host: &str) -> bool {
-    matches!(host, "1drv.ms" | "bsky.app" | "bsky.social")
-        || host.ends_with(".bsky.app")
+    matches!(
+        host,
+        "1drv.ms"
+            | "bsky.app"
+            | "bsky.social"
+            | "odysee.com"
+            | "cloud.odysee.live"
+            | "player.odycdn.com"
+    ) || host.ends_with(".bsky.app")
         || host.ends_with(".bsky.network")
 }
 

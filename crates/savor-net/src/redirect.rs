@@ -79,7 +79,10 @@ pub fn resolve_redirect_url(base_url: &str, location: &str) -> SavorResult<Strin
     let joined = base.join(location).map_err(|e| {
         SavorError::network(
             "INVALID_REDIRECT_LOCATION",
-            format!("Location do redirecionamento inválido '{location}': {e}"),
+            format!(
+                "Location do redirecionamento inválido '{}': {e}",
+                savor_domain::REDACTED_PLACEHOLDER
+            ),
         )
     })?;
 

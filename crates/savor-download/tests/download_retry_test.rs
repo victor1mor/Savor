@@ -645,6 +645,47 @@ async fn direct_permanent_network_error_is_not_retried() {
     assert!(sleeper.waits().is_empty());
 }
 
+#[tokio::test]
+async fn direct_terminal_rate_limit_uses_only_valid_retry_after() {
+    for (enabled, status, wait, expected) in [
+        (true, 429, Some("7200"), "7200 s"),
+        (true, 429, Some("dado-privado"), "mais tarde"),
+        (true, 429, None, "mais tarde"),
+        (true, 503, None, ""),
+        (false, 429, Some("7"), ""),
+    ] {
+        let client = Arc::new(Scripted::default());
+        let headers = wait
+            .map(|s| ("Retry-After", s.to_owned()))
+            .into_iter()
+            .collect();
+        client.script(FILE_URL, vec![Step::Status(status, vec![], headers)]);
+        let mut downloader = HttpDownloader::new(client.clone()).with_retry_policy(exact_policy(0));
+        if enabled {
+            downloader = downloader.with_rate_limit_code("TEST_RATE_LIMITED");
+        }
+        let temp = tempdir().unwrap();
+        let error = downloader
+            .transfer(
+                TransferContext::new(temp.path(), temp.path()),
+                direct_artifact(),
+            )
+            .await
+            .unwrap_err()
+            .to_savor_error();
+        assert_eq!(client.count(FILE_URL), 1);
+        if expected.is_empty() {
+            assert_eq!(error.code.as_str(), "HTTP_DOWNLOAD_FAILED");
+        } else {
+            assert_eq!(error.code.as_str(), "TEST_RATE_LIMITED");
+            assert!(error.user_message.contains(expected));
+            assert!(
+                !error.user_message.contains("privado") && !error.user_message.contains("https://")
+            );
+        }
+    }
+}
+
 /// Direto: `Retry-After` respeitado e, acima do limite, desiste na hora.
 #[tokio::test]
 async fn direct_retry_after_honored_and_capped() {

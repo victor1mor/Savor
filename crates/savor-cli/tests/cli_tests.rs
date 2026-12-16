@@ -1207,6 +1207,47 @@ fn bluesky_cli_identifies_site_and_rejects_non_post_links() {
 }
 
 #[test]
+fn odysee_cli_rejects_unsupported_routes_and_hides_media_paths() {
+    let health: serde_json::Value =
+        serde_json::from_str(include_str!("../../../docs/extractors/health.json")).unwrap();
+    let entry = health["extractors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["id"] == "odysee")
+        .unwrap();
+    let canary = entry["canary_urls"][0].as_str().unwrap();
+    Command::cargo_bin("savor-cli")
+        .unwrap()
+        .args(["extractor", "show", "odysee"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("\"state\":\"stable\""))
+        .stdout(predicate::str::contains(format!(
+            "\"canary_url\":\"{canary}\""
+        )));
+    for path in ["@example:1", "$/list/queue", "$/list/example.mp4"] {
+        Command::cargo_bin("savor-cli")
+            .unwrap()
+            .arg("inspect")
+            .arg(format!("https://odysee.com/{path}"))
+            .assert()
+            .code(2);
+    }
+    for url in [
+        "https://cloud.odysee.live/example/master.m3u8",
+        "https://player.odycdn.com/example/video.mp4",
+    ] {
+        Command::cargo_bin("savor-cli")
+            .unwrap()
+            .args(["inspect", url, "--json"])
+            .assert()
+            .success()
+            .stdout(predicate::str::contains("example").not());
+    }
+}
+
+#[test]
 fn dailymotion_cli_identifies_site_and_rejects_non_video_links() {
     Command::cargo_bin("savor-cli")
         .unwrap()

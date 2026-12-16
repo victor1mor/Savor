@@ -1,5 +1,9 @@
 # Histórico de mudanças do Savor
 
+## [0.6.0]
+
+- O Savor agora baixa vídeos originais e grava lives públicas do Odysee. Em playlists públicas, mantém a ordem e avisa sobre itens indisponíveis.
+
 ## [0.5.0]
 
 - O Savor agora baixa fotos, galerias e vídeos originais de publicações públicas do Bluesky.
