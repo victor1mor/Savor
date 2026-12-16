@@ -310,6 +310,7 @@ struct TrackState {
     key_cache: HashMap<String, [u8; 16]>,
     /// Maior sequência de mídia já enfileirada na época atual.
     last_msn: Option<u64>,
+    start_at_live_edge: bool,
     prev_media_sequence: Option<u64>,
     /// URI + intervalo de todos os pedaços da janela anterior.
     prev_window: HashSet<String>,
@@ -1039,6 +1040,16 @@ impl HlsDownloader {
             job_dir: staging.job_dir().to_path_buf(),
             key_cache: HashMap::new(),
             last_msn: None,
+            start_at_live_edge: request.track == MAIN_TRACK
+                && !request.playlist.is_endlist
+                && request.playlist.playlist_type.is_none()
+                && format.is_some_and(|f| {
+                    !f.is_audio_only()
+                        && !f.is_video_only()
+                        && f.extra
+                            .as_ref()
+                            .is_some_and(|e| e["hls_start_at_live_edge"] == true)
+                }),
             prev_media_sequence: None,
             prev_window: HashSet::new(),
             epoch: 0,
@@ -1271,7 +1282,8 @@ impl HlsDownloader {
         playlist: &HlsMediaPlaylist,
         base: &Url,
     ) -> Result<(Vec<FragmentTask>, bool), DownloadError> {
-        let live = !playlist.is_endlist;
+        // A última atualização de uma live pode trazer ENDLIST e novos segmentos.
+        let live = !playlist.is_endlist || state.start_at_live_edge;
         let reset = state
             .prev_media_sequence
             .is_some_and(|prev| playlist.media_sequence < prev);
@@ -1294,14 +1306,7 @@ impl HlsDownloader {
         let mut range_uri: Option<&str> = None;
         let mut next_offset = 0u64;
 
-        // Uma janela de DVR pode anunciar trechos antigos já expirados. Comece
-        // nos três trechos mais recentes e mantenha a sequência nas atualizações.
-        let start_at_edge = live
-            && format
-                .and_then(|f| f.extra.as_ref())
-                .and_then(|v| v.get("hls_start_at_live_edge")?.as_bool())
-                == Some(true);
-        let first = if start_at_edge && state.prev_media_sequence.is_none() {
+        let skip = if state.start_at_live_edge && state.prev_media_sequence.is_none() {
             playlist.segments.len().saturating_sub(3)
         } else {
             0
@@ -1335,7 +1340,7 @@ impl HlsDownloader {
                     .last_msn
                     .is_none_or(|last| segment.sequence_number > last)
             };
-            if index < first || !is_new {
+            if index < skip || !is_new {
                 continue;
             }
 
@@ -1357,7 +1362,7 @@ impl HlsDownloader {
 
             if live {
                 if let Some(max_dur) = self.max_live_duration {
-                    let tolerance = if start_at_edge && state.queued_media_secs > 0.0 {
+                    let tolerance = if state.start_at_live_edge && state.queued_media_secs > 0.0 {
                         // Os tempos EXTINF podem arredondar para baixo. Escolha o
                         // limite de segmento inteiro mais próximo da duração pedida.
                         segment.duration * 0.5

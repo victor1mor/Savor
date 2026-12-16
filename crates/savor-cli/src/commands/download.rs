@@ -66,6 +66,7 @@ pub async fn execute(
     // Playlists e galerias/carrosséis são expandidos nos seus itens filhos.
     let mut planned_jobs = Vec::new();
     let mut queued_playlists = Vec::new();
+    let mut failure = exit_codes::SUCCESS;
     for url in urls {
         let canonical = savor_domain::urls::CanonicalUrl::parse(&url).unwrap_or_else(|_| {
             exit_codes::exit_with_error(exit_codes::INVALID_USAGE, "Invalid URL")
@@ -155,6 +156,9 @@ pub async fn execute(
                 .get(savor_extractors::youtube::PLAYLIST_INCOMPLETE_KEY)
                 .and_then(|v| v.as_str())
             {
+                if resource.identity.extractor_id.as_str() == "bilibili" && !dry_run {
+                    failure = failure.max(exit_codes::NETWORK_FAILURE);
+                }
                 eprintln!(
                     "Aviso: playlist incompleta ({} vídeos lidos): {reason}",
                     resource.children.len()
@@ -162,7 +166,7 @@ pub async fn execute(
             }
             if matches!(
                 resource.identity.extractor_id.as_str(),
-                "dailymotion" | "odysee"
+                "dailymotion" | "odysee" | "bilibili"
             ) {
                 queued_playlists.push(resource);
                 continue;
@@ -189,7 +193,10 @@ pub async fn execute(
                 planned_jobs.push((request, plan));
             }
         } else {
-            let target = if resource.identity.extractor_id.as_str() == "rumble" {
+            let target = if matches!(
+                resource.identity.extractor_id.as_str(),
+                "rumble" | "bilibili"
+            ) {
                 resource.canonical_url.as_str()
             } else {
                 &url
@@ -221,7 +228,6 @@ pub async fn execute(
                 }),
         )
     };
-    let mut failure = exit_codes::SUCCESS;
     let mut handles = Vec::new();
     if let Some(client) = &client {
         for (request, plan) in planned_jobs {
@@ -239,7 +245,8 @@ pub async fn execute(
     }
     let mut empty_playlist_error = None;
     let mut odysee_limited = false;
-    for list in queued_playlists {
+    for (list_index, list) in queued_playlists.into_iter().enumerate() {
+        let bilibili = list.identity.extractor_id.as_str() == "bilibili";
         let odysee = list.identity.extractor_id.as_str() == "odysee";
         if odysee && odysee_limited {
             continue;
@@ -247,23 +254,55 @@ pub async fn execute(
         let mut pending = std::collections::VecDeque::new();
         let mut ready = false;
         let mut first_error = None;
-        for (index, child) in list.children.iter().enumerate() {
+        let mut entries: std::collections::VecDeque<_> = list
+            .children
+            .into_iter()
+            .enumerate()
+            .map(|(index, child)| (index, None, child))
+            .collect();
+        while let Some((index, parent, child)) = entries.pop_front() {
             let position = child
                 .collection
                 .as_ref()
                 .and_then(|c| c.index)
                 .unwrap_or(index as u64 + 1);
-            let item = format!(
-                "{} #{position} ({})",
-                list.identity.content_id.as_str(),
-                child.identity.content_id.as_str()
-            );
+            let item = if bilibili {
+                let number = list_index + 1;
+                if let Some(parent) = parent {
+                    format!("Bilibili, lista {number}, item {parent}, parte {position}")
+                } else {
+                    format!("Bilibili, lista {number}, item {position}")
+                }
+            } else {
+                format!(
+                    "{} #{position} ({})",
+                    list.identity.content_id.as_str(),
+                    child.identity.content_id.as_str()
+                )
+            };
             let request = build_download_request(
                 child.canonical_url.as_str(),
                 &format_policy,
                 output.as_deref(),
             );
-            let plan = match savor_core::prepare_download(&request, &config).await {
+            let prepared = if bilibili {
+                match savor_core::resolve_resource(&child.canonical_url, &config).await {
+                    Ok(resource) if resource.kind == savor_domain::media::MediaKind::Playlist => {
+                        // Um favorito pode ser uma publicação com várias partes.
+                        for (index, part) in resource.children.into_iter().enumerate().rev() {
+                            entries.push_front((index, Some(position), part));
+                        }
+                        continue;
+                    }
+                    Ok(resource) => {
+                        savor_core::prepare_plan_for_resource(&request, &resource, &config).await
+                    }
+                    Err(error) => Err(error),
+                }
+            } else {
+                savor_core::prepare_download(&request, &config).await
+            };
+            let plan = match prepared {
                 Ok(plan) => plan,
                 Err(error) => {
                     use savor_domain::errors::ErrorCategory;
@@ -276,6 +315,9 @@ pub async fn execute(
                         break;
                     }
                     first_error.get_or_insert(code);
+                    if bilibili && !dry_run {
+                        failure = failure.max(exit_codes::NETWORK_FAILURE);
+                    }
                     if matches!(
                         error.category,
                         ErrorCategory::Auth | ErrorCategory::Drm | ErrorCategory::Unsupported
@@ -304,7 +346,8 @@ pub async fn execute(
             pending.push_back((handle, item));
             if pending.len() >= config.download.concurrency as usize {
                 if let Some((handle, item)) = pending.pop_front() {
-                    let job = finish_job(client, handle, json, Some(&item), false).await;
+                    let job =
+                        finish_job(client, handle, json, Some((&item, bilibili)), false).await;
                     failure = failure.max(job_exit_code(&job));
                     if odysee && odysee_rate_limited(&job) {
                         odysee_limited = true;
@@ -315,7 +358,7 @@ pub async fn execute(
         }
         if let Some(client) = client.as_ref() {
             for (handle, item) in pending {
-                let job = finish_job(client, handle, json, Some(&item), false).await;
+                let job = finish_job(client, handle, json, Some((&item, bilibili)), false).await;
                 failure = failure.max(job_exit_code(&job));
                 odysee_limited |= odysee && odysee_rate_limited(&job);
             }
@@ -394,10 +437,10 @@ async fn finish_job(
     client: &Savor,
     handle: JobHandle,
     json: bool,
-    item: Option<&str>,
+    item: Option<(&str, bool)>,
     rumble: bool,
 ) -> Job {
-    let job = handle
+    let mut job = handle
         .wait()
         .await
         .unwrap_or_else(|e| exit_codes::exit_with_error(exit_codes::STORAGE_ERROR, &e.to_string()));
@@ -415,8 +458,21 @@ async fn finish_job(
             }
         }
     }
-    if let Some(item) = item.filter(|_| job.state != JobState::Completed) {
-        eprintln!("Falha ao baixar {item} — {}", job.state);
+    if let Some((item, bilibili)) = item.filter(|_| job.state != JobState::Completed) {
+        if bilibili {
+            let reason = job
+                .error_message
+                .as_deref()
+                .unwrap_or("Transferência incompleta");
+            let message = format!("Falha ao baixar {item}. {reason}");
+            eprintln!("{message}");
+            if !json {
+                return job;
+            }
+            job.error_message = Some(message);
+        } else {
+            eprintln!("Falha ao baixar {item} — {}", job.state);
+        }
     }
     if json {
         crate::json_out::print_object(
@@ -510,7 +566,7 @@ async fn odysee_out_of_order_limit_stops_submission_and_drains_started_jobs() {
         .zip([JobState::Completed, JobState::Failed])
     {
         assert_eq!(
-            finish_job(&client, handle, false, Some(&item), false)
+            finish_job(&client, handle, false, Some((&item, false)), false)
                 .await
                 .state,
             state

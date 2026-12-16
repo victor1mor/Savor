@@ -1,0 +1,486 @@
+{
+  "season": {
+    "code": 0,
+    "data": {
+      "info": {
+        "id": 53,
+        "upper": { "mid": 42 },
+        "media_count": 3,
+        "season_type": 1,
+        "title": "Coleção"
+      },
+      "medias": [
+        { "id": 1, "bvid": "BV1Aa2Bb3Cc4", "duration": 75, "title": "Um" },
+        { "id": 2, "bvid": "BV1Xx2Yy3Zz4", "duration": 69, "title": "Dois" },
+        { "id": 3, "bvid": "BV0000000003", "duration": 71, "title": "Três" }
+      ]
+    }
+  },
+  "video": {
+    "code": 0,
+    "data": {
+      "duration": 64,
+      "copyright": 1,
+      "videos": 1,
+      "state": 0,
+      "bvid": "BV1Aa2Bb3Cc4",
+      "aid": 1,
+      "title": "Video",
+      "cid": 11,
+      "rights": {
+        "pay": 0,
+        "is_stein_gate": 0,
+        "arc_pay": 0,
+        "ugc_pay": 0
+      },
+      "pages": [
+        {
+          "page": 1,
+          "part": "Parte 1",
+          "duration": 64,
+          "cid": 11
+        }
+      ]
+    }
+  },
+  "progressive": {
+    "code": 0,
+    "data": {
+      "quality": 64, "format": "mp4720", "video_codecid": 7, "timelength": 63251,
+      "durl": [{"order": 1, "length": 63251, "size": 2541887, "url": "https://edge.bilivideo.com/sample.mp4"}]
+    }
+  },
+  "play": {
+    "code": 0,
+    "data": {
+      "quality": 32,
+      "timelength": 63251,
+      "accept_quality": [
+        112,
+        80,
+        64,
+        32,
+        16
+      ],
+      "dash": {
+        "duration": 64,
+        "video": [
+          {
+            "id": 32,
+            "width": 852,
+            "height": 480,
+            "codecs": "avc1.640033",
+            "bandwidth": 90321,
+            "frameRate": "30.000",
+            "mimeType": "video/mp4",
+            "codecid": 7,
+            "baseUrl": "https://upos-hz-mirrorakam.akamaized.net/video0.m4s"
+          },
+          {
+            "id": 32,
+            "width": 852,
+            "height": 480,
+            "codecs": "hev1.1.6.L120.90",
+            "bandwidth": 93787,
+            "frameRate": "30.000",
+            "mimeType": "video/mp4",
+            "codecid": 12,
+            "baseUrl": "https://upos-hz-mirrorakam.akamaized.net/video1.m4s"
+          },
+          {
+            "id": 32,
+            "width": 852,
+            "height": 480,
+            "codecs": "av01.0.00M.10.0.110.01.01.01.0",
+            "bandwidth": 68150,
+            "frameRate": "30.000",
+            "mimeType": "video/mp4",
+            "codecid": 13,
+            "baseUrl": "https://upos-hz-mirrorakam.akamaized.net/video2.m4s"
+          },
+          {
+            "id": 16,
+            "width": 640,
+            "height": 360,
+            "codecs": "hev1.1.6.L120.90",
+            "bandwidth": 66050,
+            "frameRate": "30.000",
+            "mimeType": "video/mp4",
+            "codecid": 12,
+            "baseUrl": "https://upos-hz-mirrorakam.akamaized.net/video3.m4s"
+          },
+          {
+            "id": 16,
+            "width": 640,
+            "height": 360,
+            "codecs": "avc1.640033",
+            "bandwidth": 61940,
+            "frameRate": "30.000",
+            "mimeType": "video/mp4",
+            "codecid": 7,
+            "baseUrl": "https://upos-hz-mirrorakam.akamaized.net/video4.m4s"
+          },
+          {
+            "id": 16,
+            "width": 640,
+            "height": 360,
+            "codecs": "av01.0.00M.10.0.110.01.01.01.0",
+            "bandwidth": 48799,
+            "frameRate": "30.000",
+            "mimeType": "video/mp4",
+            "codecid": 13,
+            "baseUrl": "https://upos-hz-mirrorakam.akamaized.net/video5.m4s"
+          }
+        ],
+        "audio": [
+          {
+            "id": 30232,
+            "width": 0,
+            "height": 0,
+            "codecs": "mp4a.40.2",
+            "bandwidth": 116767,
+            "frameRate": "",
+            "mimeType": "audio/mp4",
+            "codecid": 0,
+            "baseUrl": "https://upos-hz-mirrorakam.akamaized.net/audio0.m4s"
+          },
+          {
+            "id": 30216,
+            "width": 0,
+            "height": 0,
+            "codecs": "mp4a.40.2",
+            "bandwidth": 65754,
+            "frameRate": "",
+            "mimeType": "audio/mp4",
+            "codecid": 0,
+            "baseUrl": "https://upos-hz-mirrorakam.akamaized.net/audio1.m4s"
+          },
+          {
+            "id": 30280,
+            "width": 0,
+            "height": 0,
+            "codecs": "mp4a.40.2",
+            "bandwidth": 148073,
+            "frameRate": "",
+            "mimeType": "audio/mp4",
+            "codecid": 0,
+            "baseUrl": "https://upos-hz-mirrorakam.akamaized.net/audio2.m4s"
+          }
+        ]
+      }
+    }
+  },
+  "parts": {
+    "code": 0,
+    "data": {
+      "duration": 1192,
+      "copyright": 2,
+      "videos": 2,
+      "state": 0,
+      "bvid": "BV1Xx2Yy3Zz4",
+      "aid": 2,
+      "title": "Video",
+      "cid": 21,
+      "rights": {
+        "pay": 0,
+        "is_stein_gate": 0,
+        "arc_pay": 0,
+        "ugc_pay": 0
+      },
+      "pages": [
+        {
+          "page": 1,
+          "part": "Parte 1",
+          "duration": 596,
+          "cid": 21
+        },
+        {
+          "page": 2,
+          "part": "Parte 2",
+          "duration": 596,
+          "cid": 22
+        }
+      ]
+    }
+  },
+  "lists": [
+    {
+      "code": 0,
+      "data": {
+        "info": {
+          "id": 123,
+          "title": "Lista",
+          "media_count": 9,
+          "attr": 0
+        },
+        "has_more": true,
+        "medias": [
+          {
+            "bvid": "BV0000000001",
+            "title": "Item 1",
+            "attr": 0,
+            "type": 2,
+            "page": 1
+          },
+          {
+            "bvid": "BV0000000002",
+            "title": "Item 2",
+            "attr": 0,
+            "type": 2,
+            "page": 12
+          },
+          {
+            "bvid": "BV0000000003",
+            "title": "Item 3",
+            "attr": 0,
+            "type": 2,
+            "page": 1
+          },
+          {
+            "bvid": "BV0000000004",
+            "title": "Item 4",
+            "attr": 0,
+            "type": 2,
+            "page": 21
+          }
+        ]
+      }
+    },
+    {
+      "code": 0,
+      "data": {
+        "info": {
+          "id": 123,
+          "title": "Lista",
+          "media_count": 9,
+          "attr": 0
+        },
+        "has_more": false,
+        "medias": [
+          {
+            "bvid": "BV0000000005",
+            "title": "Item 5",
+            "attr": 0,
+            "type": 2,
+            "page": 1
+          },
+          {
+            "bvid": "BV0000000006",
+            "title": "Item 6",
+            "attr": 0,
+            "type": 2,
+            "page": 1
+          },
+          {
+            "bvid": "BV0000000007",
+            "title": "已失效视频",
+            "attr": 9,
+            "type": 2,
+            "page": 28
+          },
+          {
+            "bvid": "BV0000000008",
+            "title": "Item 8",
+            "attr": 0,
+            "type": 2,
+            "page": 1
+          }
+        ]
+      }
+    }
+  ],
+  "room": {
+    "code": 0,
+    "data": {
+      "live_status": 1,
+      "is_locked": false,
+      "is_hidden": false,
+      "encrypted": false,
+      "room_id": 12,
+      "short_id": 6,
+      "live_time": 100
+    }
+  },
+  "live": {
+    "code": 0,
+    "data": {
+      "room_id": 12,
+      "live_time": 100,
+      "live_status": 1,
+      "playurl_info": {
+        "playurl": {
+          "stream": [
+            {
+              "protocol_name": "http_stream",
+              "format": [
+                {
+                  "format_name": "flv",
+                  "codec": [
+                    {
+                      "codec_name": "avc",
+                      "current_qn": 250,
+                      "accept_qn": [
+                        10000,
+                        400,
+                        250,
+                        150
+                      ],
+                      "base_url": "/sample/flv-avc.flv?quality=250",
+                      "url_info": [
+                        {
+                          "host": "https://edge0.bilivideo.com",
+                          "extra": "&test=1"
+                        },
+                        {
+                          "host": "https://edge1.bilivideo.com",
+                          "extra": "&test=1"
+                        }
+                      ]
+                    },
+                    {
+                      "codec_name": "hevc",
+                      "current_qn": 250,
+                      "accept_qn": [
+                        10000,
+                        400,
+                        250
+                      ],
+                      "base_url": "/sample/flv-hevc.flv?quality=250",
+                      "url_info": [
+                        {
+                          "host": "https://edge0.bilivideo.com",
+                          "extra": "&test=1"
+                        },
+                        {
+                          "host": "https://edge1.bilivideo.com",
+                          "extra": "&test=1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "protocol_name": "http_hls",
+              "format": [
+                {
+                  "format_name": "ts",
+                  "codec": [
+                    {
+                      "codec_name": "avc",
+                      "current_qn": 250,
+                      "accept_qn": [
+                        10000,
+                        400,
+                        250,
+                        150
+                      ],
+                      "base_url": "/sample/ts-avc.m3u8?quality=250",
+                      "url_info": [
+                        {
+                          "host": "https://edge0.bilivideo.com",
+                          "extra": "&test=1"
+                        },
+                        {
+                          "host": "https://edge1.bilivideo.com",
+                          "extra": "&test=1"
+                        }
+                      ]
+                    },
+                    {
+                      "codec_name": "hevc",
+                      "current_qn": 250,
+                      "accept_qn": [
+                        10000,
+                        400,
+                        250
+                      ],
+                      "base_url": "/sample/ts-hevc.m3u8?quality=250",
+                      "url_info": [
+                        {
+                          "host": "https://edge0.bilivideo.com",
+                          "extra": "&test=1"
+                        },
+                        {
+                          "host": "https://edge1.bilivideo.com",
+                          "extra": "&test=1"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "format_name": "fmp4",
+                  "codec": [
+                    {
+                      "codec_name": "avc",
+                      "current_qn": 250,
+                      "accept_qn": [
+                        10000,
+                        400,
+                        250,
+                        150
+                      ],
+                      "base_url": "/sample/fmp4-avc.m3u8?quality=250",
+                      "url_info": [
+                        {
+                          "host": "https://edge0.bilivideo.com",
+                          "extra": "&test=1"
+                        },
+                        {
+                          "host": "https://edge1.bilivideo.com",
+                          "extra": "&test=1"
+                        }
+                      ]
+                    },
+                    {
+                      "codec_name": "hevc",
+                      "current_qn": 250,
+                      "accept_qn": [
+                        10000,
+                        400,
+                        250
+                      ],
+                      "base_url": "/sample/fmp4-hevc.m3u8?quality=250",
+                      "url_info": [
+                        {
+                          "host": "https://edge0.bilivideo.com",
+                          "extra": "&test=1"
+                        },
+                        {
+                          "host": "https://edge1.bilivideo.com",
+                          "extra": "&test=1"
+                        }
+                      ]
+                    },
+                    {
+                      "codec_name": "av1",
+                      "current_qn": 250,
+                      "accept_qn": [
+                        10000,
+                        400,
+                        250
+                      ],
+                      "base_url": "/sample/fmp4-av1.m3u8?quality=250",
+                      "url_info": [
+                        {
+                          "host": "https://edge0.bilivideo.com",
+                          "extra": "&test=1"
+                        },
+                        {
+                          "host": "https://edge1.bilivideo.com",
+                          "extra": "&test=1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

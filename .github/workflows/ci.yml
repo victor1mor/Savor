@@ -247,4 +247,4 @@ jobs:
       - name: Test packaging script
         run: |
           cargo build --locked --release --target x86_64-unknown-linux-gnu -p savor-cli -p savor-daemon
-          bash ./scripts/package-release.sh 0.7.0-test x86_64-unknown-linux-gnu
+          bash ./scripts/package-release.sh 0.8.0-test x86_64-unknown-linux-gnu

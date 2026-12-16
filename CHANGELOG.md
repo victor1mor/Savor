@@ -1,5 +1,9 @@
 # Histórico de mudanças do Savor
 
+## [0.8.0]
+
+- O Savor agora baixa vídeos e partes do Bilibili e grava lives públicas com áudio. Use um único link para baixar uma coleção ou lista de favoritos pública.
+
 ## [0.7.0]
 
 - O Savor agora baixa vídeos e Shorts públicos do Rumble e grava lives com áudio. Para playlists do Rumble, use o link de cada vídeo.

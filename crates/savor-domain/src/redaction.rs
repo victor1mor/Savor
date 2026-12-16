@@ -10,6 +10,7 @@ pub fn hide_address(host: &str) -> bool {
     matches!(
         host,
         "1drv.ms"
+            | "space.bilibili.com"
             | "bsky.app"
             | "bsky.social"
             | "odysee.com"
@@ -18,6 +19,7 @@ pub fn hide_address(host: &str) -> bool {
     ) || host.ends_with(".bsky.app")
         || host.ends_with(".bsky.network")
         || is_rumble_host(host)
+        || is_bilibili_cdn(host)
 }
 
 /// Substituição padrão utilizada para mascarar dados sensíveis.
@@ -195,7 +197,7 @@ impl Redactor {
         if let Ok(mut url) = Url::parse(url_str) {
             // O CDN do Dailymotion pode assinar o próprio caminho da mídia.
             if let Some(host) = url.host_str() {
-                if is_rumble_host(host) {
+                if is_rumble_host(host) || is_bilibili_cdn(host) {
                     return REDACTED_PLACEHOLDER.to_owned();
                 }
                 if hide_address(host)
@@ -332,6 +334,10 @@ impl Redactor {
 /// Função utilitária pública para compatibilidade e facilidade de acesso.
 pub fn redact_sensitive_text(input: &str) -> String {
     Redactor::redact_text(input)
+}
+
+pub fn is_bilibili_cdn(host: &str) -> bool {
+    host == "upos-hz-mirrorakam.akamaized.net" || host.ends_with(".bilivideo.com")
 }
 
 /// Alias público para compatibilidade com o módulo `savor-config`.

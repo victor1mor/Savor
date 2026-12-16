@@ -27,14 +27,14 @@ use savor_extractor_sdk::{
     ExtractorHttpResponse,
 };
 use savor_extractors::{
-    ApplePodcastsExtractor, BlueskyExtractor, DailymotionExtractor, DashDirectExtractor,
-    DeezerExtractor, DirectUrlExtractor, DiscordMidiaPublicaExtractor, DropboxPublicoExtractor,
-    FacebookExtractor, FlickrExtractor, GiphyExtractor, GoogleDrivePublicoExtractor,
-    HlsDirectExtractor, ImgurExtractor, InstagramExtractor, KwaiExtractor, OdyseeExtractor,
-    OneDrivePublicoExtractor, PinterestExtractor, RedditExtractor, RumbleExtractor,
-    SnapchatStoriesPublicosExtractor, SoundCloudExtractor, SpotifyExtractor, SteamExtractor,
-    TelegramPublicoExtractor, TikTokExtractor, TumblrExtractor, TwitchExtractor, VimeoExtractor,
-    VscoExtractor, XTwitterExtractor, YouTubeExtractor,
+    ApplePodcastsExtractor, BilibiliExtractor, BlueskyExtractor, DailymotionExtractor,
+    DashDirectExtractor, DeezerExtractor, DirectUrlExtractor, DiscordMidiaPublicaExtractor,
+    DropboxPublicoExtractor, FacebookExtractor, FlickrExtractor, GiphyExtractor,
+    GoogleDrivePublicoExtractor, HlsDirectExtractor, ImgurExtractor, InstagramExtractor,
+    KwaiExtractor, OdyseeExtractor, OneDrivePublicoExtractor, PinterestExtractor, RedditExtractor,
+    RumbleExtractor, SnapchatStoriesPublicosExtractor, SoundCloudExtractor, SpotifyExtractor,
+    SteamExtractor, TelegramPublicoExtractor, TikTokExtractor, TumblrExtractor, TwitchExtractor,
+    VimeoExtractor, VscoExtractor, XTwitterExtractor, YouTubeExtractor,
 };
 use savor_media::dash::selector::DashSelectionCriteria;
 use savor_media::hls::selector::HlsSelectionCriteria;
@@ -76,6 +76,7 @@ pub fn online_descriptors() -> Vec<savor_extractor_sdk::ExtractorDescriptor> {
         SpotifyExtractor::new().descriptor().clone(),
         DeezerExtractor::new().descriptor().clone(),
         ApplePodcastsExtractor::new().descriptor().clone(),
+        BilibiliExtractor::new().descriptor().clone(),
         DiscordMidiaPublicaExtractor::new().descriptor().clone(),
         SnapchatStoriesPublicosExtractor::new().descriptor().clone(),
         BlueskyExtractor::new().descriptor().clone(),
@@ -646,13 +647,23 @@ pub async fn resolve_resource(
             "Use um vídeo, Short ou player público do Rumble. Playlists ainda não são suportadas",
         ));
     }
+    if url.as_url().host_str().is_some_and(|host| {
+        savor_domain::redaction::is_bilibili_cdn(host)
+            || (BilibiliExtractor::is_supported_host(host)
+                && !BilibiliExtractor::new().matches(url).is_match())
+    }) {
+        return Err(SavorError::unsupported(
+            "BILIBILI_URL",
+            "URL do Bilibili incompatível",
+        ));
+    }
     if uses_direct_url_extractor(url) {
         DirectUrlExtractor::new()
             .resolve(ExtractContext::default(), url.clone())
             .await
             .map_err(savor_domain::errors::SavorError::from)
     } else {
-        let extractors: [Box<dyn Extractor>; 32] = [
+        let extractors: [Box<dyn Extractor>; 33] = [
             Box::new(YouTubeExtractor::try_new()?),
             Box::new(InstagramExtractor::try_new()?),
             Box::new(TikTokExtractor::try_new()?),
@@ -675,6 +686,7 @@ pub async fn resolve_resource(
             Box::new(SpotifyExtractor::try_new()?),
             Box::new(DeezerExtractor::try_new()?),
             Box::new(ApplePodcastsExtractor::try_new()?),
+            Box::new(BilibiliExtractor::try_new()?),
             Box::new(DiscordMidiaPublicaExtractor::try_new()?),
             Box::new(SnapchatStoriesPublicosExtractor::try_new()?),
             Box::new(BlueskyExtractor::try_new()?),
@@ -702,7 +714,12 @@ pub async fn resolve_resource(
                     "This site does not have a real online resolver connected yet",
                 )
             })?;
-        let cookie_store = if rumble {
+        let cookie_store = if rumble
+            || url
+                .as_url()
+                .host_str()
+                .is_some_and(BilibiliExtractor::is_supported_host)
+        {
             NetscapeExtractorCookieStore::empty()
         } else {
             load_cookie_store(config)?
@@ -748,6 +765,7 @@ pub struct DownloadProcessor {
 
 struct StageTarget<'a> {
     job_id: JobId,
+    bilibili: bool,
     plan_id: savor_domain::ids::PlanId,
     direct: &'a HttpDownloader,
     /// Política pedida: vale também para a escolha de faixa dentro do manifesto HLS/DASH.
@@ -893,7 +911,14 @@ impl DownloadProcessor {
                 result = &mut transfer => break result.map_err(|e| match e {
                     savor_domain::errors::DownloadError::Core(err)
                         if err.code.as_str() == "ODYSEE_RATE_LIMITED" => err,
-                    other => SavorError::network("TRANSFER_FAILED", savor_config::redact_sensitive_info(&other.to_string())),
+                    other => {
+                    let mut reason = savor_config::redact_sensitive_info(&other.to_string());
+                    if target.bilibili {
+                        let track = if format.is_audio_only() { "áudio" } else { "vídeo" };
+                        reason = format!("Falha na faixa de {track}. {reason}");
+                    }
+                    SavorError::network("TRANSFER_FAILED", reason)
+                    }
                 })?,
                 _ = tick.tick() => {
                     if self.state(&target.job_id).await?.state != JobState::Downloading {
@@ -1155,7 +1180,56 @@ impl DownloadProcessor {
         result
     }
 
-    async fn transfer_plan(&self, job: &Job, plan: DownloadPlan) -> SavorResult<()> {
+    async fn transfer_plan(&self, job: &Job, mut plan: DownloadPlan) -> SavorResult<()> {
+        // O plano do Bilibili persiste a seleção, sem as URIs temporárias do CDN.
+        let bilibili = plan.resource_identity.extractor_id.as_str() == "bilibili";
+        if bilibili {
+            let request = self
+                .storage
+                .get_request(&plan.request_id)
+                .await
+                .map_err(storage_error)?
+                .ok_or_else(|| {
+                    SavorError::storage("REQUEST_NOT_FOUND", "Pedido do Bilibili ausente")
+                })?;
+            let url = request
+                .urls
+                .first()
+                .ok_or_else(|| SavorError::input("INVALID_URL", "Pedido do Bilibili sem URL"))?;
+            let http = HostExtractorHttp {
+                client: self.downloader.client().as_ref(),
+            };
+            let resource = BilibiliExtractor::try_new()?
+                .resolve(
+                    ExtractContext {
+                        http: &http,
+                        timeout: Some(Duration::from_secs(self.config.network.timeout_seconds)),
+                        ..Default::default()
+                    },
+                    url.clone(),
+                )
+                .await?;
+            let fresh = prepare_plan_for_resource(&request, &resource, &self.config).await?;
+            if fresh.resource_identity != plan.resource_identity
+                || fresh.selected_formats.len() != plan.selected_formats.len()
+                || fresh
+                    .selected_formats
+                    .iter()
+                    .zip(&plan.selected_formats)
+                    .any(|(new, old)| {
+                        new.format_id != old.format_id
+                            || new.resolution != old.resolution
+                            || new.bitrate < old.bitrate
+                    })
+            {
+                return Err(SavorError::extract(
+                    "BILIBILI_MEDIA_CHANGED",
+                    "Conteúdo ou qualidade do Bilibili mudou",
+                ));
+            }
+            plan.selected_formats = fresh.selected_formats;
+        }
+
         let is_adaptive_merge = plan.selected_formats.len() == 2
             && plan.post_processing_steps == [PostProcessingStep::MergeVideoAudio];
         let is_single_artifact =
@@ -1256,6 +1330,7 @@ impl DownloadProcessor {
         });
         let stage_target = StageTarget {
             job_id: job.id,
+            bilibili,
             plan_id: plan.id,
             direct: odysee.as_ref().unwrap_or(&self.downloader),
             policy: &plan.effective_format_policy,
@@ -1274,7 +1349,8 @@ impl DownloadProcessor {
             {
                 Ok(result) => result,
                 Err(merge_err)
-                    if plan.effective_format_policy == FormatPolicy::BestQuality
+                    if !bilibili
+                        && plan.effective_format_policy == FormatPolicy::BestQuality
                         && merge_err.code.as_str() != "JOB_INTERRUPTED" =>
                 {
                     tracing::warn!(
@@ -1391,7 +1467,8 @@ impl DownloadProcessor {
                     (partial, report.checksum_blake3, report.bytes_transferred)
                 }
                 Err(audio_err)
-                    if plan.effective_format_policy == FormatPolicy::AudioOnly
+                    if !bilibili
+                        && plan.effective_format_policy == FormatPolicy::AudioOnly
                         && format.protocol == Protocol::Direct
                         && !matches!(
                             audio_err.code.as_str(),
@@ -1918,6 +1995,165 @@ mod download_processor_config_tests {
         assert_eq!(
             worker.state(&job.id).await.unwrap().state,
             JobState::Completed
+        );
+    }
+
+    #[tokio::test]
+    async fn bilibili_audio_403_does_not_publish_a_muted_file_or_drop_the_next_job() {
+        use super::*;
+        use savor_domain::ids::WorkerId;
+        use savor_net::{http_client::HttpResponse, mock_client::MockHttpClient};
+        use serde_json::Value;
+        let Ok(backend) = FFmpegBackend::discover().await else {
+            eprintln!("FFmpeg e ffprobe ausentes, teste pulado");
+            return;
+        };
+        let tmp = tempfile::tempdir().unwrap();
+        let out = tmp.path().join("out");
+        assert!(std::process::Command::new("ffmpeg")
+            .current_dir(tmp.path())
+            .args([
+                "-v",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc=duration=1:size=160x90:rate=10",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=frequency=440:duration=1",
+                "-map",
+                "0:v",
+                "-c:v",
+                "mpeg4",
+                "v.mp4",
+                "-map",
+                "1:a",
+                "-c:a",
+                "aac",
+                "a.m4a"
+            ])
+            .status()
+            .unwrap()
+            .success());
+
+        let storage = Arc::new(SqliteStorage::open_in_memory().unwrap());
+        storage.run_migrations().unwrap();
+        let mock = Arc::new(MockHttpClient::new());
+        let mut processor = DownloadProcessor::new(storage.clone(), &Config::default()).unwrap();
+        processor.downloader = HttpDownloader::new(mock.clone());
+        let http = HostExtractorHttp {
+            client: mock.as_ref(),
+        };
+        let mut data: Value = serde_json::from_str(include_str!(
+            "../../../fixtures/extractors/bilibili/public.json"
+        ))
+        .unwrap();
+        for (index, bv) in ["BV1Aa2Bb3Cc4", "BV1Xx2Yy3Zz4"].iter().enumerate() {
+            let request = DownloadRequest::builder()
+                .url_str(&format!("https://www.bilibili.com/video/{bv}/"))
+                .unwrap()
+                .output_dir(out.to_str().unwrap())
+                .build()
+                .unwrap();
+            data["video"]["data"]["bvid"] = serde_json::json!(bv);
+            // O planejamento e a renovação consultam a mesma publicação, sem sockets.
+            for _ in 0..2 {
+                mock.push_response(HttpResponse::new(
+                    200,
+                    format!("https://api.bilibili.com/x/web-interface/view?bvid={bv}"),
+                    data["video"].to_string().into_bytes(),
+                ));
+                let play =
+                    format!("https://api.bilibili.com/x/player/playurl?bvid={bv}&cid=11&qn=127");
+                mock.push_response(HttpResponse::new(
+                    200,
+                    format!("{play}&fnval=4048&fourk=1"),
+                    data["play"].to_string().into_bytes(),
+                ));
+                mock.push_response(HttpResponse::new(
+                    200,
+                    format!("{play}&fnval=1&fourk=1"),
+                    br#"{"code":0,"data":{"quality":16}}"#.to_vec(),
+                ));
+            }
+            let resource = BilibiliExtractor::new()
+                .resolve(
+                    ExtractContext {
+                        http: &http,
+                        ..Default::default()
+                    },
+                    request.urls[0].clone(),
+                )
+                .await
+                .unwrap();
+            let plan = prepare_plan_for_resource(&request, &resource, &processor.config)
+                .await
+                .unwrap();
+            storage.save_request(&request).await.unwrap();
+            storage.create_plan(&plan.redacted()).await.unwrap();
+            let job = storage
+                .lease_next(WorkerId::new(), Duration::from_secs(60))
+                .await
+                .unwrap()
+                .unwrap();
+            let media = |i: usize| plan.selected_formats[i].url.as_ref().unwrap().as_str();
+            mock.push_response(HttpResponse::new(
+                200,
+                media(0),
+                std::fs::read(tmp.path().join("v.mp4")).unwrap(),
+            ));
+            if index == 0 {
+                // O motor HTTP tenta GET simples e depois o intervalo normal de 5 MiB.
+                for _ in 0..2 {
+                    mock.push_response(HttpResponse::new(403, media(1), b"do-not-retain".to_vec()));
+                }
+            } else {
+                mock.push_response(HttpResponse::new(
+                    200,
+                    media(1),
+                    std::fs::read(tmp.path().join("a.m4a")).unwrap(),
+                ));
+            }
+            let result = processor.process_job(&job).await;
+            let saved = processor.state(&job.id).await.unwrap();
+            let final_file = out.join(format!("{}.mp4", job.id));
+            if index == 0 {
+                let error = result.unwrap_err();
+                assert_eq!(error.category, savor_domain::errors::ErrorCategory::Network);
+                assert_eq!(saved.state, JobState::Failed);
+                let message = saved.error_message.unwrap();
+                assert!(message.contains("403") && message.contains("áudio"));
+                assert!(!["login", "bilivideo", "https://", "do-not-retain"]
+                    .iter()
+                    .any(|s| message.contains(s)));
+                assert!(storage.get_checkpoint(&job.id).await.unwrap().is_none());
+                assert!(!final_file.exists());
+                // Planejamento e renovação consultam a página, o DASH e o MP4.
+                let requests = mock.recorded_requests();
+                assert_eq!(requests.len(), 9);
+                for [page, dash, progressive] in requests[..6].as_chunks::<3>().0 {
+                    assert!(page.url.contains("/view?"));
+                    assert!(dash.url.contains("fnval=4048&"));
+                    assert!(progressive.url.contains("fnval=1&"));
+                }
+                assert!(requests[6].url == media(0));
+                assert!(requests[7..].iter().all(|req| req.url == media(1)));
+            } else {
+                result.unwrap();
+                assert_eq!(saved.state, JobState::Completed);
+                let probe = backend.probe(&final_file).await.unwrap();
+                assert!(probe.has_audio && probe.has_video);
+            }
+        }
+        assert_eq!(
+            std::fs::read_dir(out)
+                .unwrap()
+                .flatten()
+                .filter(|f| f.path().is_file())
+                .count(),
+            1
         );
     }
 

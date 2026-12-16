@@ -835,6 +835,48 @@ async fn f12_implicit_byterange_offset_carries_across_refreshes() {
     assert_eq!(std::fs::read(staged(&ctx, &art)).unwrap(), b"AAABBBCCC");
 }
 
+#[tokio::test]
+async fn live_edge_only_trims_the_initial_sliding_window_and_keeps_implicit_offsets() {
+    for (flag, tag, seconds, expected) in [
+        (Some(true), "", 15, 2..9), // 14 ou 16 s: empate fica no limite anterior.
+        (Some(true), "", 1, 2..3),  // Nunca descartar o primeiro segmento por arredondamento.
+        (None, "", 15, 0..8),
+        (Some(false), "", 15, 0..8),
+        (Some(true), "#EXT-X-PLAYLIST-TYPE:EVENT\n", 15, 0..8),
+        (Some(true), "#EXT-X-ENDLIST\n", 1, 0..5),
+    ] {
+        let client = Arc::new(Script::default());
+        for start in [0, 5] {
+            let mut window = format!(
+                "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:{start}\n\
+                 #EXT-X-BYTERANGE:3@{}\n#EXTINF:2,\nall.ts\n",
+                start * 3
+            );
+            window.push_str(&"#EXT-X-BYTERANGE:3\n#EXTINF:2,\nall.ts\n".repeat(4));
+            window.push_str(tag);
+            client.ok(&u("live.m3u8"), window);
+        }
+        client.push(
+            &u("all.ts"),
+            HttpResponse::new(206, u("all.ts"), vec![0; 3]),
+        );
+        let temp = tempdir().unwrap();
+        let mut art = artifact(&u("live.m3u8"));
+        art.format.extra =
+            flag.map(|enabled| serde_json::json!({"hls_start_at_live_edge": enabled}));
+        downloader(&client)
+            .with_max_live_polls(2)
+            .with_max_live_duration(Duration::from_secs(seconds))
+            .transfer(TransferContext::new(temp.path(), temp.path()), art)
+            .await
+            .unwrap();
+        let ranges: Vec<_> = expected
+            .map(|i| Some(format!("bytes={}-{}", i * 3, i * 3 + 2)))
+            .collect();
+        assert_eq!(client.ranges(&u("all.ts")), ranges);
+    }
+}
+
 // ─── Achado 13: pausa e cancelamento valem no meio de um VOD ────────────────────────────────────
 
 #[tokio::test]

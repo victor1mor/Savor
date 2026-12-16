@@ -3,6 +3,7 @@
 //! Extractors oficiais internos embutidos no Savor.
 
 pub mod apple_podcasts;
+pub mod bilibili;
 pub mod bluesky;
 pub mod dailymotion;
 pub mod dash_direct;
@@ -24,6 +25,7 @@ pub mod instagram;
 pub mod ko_fi;
 pub mod kwai;
 pub mod linkedin;
+mod mp4;
 pub mod odysee;
 pub mod onedrive_publico;
 pub mod onlyfans;
@@ -51,6 +53,7 @@ pub mod youporn;
 pub mod youtube;
 
 pub use apple_podcasts::ApplePodcastsExtractor;
+pub use bilibili::BilibiliExtractor;
 pub use bluesky::BlueskyExtractor;
 pub use dailymotion::DailymotionExtractor;
 pub use dash_direct::DashDirectExtractor;

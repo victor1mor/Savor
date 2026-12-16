@@ -90,6 +90,25 @@ fn read_request_head(socket: &mut std::net::TcpStream) -> String {
     String::from_utf8(head).unwrap()
 }
 
+#[tokio::test]
+async fn bilibili_referer_never_reaches_an_unrelated_host() {
+    let listener = TcpListener::bind(("localhost", 0)).unwrap();
+    let url = format!("http://{}/file", listener.local_addr().unwrap());
+    let server = std::thread::spawn(move || {
+        let (mut socket, _) = listener.accept().unwrap();
+        let head = read_request_head(&mut socket);
+        socket
+            .write_all(b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")
+            .unwrap();
+        head.to_ascii_lowercase().contains("referer:")
+    });
+    client()
+        .send(request(&url).with_header("Referer", "https://www.bilibili.com/"))
+        .await
+        .unwrap();
+    assert!(!server.join().unwrap());
+}
+
 /// Dois pedidos seguidos ao mesmo host usam a MESMA conexão (pool com keep-alive).
 /// O servidor só aceita uma conexão: se o cliente abrisse outra, o segundo pedido
 /// ficaria sem resposta e o teste falharia por timeout.

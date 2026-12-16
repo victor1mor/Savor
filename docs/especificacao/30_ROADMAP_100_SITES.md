@@ -12,7 +12,7 @@ Esta é uma fila curada de plataformas relevantes para mídia e alcance global; 
 - cada extractor possui fixtures, golden tests e health state.
 - sites adultos usam os mesmos critérios técnicos.
 
-## Estado dos sites da versão 0.7.0
+## Estado dos sites da versão 0.8.0
 
 O [quadro de compatibilidade](../extractors/HEALTH.md) distingue downloads verificados, limitações e recusas por DRM. Itens planejados ficam fora do suporte. Cada novo site terá sua própria versão.
 
@@ -31,7 +31,7 @@ O [quadro de compatibilidade](../extractors/HEALTH.md) distingue downloads verif
 | 11 | Vídeo/live | Dailymotion | `stable` Vídeos, lives e playlists públicas (15/12/2026) | [Prova e limites](../provas/dailymotion.md) |
 | 12 | Vídeo/live | Rumble | `stable` Vídeos, Shorts e lives públicos com áudio (16/12/2026) | Sem playlists. [Prova e limites](../provas/rumble.md) |
 | 13 | Vídeo/live | Odysee | `stable` Vídeos originais, lives e playlists públicas com áudio (16/12/2026) | [Prova e limites](../provas/odysee.md) |
-| 14 | Vídeo/live | Bilibili | Planejado | Especificar antes de implementar |
+| 14 | Vídeo/live | Bilibili | `stable` Vídeos, partes, favoritos, coleções e lives públicas com áudio (16/12/2026) | Sem séries, login ou DRM. [Prova e limites](../provas/bilibili.md) |
 | 15 | Vídeo/live | Niconico | Planejado | Especificar antes de implementar |
 | 16 | Vídeo/live | VK Video | Planejado | Especificar antes de implementar |
 | 17 | Vídeo/live | OK.ru | Planejado | Especificar antes de implementar |

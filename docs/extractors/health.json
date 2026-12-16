@@ -820,6 +820,31 @@
         "Sem conteúdo privado, pago ou protegido por DRM."
       ],
       "proof": "docs/provas/rumble.md"
+    },
+    {
+      "id": "bilibili",
+      "state": "stable",
+      "verified_at": "2026-12-16",
+      "capabilities": [
+        "public_dash_with_audio",
+        "public_progressive_mp4_with_audio",
+        "public_video_parts",
+        "public_favorites",
+        "public_collections",
+        "public_live_hls_with_audio"
+      ],
+      "canary_urls": [
+        "https://www.bilibili.com/video/BV1jc5x6zEuB/",
+        "https://live.bilibili.com/6"
+      ],
+      "canary_command": "cargo test --workspace --locked -- --ignored bilibili --test-threads=1",
+      "cli_health_command": "savor-cli extractor health --json",
+      "known_limitations": [
+        "Coleções públicas por link de coleção. Sem séries, login ou DRM.",
+        "Vídeos com áudio na melhor qualidade disponível entre DASH e MP4 progressivo AVC/AAC. Lives em HLS com vídeo AVC e áudio.",
+        "Para testar favoritos e coleções, defina BILIBILI_PUBLIC_LIST e BILIBILI_PUBLIC_COLLECTION com os respectivos links públicos."
+      ],
+      "proof": "docs/provas/bilibili.md"
     }
   ]
 }

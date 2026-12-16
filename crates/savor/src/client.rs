@@ -42,8 +42,13 @@ impl Savor {
     pub async fn submit_with_plan(
         &self,
         request: DownloadRequest,
-        plan: DownloadPlan,
+        mut plan: DownloadPlan,
     ) -> SavorResult<JobHandle> {
+        if plan.resource_identity.extractor_id.as_str() == "bilibili" {
+            for format in &mut plan.selected_formats {
+                format.url = None;
+            }
+        }
         self.storage
             .save_request(&request)
             .await

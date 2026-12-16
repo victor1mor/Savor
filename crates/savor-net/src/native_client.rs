@@ -110,6 +110,14 @@ impl NativeHttpClient {
             let host = url
                 .host_str()
                 .ok_or_else(|| SavorError::input("INVALID_HOST", "Missing host"))?;
+            // Confira também cada redirecionamento antes de enviar a origem do Bilibili.
+            if headers.get("referer") == Some("https://www.bilibili.com/")
+                && (url.scheme() != "https"
+                    || url.port().is_some()
+                    || !savor_domain::redaction::is_bilibili_cdn(host))
+            {
+                headers.remove("referer");
+            }
             let host = host.trim_matches(['[', ']']);
             let port = url.port_or_known_default().unwrap_or(443);
             let addresses: Vec<SocketAddr> =

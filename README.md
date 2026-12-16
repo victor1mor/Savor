@@ -48,7 +48,7 @@ Se o download falhar, guarde os arquivos parciais para uma possível retomada.
 
 ## Sites suportados
 
-O Savor aceita mídia pública nos 28 sites abaixo.
+O Savor aceita mídia pública nos 29 sites abaixo.
 A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 
 | Tipo de conteúdo | Sites com download verificado |
@@ -57,6 +57,7 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 | Publicações e galerias | Instagram, Facebook, Pinterest, Tumblr e Reddit |
 | Fotos e GIFs | Flickr, Imgur e Giphy |
 | Vídeos, lives e playlists públicas | Dailymotion e Odysee |
+| Vídeos, partes, favoritos, coleções e lives públicas | Bilibili |
 | Vídeos, Shorts e lives públicas | Rumble |
 | Fotos, galerias e vídeos de publicações públicas | Bluesky |
 | Fotos e vídeos de publicações individuais | VSCO |
@@ -67,6 +68,24 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 | Mensagens e mídia pública | Telegram em canais públicos e Discord por link de mídia |
 | Arquivos de mídia compartilhados por link público | Google Drive e Dropbox |
 | Fotos e vídeos originais por link público individual | OneDrive pessoal |
+
+No **Bilibili**, use o link público da coleção ou da lista de favoritos
+para baixar todos os vídeos disponíveis com um único comando.
+O link de um vídeo baixa todas as partes dessa publicação.
+Para escolher apenas a segunda parte, por exemplo, use `?p=2`.
+
+```powershell
+savor-cli download "<link público da coleção do Bilibili>" -o midia --format best
+savor-cli download "<link da live do Bilibili>" -o midia --live-duration 60
+```
+
+Em `space.bilibili.com`, os links de coleção aceitos têm o formato
+`/<espaço>/lists/<id>?type=season` ou `/<espaço>/channel/collectiondetail?sid=<id>`.
+Com `--format best`, o Savor escolhe a melhor qualidade com áudio entre
+as faixas DASH disponíveis e o MP4 progressivo. Ele lê a resolução do arquivo.
+Para lives, grava HLS com vídeo AVC e áudio.
+Séries, conteúdo que exige login e DRM ficam de fora.
+[Veja as provas e os limites do Bilibili](docs/provas/bilibili.md).
 
 No **Rumble**, use o link público de um vídeo, Short, player incorporado ou live.
 O Savor baixa vídeos em MP4 com áudio e grava lives em HLS.
