@@ -1,5 +1,9 @@
 # Histórico de mudanças do Savor
 
+## [0.5.0]
+
+- O Savor agora baixa fotos, galerias e vídeos originais de publicações públicas do Bluesky.
+
 ## [0.4.0]
 
 - O Savor agora baixa vídeos e playlists públicas do Dailymotion e grava lives na maior qualidade disponível. As playlists seguem até a última página, com aviso sobre vídeos indisponíveis. Use `--live-duration` para definir a duração em segundos.

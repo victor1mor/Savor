@@ -14,6 +14,22 @@ use savor_extractor_sdk::{
     ExtractContext, Extractor, ExtractorDescriptor, MatchScore, RefreshRequest, RefreshedMedia,
 };
 
+/// Em links com identificadores de conta ou de compartilhamento, o título e o ID usam o hash da URL.
+pub(crate) fn direct_label(url: &CanonicalUrl) -> std::borrow::Cow<'_, str> {
+    if url
+        .as_url()
+        .host_str()
+        .is_some_and(savor_domain::redaction::hide_address)
+    {
+        blake3::hash(url.as_str().as_bytes())
+            .to_hex()
+            .to_string()
+            .into()
+    } else {
+        url.as_str().into()
+    }
+}
+
 /// Extractor soberano para URLs diretas HTTP/HTTPS.
 #[derive(Debug, Clone)]
 pub struct DirectUrlExtractor {
@@ -81,7 +97,8 @@ impl Extractor for DirectUrlExtractor {
         let raw_url = url.as_str().to_string();
 
         // Deriva um ContentId válido a partir da URL
-        let sanitized_slug: String = raw_url
+        let label = direct_label(&url);
+        let sanitized_slug: String = label
             .chars()
             .map(|c| {
                 if c.is_alphanumeric() || c == '-' || c == '_' {
@@ -116,7 +133,7 @@ impl Extractor for DirectUrlExtractor {
         let mut format = MediaFormat::new("direct-http", ext, MediaKind::Video, Protocol::Direct);
         format.url = Some(media_url);
 
-        let title = raw_url
+        let title = label
             .split('?')
             .next()
             .and_then(|path| path.rsplit('/').next())

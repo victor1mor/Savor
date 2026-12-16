@@ -27,13 +27,14 @@ use savor_extractor_sdk::{
     ExtractorHttpResponse,
 };
 use savor_extractors::{
-    ApplePodcastsExtractor, DailymotionExtractor, DashDirectExtractor, DeezerExtractor,
-    DirectUrlExtractor, DiscordMidiaPublicaExtractor, DropboxPublicoExtractor, FacebookExtractor,
-    FlickrExtractor, GiphyExtractor, GoogleDrivePublicoExtractor, HlsDirectExtractor,
-    ImgurExtractor, InstagramExtractor, KwaiExtractor, OneDrivePublicoExtractor,
-    PinterestExtractor, RedditExtractor, SnapchatStoriesPublicosExtractor, SoundCloudExtractor,
-    SpotifyExtractor, SteamExtractor, TelegramPublicoExtractor, TikTokExtractor, TumblrExtractor,
-    TwitchExtractor, VimeoExtractor, VscoExtractor, XTwitterExtractor, YouTubeExtractor,
+    ApplePodcastsExtractor, BlueskyExtractor, DailymotionExtractor, DashDirectExtractor,
+    DeezerExtractor, DirectUrlExtractor, DiscordMidiaPublicaExtractor, DropboxPublicoExtractor,
+    FacebookExtractor, FlickrExtractor, GiphyExtractor, GoogleDrivePublicoExtractor,
+    HlsDirectExtractor, ImgurExtractor, InstagramExtractor, KwaiExtractor,
+    OneDrivePublicoExtractor, PinterestExtractor, RedditExtractor,
+    SnapchatStoriesPublicosExtractor, SoundCloudExtractor, SpotifyExtractor, SteamExtractor,
+    TelegramPublicoExtractor, TikTokExtractor, TumblrExtractor, TwitchExtractor, VimeoExtractor,
+    VscoExtractor, XTwitterExtractor, YouTubeExtractor,
 };
 use savor_media::dash::selector::DashSelectionCriteria;
 use savor_media::hls::selector::HlsSelectionCriteria;
@@ -77,6 +78,7 @@ pub fn online_descriptors() -> Vec<savor_extractor_sdk::ExtractorDescriptor> {
         ApplePodcastsExtractor::new().descriptor().clone(),
         DiscordMidiaPublicaExtractor::new().descriptor().clone(),
         SnapchatStoriesPublicosExtractor::new().descriptor().clone(),
+        BlueskyExtractor::new().descriptor().clone(),
         DailymotionExtractor::new().descriptor().clone(),
         VscoExtractor::new().descriptor().clone(),
         OneDrivePublicoExtractor::new().descriptor().clone(),
@@ -306,6 +308,7 @@ fn uses_direct_url_extractor(url: &CanonicalUrl) -> bool {
         && !is_discord_cdn_url(url)
         && !url.as_url().host_str().is_some_and(|host| {
             VscoExtractor::is_supported_host(host)
+                || BlueskyExtractor::is_supported_host(host)
                 || DailymotionExtractor::is_supported_host(host)
                 || OneDrivePublicoExtractor::is_supported_host(host)
         })
@@ -635,7 +638,7 @@ pub async fn resolve_resource(
             .await
             .map_err(savor_domain::errors::SavorError::from)
     } else {
-        let extractors: [Box<dyn Extractor>; 29] = [
+        let extractors: [Box<dyn Extractor>; 30] = [
             Box::new(YouTubeExtractor::try_new()?),
             Box::new(InstagramExtractor::try_new()?),
             Box::new(TikTokExtractor::try_new()?),
@@ -660,6 +663,7 @@ pub async fn resolve_resource(
             Box::new(ApplePodcastsExtractor::try_new()?),
             Box::new(DiscordMidiaPublicaExtractor::try_new()?),
             Box::new(SnapchatStoriesPublicosExtractor::try_new()?),
+            Box::new(BlueskyExtractor::try_new()?),
             Box::new(DailymotionExtractor::try_new()?),
             Box::new(VscoExtractor::try_new()?),
             Box::new(OneDrivePublicoExtractor::try_new()?),

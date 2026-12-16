@@ -1171,6 +1171,42 @@ fn live_duration_rejects_zero_before_resolving_the_url() {
 }
 
 #[test]
+fn bluesky_direct_links_hide_the_account_in_displayed_metadata() {
+    for ext in ["mp4", "m3u8", "mpd"] {
+        let url = format!("https://video.bsky.app/watch/example.invalid/sample.{ext}");
+        for command in [&["download", "--dry-run"][..], &["inspect"]] {
+            Command::cargo_bin("savor-cli")
+                .unwrap()
+                .args(command)
+                .arg(&url)
+                .arg("--json")
+                .assert()
+                .success()
+                .stdout(predicate::str::contains("example").not());
+        }
+    }
+}
+
+#[test]
+fn bluesky_cli_identifies_site_and_rejects_non_post_links() {
+    Command::cargo_bin("savor-cli")
+        .unwrap()
+        .args(["extractor", "show", "bluesky"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("\"state\":\"stable\""))
+        .stdout(predicate::str::contains("bsky.app"));
+    for path in ["feed/example.mp4", "lists/example.m3u8", "live/example.mpd"] {
+        Command::cargo_bin("savor-cli")
+            .unwrap()
+            .arg("inspect")
+            .arg(format!("https://bsky.app/profile/example.invalid/{path}"))
+            .assert()
+            .code(2);
+    }
+}
+
+#[test]
 fn dailymotion_cli_identifies_site_and_rejects_non_video_links() {
     Command::cargo_bin("savor-cli")
         .unwrap()

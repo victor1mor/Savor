@@ -1,0 +1,32 @@
+{
+  "thread": {
+    "$type": "app.bsky.feed.defs#threadViewPost",
+    "post": {
+      "uri": "at://did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.bsky.feed.post/3kkkkkkkkkk22",
+      "author": {
+        "did": "did:plc:aaaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "exemplo.test"
+      },
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "embed": {
+          "$type": "app.bsky.embed.video",
+          "video": {
+            "$type": "blob",
+            "ref": { "$link": "bafkreiadambqgaydambqgaydambqgaydambqgaydambqgaydambqgaydam" },
+            "mimeType": "video/mp4",
+            "size": 69432886
+          },
+          "aspectRatio": { "height": 1080, "width": 1920 }
+        }
+      },
+      "embed": {
+        "$type": "app.bsky.embed.video#view",
+        "cid": "bafkreiadambqgaydambqgaydambqgaydambqgaydambqgaydambqgaydam",
+        "playlist": "https://video.bsky.app/watch/did%3Aplc%3Aaaaaaaaaaaaaaaaaaaaaaaaa/bafkreiadambqgaydambqgaydambqgaydambqgaydambqgaydambqgaydam/playlist.m3u8",
+        "thumbnail": "https://video.bsky.app/watch/did%3Aplc%3Aaaaaaaaaaaaaaaaaaaaaaaaa/bafkreiadambqgaydambqgaydambqgaydambqgaydambqgaydambqgaydam/thumbnail.jpg",
+        "aspectRatio": { "height": 1080, "width": 1920 }
+      }
+    }
+  }
+}

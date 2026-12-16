@@ -12,7 +12,7 @@ pub fn sanitize_url_for_tracing(url_str: &str) -> String {
     if let Ok(mut parsed) = Url::parse(url_str) {
         parsed.set_query(None);
         parsed.set_fragment(None);
-        parsed.to_string()
+        crate::redaction::redact_url(parsed.as_str())
     } else {
         // Se não for uma URL válida completa (ex: host ou path simples), retorna até o primeiro '?' ou '#'
         url_str

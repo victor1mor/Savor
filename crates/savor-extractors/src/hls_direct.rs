@@ -78,7 +78,8 @@ impl Extractor for HlsDirectExtractor {
 
         let raw_url = url.as_str().to_string();
 
-        let sanitized_slug: String = raw_url
+        let label = crate::direct_url::direct_label(&url);
+        let sanitized_slug: String = label
             .chars()
             .map(|c| {
                 if c.is_alphanumeric() || c == '-' || c == '_' {
@@ -107,7 +108,7 @@ impl Extractor for HlsDirectExtractor {
         let mut format = MediaFormat::new("direct-hls", "m3u8", MediaKind::Video, Protocol::Hls);
         format.url = Some(media_url);
 
-        let title = raw_url
+        let title = label
             .split('?')
             .next()
             .and_then(|path| path.rsplit('/').next())

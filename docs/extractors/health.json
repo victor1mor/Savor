@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-16",
   "policy": "docs/especificacao/32_POLITICA_DE_COMPATIBILIDADE.md",
   "extractors": [
     {
@@ -761,6 +761,18 @@
         "Sem canais, perfis, login ou DRM."
       ],
       "proof": "docs/provas/dailymotion.md"
+    },
+    {
+      "id": "bluesky",
+      "state": "stable",
+      "verified_at": "2026-12-16",
+      "capabilities": [
+        "public_post_original_image",
+        "public_post_original_video_with_audio",
+        "public_post_ordered_gallery",
+        "original_sha256_verified"
+      ],
+      "proof": "docs/provas/bluesky.md"
     }
   ]
 }

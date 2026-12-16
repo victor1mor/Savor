@@ -72,7 +72,12 @@ impl MediaFormat {
     /// Retorna uma cópia do formato com cabeçalhos sensíveis (`Cookie`, `Authorization`, etc.) redigidos.
     pub fn redacted(&self) -> Self {
         let mut cloned = self.clone();
-        if cloned.url.as_ref().and_then(|u| u.as_url().host_str()) == Some("1drv.ms") {
+        if cloned
+            .url
+            .as_ref()
+            .and_then(|u| u.as_url().host_str())
+            .is_some_and(crate::redaction::hide_address)
+        {
             cloned.url = None;
         }
         if let Some(ref mut headers) = cloned.http_headers {

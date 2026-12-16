@@ -498,7 +498,7 @@ fn probe_media_streams(file_path: &str) -> (u64, bool) {
         ])
         .output()
         .unwrap();
-    assert!(output.status.success(), "ffprobe falhou para {file_path}");
+    assert!(output.status.success(), "ffprobe não conseguiu ler a mídia");
     let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     let streams = json["streams"].as_array().unwrap();
     let max_height = streams
@@ -1331,7 +1331,7 @@ fn probe_facebook_streams(file_path: &str) -> (u64, u64, String, Option<String>)
         ])
         .output()
         .unwrap();
-    assert!(output.status.success(), "ffprobe falhou para {file_path}");
+    assert!(output.status.success(), "ffprobe não conseguiu ler a mídia");
     let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     let streams = json["streams"].as_array().unwrap();
     let video_stream = streams.iter().find(|s| s["codec_type"] == "video").unwrap();
@@ -2867,7 +2867,7 @@ fn probe_soundcloud_audio(file_path: &str) -> (String, u64, u64, f64) {
         ])
         .output()
         .unwrap();
-    assert!(output.status.success(), "ffprobe falhou para {file_path}");
+    assert!(output.status.success(), "ffprobe não conseguiu ler a mídia");
     let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     let streams = json["streams"].as_array().unwrap();
     assert!(
@@ -5347,6 +5347,83 @@ async fn discord_midia_publica_live_signed_attachment_download() {
 }
 
 // ============================================================================
+#[tokio::test]
+#[ignore = "baixa uma foto pública do Bluesky e confere o SHA-256 do original"]
+async fn bluesky_live_photo() -> Result<(), String> {
+    check_bluesky_originals("PHOTO", savor_domain::media::MediaKind::Image).await
+}
+
+#[tokio::test]
+#[ignore = "baixa todas as imagens de uma publicação do Bluesky em ordem"]
+async fn bluesky_live_gallery() -> Result<(), String> {
+    check_bluesky_originals("GALLERY", savor_domain::media::MediaKind::Gallery).await
+}
+
+#[tokio::test]
+#[ignore = "baixa um vídeo público do Bluesky com áudio e requer ffprobe"]
+async fn bluesky_live_video() -> Result<(), String> {
+    check_bluesky_originals("VIDEO", savor_domain::media::MediaKind::Video).await
+}
+
+async fn check_bluesky_originals(
+    sample: &str,
+    kind: savor_domain::media::MediaKind,
+) -> Result<(), String> {
+    use savor_domain::media::MediaKind;
+
+    let input = |name: &str| {
+        let key = format!("SAVOR_BLUESKY_{sample}_{name}");
+        std::env::var(&key).map_err(|_| format!("Defina {key} para a prova"))
+    };
+    let url =
+        savor_domain::urls::CanonicalUrl::parse(&input("URL")?).map_err(|_| "Link inválido")?;
+    if url.as_url().host_str() != Some("bsky.app") {
+        return Err("Use uma publicação do Bluesky".into());
+    }
+    let hashes = input("SHA256")?;
+    let expected: Vec<_> = hashes.split(',').map(str::trim).collect();
+    let dir = tempfile::tempdir().map_err(|_| "Falha na pasta de teste")?;
+    let mut cfg = config(&dir);
+    cfg.network.ssrf_allow_private_ips = false;
+    let res = savor_core::resolve_resource(&url, &cfg)
+        .await
+        .map_err(|e| e.code.to_string())?;
+    assert_eq!(res.identity.extractor_id.as_str(), "bluesky");
+    assert_eq!(res.kind, kind);
+    let items = if kind == MediaKind::Gallery {
+        assert!(res.children.len() > 1);
+        res.children.as_slice()
+    } else {
+        std::slice::from_ref(&res)
+    };
+    assert_eq!(items.len(), expected.len());
+    for (item, hash) in items.iter().zip(expected) {
+        let bytes = run_pinterest_live_download(item, cfg.clone()).await;
+        assert!(
+            sha256_hex(&bytes).eq_ignore_ascii_case(hash),
+            "SHA-256 divergente"
+        );
+        assert_eq!(
+            item.formats[0].byte_count.unwrap().as_u64(),
+            bytes.len() as u64
+        );
+        let (width, height, _, audio) = probe_bytes(&bytes, "bluesky");
+        assert!(width > 0 && height > 0);
+        if let Some(ratio) = item.formats[0].resolution {
+            assert_eq!(
+                width * u64::from(ratio.height),
+                height * u64::from(ratio.width)
+            );
+        }
+        if kind == MediaKind::Video {
+            assert!(audio.is_some());
+        } else {
+            assert_eq!(item.kind, MediaKind::Image);
+        }
+    }
+    Ok(())
+}
+
 #[tokio::test]
 #[ignore = "requer um link público de foto do OneDrive e o SHA-256 do arquivo original"]
 async fn onedrive_publico_live_original() -> Result<(), String> {

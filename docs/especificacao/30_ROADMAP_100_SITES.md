@@ -12,7 +12,7 @@ Esta é uma fila curada de plataformas relevantes para mídia e alcance global; 
 - cada extractor possui fixtures, golden tests e health state.
 - sites adultos usam os mesmos critérios técnicos.
 
-## Estado dos sites da versão 0.4.0
+## Estado dos sites da versão 0.5.0
 
 O [quadro de compatibilidade](../extractors/HEALTH.md) distingue downloads verificados, limitações e recusas por DRM. Itens planejados ficam fora do suporte. Cada novo site terá sua própria versão.
 
@@ -78,7 +78,7 @@ O [quadro de compatibilidade](../extractors/HEALTH.md) distingue downloads verif
 | 58 | Imagem/arte | Wallhaven | Planejado | Especificar antes de implementar |
 | 59 | Imagem/arte | Wikimedia Commons | Planejado | Especificar antes de implementar |
 | 60 | Imagem/arte | e621 | Planejado | Especificar antes de implementar |
-| 61 | Social | Bluesky | Planejado | Especificar antes de implementar |
+| 61 | Social | Bluesky | `stable` Fotos, galerias e vídeos originais de publicações públicas (16/12/2026) | [Prova e limites](../provas/bluesky.md) |
 | 62 | Social | Threads | Planejado | Especificar antes de implementar |
 | 63 | Social | Mastodon | Planejado | Especificar antes de implementar |
 | 64 | Social | LinkedIn | Planejado | Especificar antes de implementar |

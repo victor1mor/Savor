@@ -1,0 +1,145 @@
+{
+  "thread": {
+    "$type": "app.bsky.feed.defs#threadViewPost",
+    "post": {
+      "uri": "at://did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.bsky.feed.post/3kkkkkkkkkk22",
+      "author": {
+        "did": "did:plc:aaaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "exemplo.test"
+      },
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "embed": {
+          "$type": "app.bsky.embed.gallery",
+          "items": [
+            {
+              "image": {
+                "$type": "blob",
+                "ref": { "$link": "bafkreiaeaqcaibaeaqcaibaeaqcaibaeaqcaibaeaqcaibaeaqcaibaeaq" },
+                "mimeType": "image/jpeg",
+                "size": 1274124
+              },
+              "aspectRatio": { "height": 2813, "width": 2250 },
+              "$type": "app.bsky.embed.gallery#image"
+            },
+            {
+              "image": {
+                "$type": "blob",
+                "ref": { "$link": "bafkreiafaucqkbifaucqkbifaucqkbifaucqkbifaucqkbifaucqkbifau" },
+                "mimeType": "image/jpeg",
+                "size": 1740430
+              },
+              "aspectRatio": { "height": 2813, "width": 2250 },
+              "$type": "app.bsky.embed.gallery#image"
+            },
+            {
+              "image": {
+                "$type": "blob",
+                "ref": { "$link": "bafkreiagaydambqgaydambqgaydambqgaydambqgaydambqgaydambqgay" },
+                "mimeType": "image/jpeg",
+                "size": 1781744
+              },
+              "aspectRatio": { "height": 2813, "width": 2250 },
+              "$type": "app.bsky.embed.gallery#image"
+            },
+            {
+              "image": {
+                "$type": "blob",
+                "ref": { "$link": "bafkreiaha4dqobyha4dqobyha4dqobyha4dqobyha4dqobyha4dqobyha4" },
+                "mimeType": "image/jpeg",
+                "size": 1721728
+              },
+              "aspectRatio": { "height": 2813, "width": 2250 },
+              "$type": "app.bsky.embed.gallery#image"
+            },
+            {
+              "image": {
+                "$type": "blob",
+                "ref": { "$link": "bafkreiaibaeaqcaibaeaqcaibaeaqcaibaeaqcaibaeaqcaibaeaqcaiba" },
+                "mimeType": "image/jpeg",
+                "size": 1946164
+              },
+              "aspectRatio": { "height": 2813, "width": 2250 },
+              "$type": "app.bsky.embed.gallery#image"
+            },
+            {
+              "image": {
+                "$type": "blob",
+                "ref": { "$link": "bafkreiajbeeqscijbeeqscijbeeqscijbeeqscijbeeqscijbeeqscijbe" },
+                "mimeType": "image/jpeg",
+                "size": 1686309
+              },
+              "aspectRatio": { "height": 2813, "width": 2250 },
+              "$type": "app.bsky.embed.gallery#image"
+            },
+            {
+              "image": {
+                "$type": "blob",
+                "ref": { "$link": "bafkreiakbifaucqkbifaucqkbifaucqkbifaucqkbifaucqkbifaucqkbi" },
+                "mimeType": "image/jpeg",
+                "size": 1794852
+              },
+              "aspectRatio": { "height": 2813, "width": 2250 },
+              "$type": "app.bsky.embed.gallery#image"
+            },
+            {
+              "image": {
+                "$type": "blob",
+                "ref": { "$link": "bafkreialbmfqwcylbmfqwcylbmfqwcylbmfqwcylbmfqwcylbmfqwcylbm" },
+                "mimeType": "image/jpeg",
+                "size": 1813577
+              },
+              "aspectRatio": { "height": 2813, "width": 2250 },
+              "$type": "app.bsky.embed.gallery#image"
+            }
+          ]
+        }
+      },
+      "embed": {
+        "$type": "app.bsky.embed.gallery#view",
+        "items": [
+          {
+            "$type": "app.bsky.embed.gallery#viewImage",
+            "fullsize": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/bafkreiaeaqcaibaeaqcaibaeaqcaibaeaqcaibaeaqcaibaeaqcaibaeaq",
+            "aspectRatio": { "height": 2813, "width": 2250 }
+          },
+          {
+            "$type": "app.bsky.embed.gallery#viewImage",
+            "fullsize": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/bafkreiafaucqkbifaucqkbifaucqkbifaucqkbifaucqkbifaucqkbifau",
+            "aspectRatio": { "height": 2813, "width": 2250 }
+          },
+          {
+            "$type": "app.bsky.embed.gallery#viewImage",
+            "fullsize": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/bafkreiagaydambqgaydambqgaydambqgaydambqgaydambqgaydambqgay",
+            "aspectRatio": { "height": 2813, "width": 2250 }
+          },
+          {
+            "$type": "app.bsky.embed.gallery#viewImage",
+            "fullsize": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/bafkreiaha4dqobyha4dqobyha4dqobyha4dqobyha4dqobyha4dqobyha4",
+            "aspectRatio": { "height": 2813, "width": 2250 }
+          },
+          {
+            "$type": "app.bsky.embed.gallery#viewImage",
+            "fullsize": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/bafkreiaibaeaqcaibaeaqcaibaeaqcaibaeaqcaibaeaqcaibaeaqcaiba",
+            "aspectRatio": { "height": 2813, "width": 2250 }
+          },
+          {
+            "$type": "app.bsky.embed.gallery#viewImage",
+            "fullsize": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/bafkreiajbeeqscijbeeqscijbeeqscijbeeqscijbeeqscijbeeqscijbe",
+            "aspectRatio": { "height": 2813, "width": 2250 }
+          },
+          {
+            "$type": "app.bsky.embed.gallery#viewImage",
+            "fullsize": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/bafkreiakbifaucqkbifaucqkbifaucqkbifaucqkbifaucqkbifaucqkbi",
+            "aspectRatio": { "height": 2813, "width": 2250 }
+          },
+          {
+            "$type": "app.bsky.embed.gallery#viewImage",
+            "fullsize": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/bafkreialbmfqwcylbmfqwcylbmfqwcylbmfqwcylbmfqwcylbmfqwcylbm",
+            "aspectRatio": { "height": 2813, "width": 2250 }
+          }
+        ]
+      }
+    }
+  }
+}

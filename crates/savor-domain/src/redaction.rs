@@ -5,6 +5,13 @@
 
 use url::Url;
 
+/// O caminho ou a consulta podem identificar o autor ou o compartilhamento.
+pub fn hide_address(host: &str) -> bool {
+    matches!(host, "1drv.ms" | "bsky.app" | "bsky.social")
+        || host.ends_with(".bsky.app")
+        || host.ends_with(".bsky.network")
+}
+
 /// Substituição padrão utilizada para mascarar dados sensíveis.
 pub const REDACTED_PLACEHOLDER: &str = "[REDIGIDO]";
 
@@ -170,12 +177,10 @@ impl Redactor {
     /// Redigir especificamente URLs com query secrets ou credenciais de autorização no authority.
     pub fn redact_url(url_str: &str) -> String {
         if let Ok(mut url) = Url::parse(url_str) {
-            if url.host_str() == Some("1drv.ms") {
-                return format!("https://1drv.ms/{REDACTED_PLACEHOLDER}");
-            }
             // O CDN do Dailymotion pode assinar o próprio caminho da mídia.
             if let Some(host) = url.host_str() {
-                if host.ends_with(".dmcdn.net")
+                if hide_address(host)
+                    || host.ends_with(".dmcdn.net")
                     || (host.ends_with(".dailymotion.com")
                         && !(host == "www.dailymotion.com"
                             && (url.path().starts_with("/video/")

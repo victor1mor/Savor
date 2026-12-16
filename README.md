@@ -48,7 +48,7 @@ Se o download falhar, guarde os arquivos parciais para uma possível retomada.
 
 ## Sites suportados
 
-O Savor aceita mídia pública nos 25 sites abaixo.
+O Savor aceita mídia pública nos 26 sites abaixo.
 A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 
 | Tipo de conteúdo | Sites com download verificado |
@@ -57,6 +57,7 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 | Publicações e galerias | Instagram, Facebook, Pinterest, Tumblr e Reddit |
 | Fotos e GIFs | Flickr, Imgur e Giphy |
 | Vídeos, lives e playlists públicas | Dailymotion |
+| Fotos, galerias e vídeos de publicações públicas | Bluesky |
 | Fotos e vídeos de publicações individuais | VSCO |
 | Áudio | SoundCloud e episódios públicos do Apple Podcasts |
 | Vídeos do Spotlight e stories ativas de perfis públicos | Snapchat |
@@ -65,6 +66,12 @@ A disponibilidade depende da região, do conteúdo e de mudanças em cada site.
 | Mensagens e mídia pública | Telegram em canais públicos e Discord por link de mídia |
 | Arquivos de mídia compartilhados por link público | Google Drive e Dropbox |
 | Fotos e vídeos originais por link público individual | OneDrive pessoal |
+
+No **Bluesky**, copie o link de uma publicação pública e use
+`savor-cli download "<link da publicação>" -o midia`.
+O Savor baixa os arquivos originais e mantém a ordem das fotos.
+O selo LIVE leva a outro serviço. Listas de perfis e feeds ficam fora do suporte.
+[Veja os testes e os limites do Bluesky](docs/provas/bluesky.md).
 
 No **Dailymotion**, cole o link do vídeo, da live ou da playlist pública.
 O Savor escolhe a maior qualidade disponível para cada item.
