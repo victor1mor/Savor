@@ -6,7 +6,7 @@ Este documento estabelece as diretrizes soberanas para o ambiente Rust, versiona
 
 ## 1. Toolchain Rust e MSRV Provisória
 
-- **Versão Fixa do Toolchain**: `1.99.1` (definida via [`rust-toolchain.toml`](../rust-toolchain.toml)).
+- **Versão Fixa do Toolchain**: `1.100.1` (definida via [`rust-toolchain.toml`](../rust-toolchain.toml)).
 - **Edição**: `2021` (com preparação para `2024` quando estabilizada no ecossistema).
 - **MSRV**: `1.99`.
 - **Atualização de Toolchain**: Qualquer atualização da toolchain ou bump na MSRV deve ser motivada por necessidade técnica clara, aprovada via ADR e acompanhada de testes em todas as plataformas alvo (Linux, Windows, macOS, x86_64, aarch64/ARM64).

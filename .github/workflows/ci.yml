@@ -34,7 +34,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           components: rustfmt
 
       - name: Check code formatting
@@ -50,7 +50,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           components: clippy
 
       - name: Run clippy
@@ -66,7 +66,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Run tests
         run: cargo test --workspace --all-targets --all-features
@@ -81,7 +81,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Build documentation
         run: cargo doc --workspace --no-deps
@@ -96,7 +96,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           targets: x86_64-unknown-linux-gnu
 
       - name: Build all workspace targets and binaries
@@ -122,7 +122,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           targets: aarch64-unknown-linux-gnu
 
       - name: Install aarch64 gcc cross toolchain
@@ -146,7 +146,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           targets: x86_64-pc-windows-msvc
 
       - name: Build and test Windows targets
@@ -171,7 +171,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           targets: aarch64-pc-windows-msvc
 
       - name: Check Windows ARM64 target compilation
@@ -190,7 +190,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           targets: x86_64-apple-darwin
 
       - name: Build and test macOS x86_64
@@ -214,7 +214,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           targets: aarch64-apple-darwin
 
       - name: Build and test macOS Apple Silicon
@@ -239,7 +239,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 2026-10-16
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Run release artifacts integration test
         run: cargo test --workspace --all-targets --all-features --test release_artifacts_test
