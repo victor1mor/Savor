@@ -47,7 +47,7 @@ uuid = { version = "1.11", features = ["v4", "serde"] }
 url = { version = "2.5", features = ["serde"] }
 async-trait = "0.1"
 tokio = { version = "1.43", features = ["full"] }
-toml = "0.8"
+toml = "1.2"
 tempfile = "3.10"
 rusqlite = { version = "0.43", features = ["bundled", "fallible_uint"] }
 tracing = "0.1"
