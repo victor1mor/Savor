@@ -3,7 +3,7 @@
 //! Integração com o Windows Service Manager (SCM).
 //!
 //! Referência: `29_COMPATIBILIDADE_PLATAFORMAS.md`.
-//! - `install`: registra o serviço via API do SCM (windows-service 0.7).
+//! - `install`: registra o serviço via API do SCM (windows-service 0.8).
 //! - `run_service`: executa `run_daemon` no contexto do service dispatcher.
 
 use std::ffi::OsString;
