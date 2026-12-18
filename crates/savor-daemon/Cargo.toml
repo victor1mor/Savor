@@ -26,7 +26,7 @@ tokio-stream = { version = "0.1", features = ["sync"] }
 futures-util = "0.3"
 axum = { version = "0.8", default-features = false, features = ["json", "http1", "query", "tokio", "original-uri", "matched-path", "ws"] }
 fd-lock = "4.0"
-sha2 = "0.10"
+sha2 = "0.11"
 chrono = { version = "0.4", features = ["serde"] }
 tracing = { workspace = true }
 utoipa = { workspace = true, features = ["axum_extras"] }
