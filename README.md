@@ -7,7 +7,7 @@ Também aceita links diretos HTTP e HTTPS e transmissões HLS e DASH sem DRM.
 ## Instalação
 
 Com o código do Savor no computador, instale o Rust pelo [rustup](https://rustup.rs/).
-O projeto usa Rust 1.99.1 e precisa de um compilador C.
+O projeto usa Rust 1.100.1 e precisa de um compilador C.
 Para combinar áudio e vídeo separados, instale o [FFmpeg](https://ffmpeg.org/download.html)
 e deixe `ffmpeg` e `ffprobe` disponíveis no `PATH`.
 

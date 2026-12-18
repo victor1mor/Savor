@@ -35,7 +35,7 @@ fn test_release_v1_version_and_changelog() {
 
     let version = env!("CARGO_PKG_VERSION");
     let cargo_toml = fs::read_to_string(root.join("Cargo.toml")).expect("Ler Cargo.toml");
-    let manifest = cargo_toml.parse::<toml::Value>().expect("TOML válido");
+    let manifest = toml::from_str::<toml::Value>(&cargo_toml).expect("TOML válido");
     assert_eq!(
         manifest["workspace"]["package"]["version"].as_str(),
         Some(version)

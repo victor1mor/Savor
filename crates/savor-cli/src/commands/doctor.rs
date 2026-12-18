@@ -3,11 +3,13 @@ use savor::client::Savor;
 use std::env;
 use std::fs::File;
 use std::io::Write;
-use sysinfo::{System, SystemExt};
+use sysinfo::System;
 
 pub async fn execute(json: bool) {
-    let mut sys = System::new_all();
-    sys.refresh_all();
+    let mut sys = System::new_all().ok();
+    if let Some(sys) = sys.as_mut() {
+        sys.refresh_all();
+    }
 
     let db_health = match Savor::builder()
         .config(super::load_config())
@@ -19,9 +21,9 @@ pub async fn execute(json: bool) {
         Err(_) => false,
     };
 
-    let os_name = sys.name().unwrap_or_else(|| "Unknown".to_string());
-    let memory = sys.total_memory() / 1024 / 1024;
-    let cpu_count = sys.cpus().len();
+    let os_name = System::name().unwrap_or_else(|_| "Unknown".to_string());
+    let memory = sys.as_ref().map_or(0, |s| s.total_memory() / 1024 / 1024);
+    let cpu_count = sys.as_ref().map_or(0, |s| s.cpus().len());
 
     let args: Vec<String> = env::args().collect();
     let bundle = args.contains(&"--bundle".to_string());

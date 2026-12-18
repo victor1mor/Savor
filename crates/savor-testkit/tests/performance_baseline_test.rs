@@ -45,10 +45,12 @@ fn test_performance_blake3_streaming_throughput() {
         hash.to_hex()
     );
 
-    // BLAKE3 deve processar confortavelmente a mais de 50 MB/s mesmo em modo debug/testes
+    // BLAKE3 deve processar a mais de 25 MB/s mesmo em modo debug/testes. No macOS Apple Silicon
+    // da CI (servidor compartilhado) a mesma compilação mede de 30 a 69 MB/s, então 50 MB/s era
+    // limite de sorte; 25 MB/s ainda acusa uma regressão grande.
     assert!(
-        mb_per_sec > 50.0,
-        "Throughput de hashing BLAKE3 abaixo do esperado: {mb_per_sec:.2} MB/s"
+        mb_per_sec > 25.0,
+        "Throughput de hashing BLAKE3 abaixo do esperado (mínimo 25 MB/s): {mb_per_sec:.2} MB/s"
     );
 }
 

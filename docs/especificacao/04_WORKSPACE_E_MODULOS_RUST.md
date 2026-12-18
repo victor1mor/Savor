@@ -44,7 +44,7 @@ Sem fixar versões neste blueprint; usar versões estáveis compatíveis e lockf
 
 ## Regras e Políticas (ver [`docs/POLITICA_RUST.md`](../POLITICA_RUST.md))
 
-- **Toolchain e MSRV**: Toolchain fixa em `1.99.1` via [`rust-toolchain.toml`](../../rust-toolchain.toml); MSRV `1.99`.
+- **Toolchain e MSRV**: Toolchain fixa em `1.100.1` via [`rust-toolchain.toml`](../../rust-toolchain.toml); MSRV `1.99`.
 - **`unsafe`**: Proibido por padrão (`#![deny(unsafe_code)]`); exceções exigem ADR e bloco `// SAFETY:` formal.
 - **Gestão de erros**: `unwrap/expect/panic` proibidos em runtime de bibliotecas; erros fortemente tipados com `thiserror`.
 - **Binários**: `anyhow` permitido apenas em binários (`savor-cli`, `savor-daemon`) e testes.

@@ -1615,10 +1615,25 @@ fn verify_odysee_original(
 ) -> SavorResult<()> {
     let path = staging.staged_artifact_path(artifact_id);
     use sha2::{Digest, Sha384};
+    use std::io::Read;
+    // No sha2 0.11 o hasher não implementa `io::Write` nem `LowerHex`: lê em blocos e
+    // escreve o hexadecimal minúsculo à mão (o mesmo texto que `{:x}` dava no 0.10).
     let mut hash = Sha384::new();
-    std::io::copy(&mut std::fs::File::open(path).map_err(io_error)?, &mut hash)
-        .map_err(io_error)?;
-    if format!("original-{:x}", hash.finalize()) != format_id {
+    let mut file = std::fs::File::open(path).map_err(io_error)?;
+    let mut block = [0_u8; 64 * 1024];
+    loop {
+        let read = file.read(&mut block).map_err(io_error)?;
+        if read == 0 {
+            break;
+        }
+        hash.update(&block[..read]);
+    }
+    let digest_hex: String = hash
+        .finalize()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    if format!("original-{digest_hex}") != format_id {
         // O arquivo divergente e a identidade de retomada não servem para outra tentativa.
         remove_job_staging(staging);
         return Err(SavorError::integrity(
@@ -2975,6 +2990,20 @@ mod staging_tests {
                 savor_domain::errors::ErrorCategory::Integrity
             );
         }
+    }
+
+    /// Arquivo maior que o bloco de leitura (64 KiB): prova que a leitura em blocos dá o mesmo
+    /// SHA-384 de referência (calculado com `hashlib.sha384` do Python).
+    #[test]
+    fn odysee_checks_original_hash_across_read_blocks() {
+        let dir = tempfile::tempdir().unwrap();
+        let stage = StagingArea::new(dir.path(), JobId::new());
+        let id = savor_domain::ids::ArtifactId::new();
+        stage.create_dirs().unwrap();
+        let data: Vec<u8> = (0..200_000_u32).map(|i| (i % 251) as u8).collect();
+        std::fs::write(stage.staged_artifact_path(id), &data).unwrap();
+        let expected = "original-8044b00924d5cc247db52235d55752c4ddeced766f209ab58201103f60fdde2866e473ec7761f97dd4fbfd272b43b1a6";
+        super::verify_odysee_original(&stage, id, expected).unwrap();
     }
 
     #[test]

@@ -19,9 +19,5 @@ serde_json = { workspace = true }
 rquickjs = { workspace = true }
 tracing = { workspace = true }
 
-# rquickjs-sys 0.8 does not ship bindings for Windows ARM64.
-[target.aarch64-pc-windows-msvc.dependencies]
-rquickjs = { workspace = true, features = ["bindgen"] }
-
 [dev-dependencies]
 tokio = { workspace = true, features = ["rt", "macros"] }

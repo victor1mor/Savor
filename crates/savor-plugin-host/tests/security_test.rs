@@ -14,10 +14,9 @@ fn test_plugin_security_trapping() {
     let wasm_bytes = fs::read(&wasm_path).unwrap();
 
     // 2. Convert core wasm to component wasm using wit-component
-    let encoder = wit_component::ComponentEncoder::default()
-        .validate(true)
-        .module(&wasm_bytes)
-        .unwrap();
+    let mut encoder = wit_component::ComponentEncoder::default();
+    encoder.validate(true);
+    encoder.module(&wasm_bytes).unwrap();
     let component_bytes = encoder.encode().unwrap();
 
     // 3. Run the plugin in the host

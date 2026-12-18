@@ -14,7 +14,7 @@ workspace = true
 savor-domain = { workspace = true }
 savor-api-types = { workspace = true }
 savor-extractor-sdk = { workspace = true }
-wasmtime = { version = "50.0.2", default-features = false, features = ["component-model", "cranelift", "runtime", "std"] }
+wasmtime = { version = "51.0.2", default-features = false, features = ["component-model", "cranelift", "runtime", "std"] }
 anyhow = "1.0.104"
 tracing.workspace = true
 serde = { workspace = true, features = ["derive"] }
@@ -22,4 +22,4 @@ toml.workspace = true
 ed25519-dalek = "3.0.0"
 
 [dev-dependencies]
-wit-component = "0.202.0"
+wit-component = "0.264.0"

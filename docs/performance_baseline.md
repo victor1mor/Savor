@@ -14,7 +14,7 @@ O baseline de performance do Savor avalia os quatro pilares fundamentais do moto
 
 | Componente / Operação | Carga de Teste | Latência / Throughput Aferido | Limite de Aceite Estabelecido | Status |
 |---|---|---|---|---|
-| **BLAKE3 Streaming** | 16 MB em blocos de 64 KB | > 500 MB/s | > 50 MB/s | **Aprovado** |
+| **BLAKE3 Streaming** | 16 MB em blocos de 64 KB | > 500 MB/s | > 25 MB/s | **Aprovado** |
 | **HLS Playlist Parser** | 1.000 segmentos VOD | < 5 ms | < 50 ms | **Aprovado** |
 | **DASH MPD Parser** | 500 nós de Timeline XML | < 10 ms | < 50 ms | **Aprovado** |
 | **SQLite CAS Transitions** | 150 transições de estado | < 0.2 ms / transição | < 5.0 ms / transição | **Aprovado** |

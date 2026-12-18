@@ -26,9 +26,9 @@ clap_complete = { workspace = true }
 serde_json = { workspace = true }
 savor = { workspace = true }
 savor-auth = { workspace = true }
-sysinfo = "0.29"
+sysinfo = "0.40"
 zip = { version = "9.7", default-features = false, features = ["deflate"] }
-clap_mangen = "0.2"
+clap_mangen = "0.3"
 
 [dev-dependencies]
 assert_cmd = "2.0"
