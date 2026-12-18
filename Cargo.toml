@@ -53,7 +53,7 @@ rusqlite = { version = "0.44", features = ["bundled", "fallible_uint"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter", "json"] }
 blake3 = "1.5"
-infer = "0.16"
+infer = "0.22"
 rquickjs = { version = "0.8", features = ["classes", "futures", "macro", "parallel"] }
 clap = { version = "4.5", features = ["derive", "env"] }
 clap_complete = "4.5"

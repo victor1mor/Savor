@@ -405,3 +405,37 @@ where
         Ok((job, final_path, report))
     }
 }
+
+#[cfg(test)]
+mod mime_quarantine_tests {
+    //! Prova que o `infer` ainda reconhece os tipos que mandam o arquivo para a quarentena
+    //! (HTML) e não confunde mídia de verdade com eles.
+
+    fn mime(prefix: &[u8]) -> Option<&'static str> {
+        infer::get(prefix).map(|kind| kind.mime_type())
+    }
+
+    #[test]
+    fn html_prefixes_are_detected_as_quarantine_type() {
+        assert_eq!(
+            mime(b"<!DOCTYPE html><html><body>login</body></html>"),
+            Some("text/html")
+        );
+        assert_eq!(mime(b"<html><body>erro</body></html>"), Some("text/html"));
+    }
+
+    #[test]
+    fn real_media_is_not_a_quarantine_type() {
+        let png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x06\0\0\0";
+        let mp4 = b"\0\0\0\x18ftypmp42\0\0\0\0mp42isom";
+        for (prefix, expected) in [(&png[..], "image/png"), (&mp4[..], "video/mp4")] {
+            let detected = mime(prefix);
+            assert_eq!(detected, Some(expected));
+            assert!(!detected.is_some_and(|m| {
+                m.starts_with("text/html")
+                    || m.starts_with("application/json")
+                    || m.starts_with("application/xml")
+            }));
+        }
+    }
+}
